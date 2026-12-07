@@ -251,30 +251,28 @@
     }
 
     .nav-item-actions {
-      display: none;
+      display: flex;
       align-items: center;
       margin-left: 6px;
       gap: 2px;
-    }
-
-    .nav-item:hover .nav-item-actions {
-      display: flex;
     }
 
     .btn-cat-del {
       background: none;
       border: none;
       color: var(--text-dim);
-      padding: 3px 5px;
+      padding: 4px 6px;
       border-radius: 4px;
       cursor: pointer;
-      font-size: 0.75rem;
+      font-size: 0.8rem;
       transition: all 0.15s;
+      opacity: 0.7;
     }
 
     .btn-cat-del:hover {
       color: #EF4444;
       background: rgba(239, 68, 68, 0.15);
+      opacity: 1;
     }
 
     .btn-create-category {
@@ -1155,7 +1153,12 @@
 
     <div class="sidebar-section-title">
       <span>专业成长维度</span>
-      <i class="fa-solid fa-circle-question" title="可自定义增加任何维度的成长板块" style="cursor:help;"></i>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="btn-icon" onclick="openManageCategoriesModal()" title="管理与删除板块" style="font-size:0.8rem; color:var(--text-muted); padding:2px 4px; border-radius:4px;">
+          <i class="fa-solid fa-gear"></i> 管理
+        </button>
+        <i class="fa-solid fa-circle-question" title="可自定义增加任何维度的成长板块" style="cursor:help;"></i>
+      </div>
     </div>
     <ul class="nav-list" id="navListCategories">
       <!-- 动态加载板块列表 -->
@@ -1316,6 +1319,7 @@
         <h3 id="detailTitle">笔记详情</h3>
         <div style="display:flex; gap:8px;">
           <button class="btn-outline" id="btnEditFromDetail"><i class="fa-solid fa-pencil"></i> 编辑</button>
+          <button class="btn-outline" id="btnDeleteFromDetail" style="color:#EF4444; border-color:rgba(239,68,68,0.3);"><i class="fa-solid fa-trash-can"></i> 删除</button>
           <button class="btn-action-icon" onclick="closeDetailModal()"><i class="fa-solid fa-xmark fa-lg"></i></button>
         </div>
       </div>
@@ -1330,14 +1334,15 @@
     </div>
   </div>
 
-  <!-- 新建板块弹窗 -->
+  <!-- 新建/编辑板块弹窗 -->
   <div class="modal-overlay" id="categoryModal">
     <div class="modal-container mini-modal">
       <div class="modal-header">
-        <h3>创建专属成长板块</h3>
+        <h3 id="categoryModalTitle">创建专属成长板块</h3>
         <button class="btn-action-icon" onclick="closeCategoryModal()"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="modal-body">
+        <input type="hidden" id="editCategoryId">
         <div class="form-group">
           <label>板块名称 *</label>
           <input type="text" class="form-control" id="newCategoryName" placeholder="例如：学生阅读研讨、家校共育沟通">
@@ -1356,12 +1361,36 @@
             <option value="fa-chart-line">📈 进阶突破 (fa-chart-line)</option>
             <option value="fa-star">⭐ 核心赋能 (fa-star)</option>
             <option value="fa-file-lines">📝 听评课记录 (fa-file-lines)</option>
+            <option value="fa-graduation-cap">🎓 专业成长 (fa-graduation-cap)</option>
+            <option value="fa-bookmark">🔖 精华知识 (fa-bookmark)</option>
+            <option value="fa-compass">🧭 教学指引 (fa-compass)</option>
           </select>
         </div>
       </div>
       <div class="modal-footer">
         <button class="btn-outline" onclick="closeCategoryModal()">取消</button>
-        <button class="btn-primary" onclick="saveCategory()">确认创建</button>
+        <button class="btn-primary" onclick="saveCategory()">保存板块</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 板块管理与删除面板弹窗 -->
+  <div class="modal-overlay" id="manageCategoriesModal">
+    <div class="modal-container mini-modal" style="max-width:560px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-list-check" style="color:var(--accent-primary);"></i> 管理所有成长板块</h3>
+        <button class="btn-action-icon" onclick="closeManageCategoriesModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" style="padding:16px 20px;">
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+          自由编辑或删除任意板块（包括预设板块）。删除板块后，其名下的笔记会自动保留归入「全部知识笔记」，不会丢失。
+        </p>
+        <div id="manageCategoriesList" style="display:flex; flex-direction:column; gap:8px; max-height:380px; overflow-y:auto;">
+          <!-- 动态渲染板块列表 -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" onclick="closeManageCategoriesModal()">完成</button>
       </div>
     </div>
   </div>
@@ -1425,6 +1454,83 @@
     ];
 
     const DEFAULT_NOTES = [
+      {
+        id: 'note-picturebook',
+        categoryId: 'cat-reading',
+        title: '英语绘本阅读教学全景笔记：从选书、共读到思辨进阶',
+        tags: ['绘本教学', '五指法则', '共读流程', 'Fact vs Opinion', '思辨阅读'],
+        date: '2026-12-07',
+        content: `### 🎯 一、阅读的核心目标：转化为真实理解
+阅读不只是把单词读出来，而是把**文字、图片等信息与已有知识和生活经验联系起来，转化为自己的理解**。
+阅读过程中会综合调动：**观察、推测、理解、概括和判断**等高阶能力，这些能力会同步正向迁移至听力理解与写作表达中。
+
+> 💡 **评估指标转变**：除了看读了多少本、认识多少生词，更要关注孩子是否理解故事逻辑、能否抓住主旨重点、能否说明判断依据，以及是否保有持续探索的阅读意愿。
+
+---
+
+### 📖 二、科学选书策略：兴趣优先，难度适配
+选书核心心法：**兴趣是首要考量，难度法则只是参考工具。**
+- 孩子喜欢但偏难：可采用成人陪读、互动听读给予支架；
+- 内容简单但孩子喜欢：重读能够有效练习朗读流畅度、重塑自信心。
+
+#### 🖐️ Five Finger Rule（五指法则）自主阅读难度自测：
+1. 让孩子随机翻开绘本中的任意一页尝试朗读。
+2. 每遇到一个不认识的生词，就伸出一根手指。
+3. 读完该页后辅助判断：
+   - **2–3 个生词**：适度挑战区（**最佳自主阅读难度**）；
+   - **超过 5 个生词**：独立阅读偏难，建议转为亲子陪读或听读；
+   - **0 个生词**：阅读轻松无阻力，适合用于流畅度与语感自信建立。
+
+---
+
+### 🎒 三、不同学段学情分层教学路径
+- **中大班启蒙阶段**：以亲子共读、听故事、看图和趣味互动为主。成人领读，孩子听音、指图、模仿拟声词与动作；不强求独立读完，不以机械背词和纠音为目的。
+- **一年级零基础**：以成人读、孩子听为切入，精选贴合该年龄段认知趣向的故事；读后探讨角色动机与情节走向，允许孩子使用中文畅谈理解。
+- **一年级有启蒙基础**：成人示范朗读与师生/亲子轮读交替推进，鼓励孩子尝试认读高频词和重复句式，进阶训练简单情节复述。
+- **三年级起步**：主题契合大龄孩子认知心理，英文语言难度从短句、高复现、强图文辅助的读物开始。先整体听懂大意，再逐步尝试朗读短句并表达理解，最终向自主阅读过渡。
+
+---
+
+### ⏱️ 四、一次高效绘本共读四步流程（15–20分钟）
+
+#### 1. 读前（Pre-reading）：看图预测
+- 观察封面、插图细节，推测角色关系、故事发生地与冲突；
+- 开放提问：“*你觉得接下来会发生什么？*”（孩子用中文表达同样充分鼓励）。
+
+#### 2. 读中（While-reading）：浸润输入与节奏把控
+- **首遍整体感知**：配合原版音频或示范朗读，孩子边看图边抓故事脉络；
+- **互动共读跟读**：成人自然示范，引导孩子朗读关键句与重复句式；
+- **生词处理原则**：**阅读进行时不打断去查字典**，先顺畅读下去，保持完整的情节流。
+
+#### 3. 读后（Post-reading）：回看线索与词汇建构
+- 挑选 2-3 个核心重点词，回到插图与上下文中寻找线索，引导孩子陈述猜测理由；
+- 仅当影响全篇理解时再查阅词典，切忌将每次绘本阅读演变为死板的单词默写任务。
+
+---
+
+### 🧠 五、高阶思维训练：概括主旨与批判性思辨
+
+#### 1. 两句话主旨概括挑战
+- 要求学生用**不超过两句话**说清故事主线。
+- 超过两句时，指导其区分“核心主干”与“次要修饰细节”，剥离细枝末节，锤炼抓取中心思想的提炼能力。
+
+#### 2. Fact vs Opinion（事实与观点）思辨辨析
+每次阅读挑选典型语句进行辩题互动：
+- **事实（Fact）**：能从文本细节、图片或客观常识中找到确凿核验依据的信息；
+- **观点（Opinion）**：蕴含个人喜好、主观评价或价值判断的表达，因人而异。
+- **进阶追问三连**：“*你是从哪句话发现的？*” “*有什么客观依据吗？*” “*换一个角色，他会有不同的看法吗？*”
+
+---
+
+### 💬 六、日常词汇拓宽与家校共育锦囊
+- **网状联想拓展**：通过反义词（如 *up* 与 *down*）、同类词与生活情境造句搭建词汇网络。对于高年级进阶学生，可结合词根词缀探寻构词法则。
+- **家长陪读守则**：
+  1. 不逐词机械翻译，不频繁打断纠错，保护孩子的表达安全感；
+  2. 遇到卡壳多提供伴读支架或调整分级难度；
+  3. 允许并鼓励孩子反复重温喜欢的经典绘本。
+
+> 📌 **核心成长路径闭环**：兴趣选书 → 图画预测 → 沉浸共读 → 节奏保持 → 读后回溯与词义猜词 → 两句主旨概括 → 事实与观点辨析 → 生活日常语境迁移运用。`
+      },
       {
         id: 'note-1',
         categoryId: 'cat-training',
@@ -1498,11 +1604,19 @@
       const savedTheme = localStorage.getItem('edugrow_theme') || 'dark';
       applyTheme(savedTheme);
 
-      // 2. 读取本地缓存笔记
+      // 2. 读取本地缓存笔记（并确保新精编绘本笔记注入）
       const savedCats = localStorage.getItem('edugrow_categories');
       const savedNotes = localStorage.getItem('edugrow_notes');
       state.categories = savedCats ? JSON.parse(savedCats) : DEFAULT_CATEGORIES;
-      state.notes = savedNotes ? JSON.parse(savedNotes) : DEFAULT_NOTES;
+      let loadedNotes = savedNotes ? JSON.parse(savedNotes) : DEFAULT_NOTES;
+
+      // 自动确保「英语绘本阅读教学笔记」存在于列表中（若不存在则自动插入置顶）
+      const hasPictureBookNote = loadedNotes.some(n => n.id === 'note-picturebook');
+      if (!hasPictureBookNote) {
+        const targetNote = DEFAULT_NOTES.find(n => n.id === 'note-picturebook');
+        if (targetNote) loadedNotes.unshift(targetNote);
+      }
+      state.notes = loadedNotes;
 
       // 3. 读取云同步配置
       const savedCloud = localStorage.getItem('edugrow_cloud_config');
@@ -1606,12 +1720,18 @@
         if (data && data.payload) {
           const cloudPayload = data.payload;
           if (cloudPayload.notes && cloudPayload.categories) {
-            state.notes = cloudPayload.notes;
+            let cloudNotes = cloudPayload.notes;
+            // 确保新录入的绘本精编笔记合并到云端列表中
+            if (!cloudNotes.some(n => n.id === 'note-picturebook')) {
+              const targetNote = DEFAULT_NOTES.find(n => n.id === 'note-picturebook');
+              if (targetNote) cloudNotes.unshift(targetNote);
+            }
+            state.notes = cloudNotes;
             state.categories = cloudPayload.categories;
-            saveState(true); // 存入本地，不反向回推
+            saveState(); // 存入本地并静默同步回云端
             renderNotes();
             updateSyncStatusUI('online', '已实时多端同步');
-            showToast('已从云端拉取最新笔记');
+            showToast('已从云端拉取并合并最新笔记');
             return;
           }
         }
@@ -1816,31 +1936,28 @@
       navList.innerHTML = '';
       document.getElementById('badge-all').innerText = state.notes.length;
 
-      // 默认基础板块 ID 清单（禁止误删系统默认板块）
-      const defaultCatIds = ['cat-training', 'cat-reading', 'cat-parent', 'cat-classroom'];
-
       state.categories.forEach(cat => {
         const count = state.notes.filter(n => n.categoryId === cat.id).length;
-        const isCustom = !defaultCatIds.includes(cat.id);
         const li = document.createElement('li');
         li.className = `nav-item ${state.currentCategory === cat.id ? 'active' : ''}`;
         
-        let deleteBtnHtml = '';
-        if (isCustom) {
-          deleteBtnHtml = `
-            <div class="nav-item-actions">
-              <button class="btn-cat-del" title="删除该自定义板块" onclick="deleteCategory(event, '${cat.id}')">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
-            </div>
-          `;
-        }
+        // 所有板块（包括预设板块）均提供快捷编辑和删除按钮
+        const actionsHtml = `
+          <div class="nav-item-actions">
+            <button class="btn-cat-del" title="编辑此板块" onclick="editCategory(event, '${cat.id}')">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+            <button class="btn-cat-del" title="删除此板块" onclick="deleteCategory(event, '${cat.id}')">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        `;
 
         li.innerHTML = `
           <i class="fa-solid ${cat.icon || 'fa-folder'}"></i>
           <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">${escapeHtml(cat.name)}</span>
           <span class="count-badge">${count}</span>
-          ${deleteBtnHtml}
+          ${actionsHtml}
         `;
         li.onclick = (e) => {
           if (e.target.closest('.nav-item-actions')) return;
@@ -2251,6 +2368,11 @@
         openNoteModal(note.id);
       };
 
+      document.getElementById('btnDeleteFromDetail').onclick = () => {
+        closeDetailModal();
+        deleteNote(note.id);
+      };
+
       document.getElementById('detailModal').classList.add('active');
     }
 
@@ -2258,10 +2380,27 @@
       document.getElementById('detailModal').classList.remove('active');
     }
 
-    // 创建板块
+    // 创建/编辑板块
     function openCreateCategoryModal() {
+      document.getElementById('categoryModalTitle').innerText = '创建专属成长板块';
+      document.getElementById('editCategoryId').value = '';
       document.getElementById('newCategoryName').value = '';
       document.getElementById('newCategoryDesc').value = '';
+      document.getElementById('newCategoryIcon').value = 'fa-book-open';
+      document.getElementById('categoryModal').classList.add('active');
+      toggleMobileSidebar(false);
+    }
+
+    function editCategory(event, catId) {
+      if (event) event.stopPropagation();
+      const cat = state.categories.find(c => c.id === catId);
+      if (!cat) return;
+
+      document.getElementById('categoryModalTitle').innerText = '修改成长板块';
+      document.getElementById('editCategoryId').value = cat.id;
+      document.getElementById('newCategoryName').value = cat.name || '';
+      document.getElementById('newCategoryDesc').value = cat.desc || '';
+      document.getElementById('newCategoryIcon').value = cat.icon || 'fa-folder';
       document.getElementById('categoryModal').classList.add('active');
       toggleMobileSidebar(false);
     }
@@ -2271,6 +2410,7 @@
     }
 
     function saveCategory() {
+      const editId = document.getElementById('editCategoryId').value;
       const name = document.getElementById('newCategoryName').value.trim();
       const desc = document.getElementById('newCategoryDesc').value.trim();
       const icon = document.getElementById('newCategoryIcon').value;
@@ -2280,21 +2420,38 @@
         return;
       }
 
-      const newCat = {
-        id: 'cat-' + Date.now(),
-        name,
-        desc,
-        icon
-      };
+      if (editId) {
+        // 编辑已有板块（包括基础板块）
+        const cat = state.categories.find(c => c.id === editId);
+        if (cat) {
+          cat.name = name;
+          cat.desc = desc;
+          cat.icon = icon;
+          showToast(`板块「${name}」已更新！`);
+        }
+      } else {
+        // 新建板块
+        const newCat = {
+          id: 'cat-' + Date.now(),
+          name,
+          desc,
+          icon
+        };
+        state.categories.push(newCat);
+        showToast(`板块「${name}」已创建！`);
+      }
 
-      state.categories.push(newCat);
       saveState();
       closeCategoryModal();
-      selectCategory(newCat.id);
-      showToast(`板块「${name}」已创建！`);
+      if (editId) {
+        selectCategory(editId);
+      } else {
+        selectCategory(state.categories[state.categories.length - 1].id);
+      }
+      renderManageCategoriesList();
     }
 
-    // 删除自定义板块
+    // 删除板块（支持任意板块，包括预设板块）
     function deleteCategory(event, catId) {
       if (event) event.stopPropagation();
 
@@ -2302,24 +2459,28 @@
       if (!cat) return;
 
       const linkedNotes = state.notes.filter(n => n.categoryId === catId);
-      let confirmMsg = `确定要删除自定义板块「${cat.name}」吗？`;
+      let confirmMsg = `确定要删除板块「${cat.name}」吗？`;
       if (linkedNotes.length > 0) {
-        confirmMsg += `\n该板块下包含 ${linkedNotes.length} 篇笔记，删除后这些笔记将自动归入「全部知识笔记」（保留为通用笔记，不会被误删）。`;
+        confirmMsg += `\n该板块下包含 ${linkedNotes.length} 篇笔记，删除后这些笔记将自动保留在「全部知识笔记」中（不会被丢弃）。`;
       }
 
       if (!confirm(confirmMsg)) return;
 
-      // 如果有笔记归属于此板块，将其平滑迁移为默认板块或保留为未分类通用
+      // 寻找一个现存的替补板块，或者重置为空/通用
+      const remainingCats = state.categories.filter(c => c.id !== catId);
+      const fallbackCatId = remainingCats[0]?.id || 'general';
+
+      // 将该板块下的笔记平滑迁移，确保内容永远不丢失
       if (linkedNotes.length > 0) {
         state.notes.forEach(n => {
           if (n.categoryId === catId) {
-            n.categoryId = 'cat-training'; // 归入默认赋能库
+            n.categoryId = fallbackCatId;
           }
         });
       }
 
       // 移除板块
-      state.categories = state.categories.filter(c => c.id !== catId);
+      state.categories = remainingCats;
 
       // 如果当前正处于被删除的板块视图，重置到全部笔记
       if (state.currentCategory === catId) {
@@ -2330,6 +2491,54 @@
       }
 
       showToast(`板块「${cat.name}」已成功删除`);
+      renderManageCategoriesList(); // 联动刷新管理弹窗
+    }
+
+    // 板块管理面板交互
+    function openManageCategoriesModal() {
+      renderManageCategoriesList();
+      document.getElementById('manageCategoriesModal').classList.add('active');
+      toggleMobileSidebar(false);
+    }
+
+    function closeManageCategoriesModal() {
+      document.getElementById('manageCategoriesModal').classList.remove('active');
+    }
+
+    function renderManageCategoriesList() {
+      const container = document.getElementById('manageCategoriesList');
+      if (!container) return;
+      container.innerHTML = '';
+
+      state.categories.forEach(cat => {
+        const count = state.notes.filter(n => n.categoryId === cat.id).length;
+
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:var(--bg-input); border-radius:var(--radius-md); border:1px solid var(--border-subtle);';
+
+        const actionButtons = `
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="editCategory(event, '${cat.id}'); closeManageCategoriesModal();">
+              <i class="fa-solid fa-pen"></i> 修改
+            </button>
+            <button class="btn-outline" style="color:#EF4444; border-color:rgba(239,68,68,0.3); padding:4px 8px; font-size:0.78rem;" onclick="deleteCategory(event, '${cat.id}')">
+              <i class="fa-solid fa-trash-can"></i> 删除
+            </button>
+          </div>
+        `;
+
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;">
+            <i class="fa-solid ${cat.icon || 'fa-folder'}" style="color:var(--accent-primary); width:18px; flex-shrink:0;"></i>
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:0.88rem; font-weight:600; color:var(--text-main); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(cat.name)}</div>
+              <div style="font-size:0.72rem; color:var(--text-dim);">${count} 篇笔记${cat.desc ? ' · ' + escapeHtml(cat.desc) : ''}</div>
+            </div>
+          </div>
+          ${actionButtons}
+        `;
+        container.appendChild(row);
+      });
     }
 
     // 数据备份与导入
