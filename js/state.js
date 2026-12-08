@@ -118,6 +118,19 @@ function escapeHtml(str) {
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// Markdown 渲染容错封装：marked 的 CDN 未加载成功时降级为纯文本，
+// 保证课本画册、笔记预览与详情页永不因外部依赖缺失而白屏或报错。
+function renderMD(md) {
+  const text = (md === null || md === undefined) ? '' : String(md);
+  if (window.marked && typeof window.marked.parse === 'function') {
+    return window.marked.parse(text);
+  }
+  return text
+    .split(/\n{2,}/)
+    .map(block => '<p style="margin:0 0 10px;">' + escapeHtml(block).replace(/\n/g, '<br>') + '</p>')
+    .join('');
+}
+
 function showToast(msg) {
   const box = document.getElementById('toastContainer');
   const toast = document.createElement('div');

@@ -68,7 +68,7 @@ let galleryState = {
         row.style.cssText = 'background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-xl); padding:24px 28px; box-shadow:var(--shadow-soft); transition:transform 0.2s, box-shadow 0.2s; position:relative;';
 
         const indexBadge = String(index + 1).padStart(2, '0');
-        const parsedDesc = marked.parse(item.desc || '');
+        const parsedDesc = renderMD(item.desc || '');
 
         row.innerHTML = `
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--border-subtle); flex-wrap:wrap; gap:10px;">

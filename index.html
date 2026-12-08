@@ -9,8 +9,27 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
-  <!-- Markdown 渲染引擎 -->
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- Markdown 渲染引擎（多 CDN 容错：jsDelivr → cdnjs → unpkg；全部失败时自动降级为纯文本） -->
+  <script>
+    (function () {
+      var cdns = [
+        'https://cdn.jsdelivr.net/npm/marked/marked.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js',
+        'https://unpkg.com/marked/marked.min.js'
+      ];
+      var idx = 0;
+      function next() {
+        if (window.marked || idx >= cdns.length) return;
+        var s = document.createElement('script');
+        s.src = cdns[idx++];
+        s.async = false;
+        s.onload = function () { if (!window.marked) next(); };
+        s.onerror = next;
+        document.head.appendChild(s);
+      }
+      next();
+    })();
+  </script>
   <!-- Supabase 云端数据库与实时同步 SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 模块化样式表引用 (纯静态无构建) -->

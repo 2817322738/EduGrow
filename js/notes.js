@@ -285,7 +285,7 @@ function renderNotes() {
 
 function updateMarkdownPreview() {
       const md = document.getElementById('noteContentInput').value;
-      document.getElementById('notePreviewPane').innerHTML = marked.parse(md || '*暂无内容*');
+      document.getElementById('notePreviewPane').innerHTML = renderMD(md || '暂无内容');
     }
 
     function openDetailModal(noteId) {
@@ -300,7 +300,7 @@ function updateMarkdownPreview() {
       const tagsDiv = document.getElementById('detailTags');
       tagsDiv.innerHTML = (note.tags || []).map(t => `<span class="card-tag">#${escapeHtml(t)}</span>`).join('');
 
-      document.getElementById('detailContentPane').innerHTML = marked.parse(note.content);
+      document.getElementById('detailContentPane').innerHTML = renderMD(note.content);
 
       document.getElementById('btnEditFromDetail').onclick = () => {
         closeDetailModal();
