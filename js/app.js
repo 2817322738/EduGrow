@@ -19,6 +19,20 @@ function init() {
   if (!savedNotes) {
     state.notes = DEFAULT_NOTES;
   } else {
+    // 自动平滑升级课本笔记中的旧 webp 路径为 100% 原始高清 PNG 路径
+    let notesChanged = false;
+    loadedNotes.forEach(n => {
+      if (n.categoryId === 'cat-textbook' && n.content.includes('课本介绍/optimized/')) {
+        const matched = DEFAULT_NOTES.find(d => d.id === n.id);
+        if (matched) {
+          n.content = matched.content;
+          notesChanged = true;
+        }
+      }
+    });
+    if (notesChanged) {
+      localStorage.setItem('edugrow_notes', JSON.stringify(loadedNotes));
+    }
     state.notes = loadedNotes.filter(n => !deletedIds.includes(n.id));
   }
 

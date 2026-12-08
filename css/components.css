@@ -821,4 +821,61 @@
       .editor-textarea, .markdown-preview-pane {
         min-height: 180px;
       }
-    }
+    
+
+      /* 课本图文全景画册移动端专享优化 */
+      .gallery-item-row {
+        padding: 16px 14px !important;
+        border-radius: var(--radius-lg) !important;
+      }
+      .gallery-item-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+      }
+      .gallery-item-actions {
+        width: 100% !important;
+        justify-content: flex-end !important;
+      }
+      .gallery-split-layout {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 14px !important;
+      }
+      .gallery-split-image {
+        order: 1 !important;
+        width: 100% !important;
+      }
+      .gallery-split-text {
+        order: 2 !important;
+        font-size: 0.85rem !important;
+        line-height: 1.65 !important;
+      }
+      .gallery-split-text h1, .gallery-split-text h2, .gallery-split-text h3, .gallery-split-text h4 {
+        margin: 10px 0 6px !important;
+        font-size: 0.98rem !important;
+      }
+      .gallery-split-text p {
+        margin-bottom: 8px !important;
+      }
+      .gallery-split-text table {
+        display: block !important;
+        overflow-x: auto !important;
+        font-size: 0.78rem !important;
+      }
+      .gallery-split-text th, .gallery-split-text td {
+        padding: 6px 8px !important;
+        white-space: nowrap !important;
+      }
+      /* 模态弹窗在手机上的内边距自适应 */
+      #textbookGalleryModal .modal-container {
+        max-height: 94vh !important;
+      }
+      #textbookGalleryModal .modal-body {
+        padding: 16px 12px !important;
+      }
+      #galleryItemsContainer {
+        gap: 14px !important;
+      }
+
+}
