@@ -1,6 +1,7 @@
 // Supabase 云数据库多端实时同步模块
 let supabaseClient = null;
 let realtimeChannel = null;
+const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
 
 // ==========================================
 // 🌐 Supabase 云端多端实时同步核心引擎
@@ -144,6 +145,7 @@ let realtimeChannel = null;
 
       try {
         const payload = {
+          clientId: SYNC_CLIENT_ID,
           notes: state.notes,
           categories: state.categories,
           gallery: typeof galleryState !== 'undefined' ? galleryState.items : [],
@@ -185,6 +187,10 @@ let realtimeChannel = null;
           console.log('⚡ 监听到其他设备的实时更新:', payload);
           if (payload.new && payload.new.payload) {
             const incoming = payload.new.payload;
+            // 忽略本标签页自己刚刚推送产生的回声，避免整页重刷与视图跳动
+            if (incoming.clientId && incoming.clientId === SYNC_CLIENT_ID) {
+              return;
+            }
             const incomingDeletedNotes = Array.isArray(incoming.deletedNotes) ? incoming.deletedNotes : [];
             const incomingDeletedCats = Array.isArray(incoming.deletedCategories) ? incoming.deletedCategories : [];
 

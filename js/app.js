@@ -109,11 +109,18 @@ function init() {
     initPrepData();
   }
 
-  // 5. 渲染视图
+  // 5. 渲染视图（若刷新前在「授课准备」页，则自动恢复停留在该页）
   renderCategoriesNav();
   renderNotes();
   updateCategorySelectOptions();
   updateSyncStatusUI();
+
+  if (
+    typeof openPrepView === 'function' &&
+    (window.location.hash === '#prep' || localStorage.getItem('edugrow_active_view') === 'prep')
+  ) {
+    openPrepView();
+  }
 
   // 6. 绑定全局图片粘贴与拖拽监听
   setupPasteAndDropListeners();

@@ -71,12 +71,19 @@ function isPrepViewActive() {
   return !!(el && el.style.display !== 'none');
 }
 
-// 视图切换：进入「授课准备」
+// 视图切换：进入「授课准备」并记住当前页面（刷新不跳回全部笔记）
 function openPrepView() {
   const notesView = document.getElementById('notesView');
   const prepView = document.getElementById('prepView');
   if (notesView) notesView.style.display = 'none';
-  if (prepView) prepView.style.display = 'block';
+  if (prepView) prepView.style.display = 'flex';
+
+  try {
+    localStorage.setItem('edugrow_active_view', 'prep');
+    if (window.location.hash !== '#prep' && window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', '#prep');
+    }
+  } catch (e) {}
 
   document.querySelectorAll('.sidebar .nav-item').forEach(el => el.classList.remove('active'));
   const navPrep = document.getElementById('navItemPrep');
@@ -92,6 +99,13 @@ function showNotesView() {
   const prepView = document.getElementById('prepView');
   if (prepView) prepView.style.display = 'none';
   if (notesView) notesView.style.display = 'block';
+
+  try {
+    localStorage.setItem('edugrow_active_view', 'notes');
+    if (window.location.hash === '#prep' && window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', '#notes');
+    }
+  } catch (e) {}
 }
 
 // ==========================================

@@ -1323,7 +1323,7 @@
       font-weight: 700;
       color: var(--text-main);
     }
-    .prep-props-head i {
+    .prep-props-head > span i {
       color: var(--accent-primary);
       margin-right: 4px;
     }
@@ -1820,13 +1820,25 @@
         margin-bottom: 16px;
       }
       /* 授课准备模块移动端专项适配 */
+      .prep-view {
+        gap: 14px;
+      }
       .prep-next-card {
-        padding: 16px;
+        padding: 15px 14px;
         border-radius: var(--radius-lg);
-        margin-bottom: 14px;
+        margin-bottom: 0;
+      }
+      .prep-next-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .prep-next-class-title {
+        flex-direction: column;
+        gap: 4px;
       }
       .prep-next-class-title h2 {
-        font-size: 1.25rem;
+        font-size: 1.22rem;
       }
       .prep-next-actions {
         width: 100%;
@@ -1846,6 +1858,11 @@
         justify-content: center;
         min-height: 38px;
       }
+      .prep-props-head {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
       .prep-props-add {
         width: 100%;
       }
@@ -1859,12 +1876,22 @@
         min-height: 34px;
         padding: 6px 12px;
       }
+      .prep-tools-row {
+        gap: 14px;
+        margin-bottom: 0;
+      }
       .prep-panel-card {
         padding: 15px 14px;
       }
+      .prep-tabs {
+        width: 100%;
+      }
       .prep-tab-btn {
-        min-height: 34px;
-        padding: 6px 11px;
+        flex: 1;
+        justify-content: center;
+        min-height: 36px;
+        padding: 6px 8px;
+        font-size: 0.78rem;
       }
       .prep-check-item {
         padding: 10px;
@@ -1884,8 +1911,22 @@
         min-height: 38px;
         padding: 8px 14px;
       }
+      .prep-courses-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .prep-courses-header .btn-primary {
+        width: 100%;
+        justify-content: center;
+        min-height: 40px;
+      }
       .prep-courses-grid {
         grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .prep-course-card {
+        padding: 14px;
       }
       .prep-course-actions .btn-action-icon {
         min-width: 36px;

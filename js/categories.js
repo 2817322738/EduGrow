@@ -7,11 +7,12 @@ const CATEGORY_DOT_COLORS = ['#10B981', '#3B82F6', '#F59E0B', '#F43F5E', '#8B5CF
       navList.innerHTML = '';
       document.getElementById('badge-all').innerText = state.notes.length;
 
+      const prepActive = typeof isPrepViewActive === 'function' && isPrepViewActive();
       state.categories.forEach((cat, idx) => {
         const count = state.notes.filter(n => n.categoryId === cat.id).length;
         const dotColor = CATEGORY_DOT_COLORS[idx % CATEGORY_DOT_COLORS.length];
         const li = document.createElement('li');
-        li.className = `nav-item ${state.currentCategory === cat.id ? 'active' : ''}`;
+        li.className = `nav-item ${!prepActive && state.currentCategory === cat.id ? 'active' : ''}`;
 
         li.innerHTML = `
           <span class="cat-dot" style="background:${dotColor};"></span>
