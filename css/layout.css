@@ -120,6 +120,28 @@
       align-items: center;
     }
 
+    .btn-manage-cats {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn-manage-cats:hover {
+      background: var(--bg-input);
+      border-color: var(--border-subtle);
+      color: var(--accent-primary);
+    }
+
     .nav-list {
       list-style: none;
       padding: 4px 12px;

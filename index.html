@@ -33,9 +33,9 @@
   <!-- Supabase 云端数据库与实时同步 SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 模块化样式表引用 (纯静态无构建，带版本号防移动端缓存旧样式) -->
-  <link rel="stylesheet" href="css/theme.css?v=20261210">
-  <link rel="stylesheet" href="css/layout.css?v=20261210">
-  <link rel="stylesheet" href="css/components.css?v=20261210">
+  <link rel="stylesheet" href="css/theme.css?v=20261210b">
+  <link rel="stylesheet" href="css/layout.css?v=20261210b">
+  <link rel="stylesheet" href="css/components.css?v=20261210b">
 </head>
 <body>
 
@@ -80,11 +80,11 @@
 
     <div class="sidebar-section-title">
       <span>专业成长维度</span>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <button class="btn-icon" onclick="openManageCategoriesModal()" title="管理与删除板块" style="font-size:0.8rem; color:var(--text-muted); padding:2px 4px; border-radius:4px;">
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button type="button" class="btn-manage-cats" onclick="openManageCategoriesModal()" title="管理与删除板块">
           <i class="fa-solid fa-gear"></i> 管理
         </button>
-        <i class="fa-solid fa-circle-question" title="可自定义增加任何维度的成长板块" style="cursor:help;"></i>
+        <i class="fa-solid fa-circle-question" title="可自定义增加任何维度的成长板块" style="cursor:help; opacity:0.75;"></i>
       </div>
     </div>
     <ul class="nav-list" id="navListCategories">
