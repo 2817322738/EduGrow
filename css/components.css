@@ -2605,6 +2605,183 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .skin-atmosphere { display: none; }
+      .decor-twinkle, .decor-lantern { animation: none !important; }
+    }
+
+    /* ==========================================
+       🎄🏮 侧边栏节日专属装饰（圣诞树 / 新春春联灯笼）
+       ========================================== */
+    .sidebar-festive-decor {
+      display: none;
+      margin: 0 12px 12px;
+      flex-shrink: 0;
+    }
+
+    /* 圣诞树挂件卡片 */
+    .decor-xmas-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(21, 128, 61, 0.22) 0%, rgba(185, 28, 28, 0.18) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      box-shadow: var(--shadow-soft);
+    }
+    :root[data-theme="light"] .decor-xmas-card {
+      background: linear-gradient(135deg, #ECFDF5 0%, #FEF2F2 100%);
+      border-color: #FDE68A;
+    }
+    .decor-xmas-tree {
+      width: 68px;
+      height: 74px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.2));
+    }
+    .decor-xmas-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .decor-xmas-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #FBBF24, #F87171);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.01em;
+    }
+    :root[data-theme="light"] .decor-xmas-title {
+      background: linear-gradient(135deg, #B91C1C, #15803D);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .decor-xmas-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .decor-xmas-icons {
+      font-size: 0.82rem;
+      letter-spacing: 2px;
+      margin-top: 2px;
+    }
+
+    .decor-twinkle {
+      animation: xmasTwinkle 2.2s ease-in-out infinite;
+    }
+    .decor-twinkle.d2 {
+      animation-delay: 0.7s;
+    }
+    .decor-twinkle.d3 {
+      animation-delay: 1.4s;
+    }
+    @keyframes xmasTwinkle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* 新春春联 + 灯笼 + 福字挂件 */
+    .decor-spring-card {
+      padding: 10px 12px 12px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(155deg, rgba(153, 27, 27, 0.28) 0%, rgba(120, 53, 15, 0.18) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    :root[data-theme="light"] .decor-spring-card {
+      background: linear-gradient(155deg, #FFF1F2 0%, #FEF3C7 100%);
+      border-color: #FCD34D;
+    }
+    .decor-spring-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .decor-lantern {
+      width: 24px;
+      height: 32px;
+      flex-shrink: 0;
+      transform-origin: top center;
+    }
+    .decor-lantern.sway-l {
+      animation: lanternSway 3.4s ease-in-out infinite;
+    }
+    .decor-lantern.sway-r {
+      animation: lanternSway 3.4s ease-in-out infinite reverse;
+    }
+    @keyframes lanternSway {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
+    }
+    .decor-hengpi {
+      background: linear-gradient(180deg, #DC2626 0%, #991B1B 100%);
+      color: #FDE68A;
+      border: 1px solid rgba(251, 191, 36, 0.7);
+      border-radius: 5px;
+      padding: 3px 14px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      text-indent: 0.24em;
+      box-shadow: 0 3px 8px rgba(153, 27, 27, 0.32);
+    }
+
+    .decor-spring-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+    }
+    .decor-couplet {
+      writing-mode: vertical-rl;
+      background: linear-gradient(180deg, #DC2626 0%, #991B1B 100%);
+      color: #FDE68A;
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      border-radius: 5px;
+      padding: 7px 5px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      line-height: 1.1;
+      box-shadow: 0 3px 8px rgba(153, 27, 27, 0.28);
+    }
+    .decor-fu-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .decor-fu {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);
+      border: 1.5px solid #FBBF24;
+      border-radius: 6px;
+      transform: rotate(45deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(185, 28, 28, 0.35);
+    }
+    .decor-fu span {
+      transform: rotate(-45deg);
+      color: #FDE68A;
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .decor-spring-wish {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      letter-spacing: 0.1em;
     }
 
     /* 👁️ 家长演示模式（隐藏个人日程与编辑按钮） */

@@ -90,9 +90,93 @@ function applySkin(skin) {
   });
 
   renderSkinAtmosphere(valid);
+  renderSidebarFestiveDecor(valid);
   if (typeof renderHeroGreeting === 'function') {
     renderHeroGreeting();
   }
+}
+
+function renderSidebarFestiveDecor(skin) {
+  const box = document.getElementById('sidebarFestiveDecor');
+  if (!box) return;
+
+  if (skin === 'christmas') {
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div class="decor-xmas-card">
+        <svg class="decor-xmas-tree" viewBox="0 0 110 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- 雪地 -->
+          <ellipse cx="55" cy="112" rx="44" ry="7" fill="rgba(255,255,255,0.22)"/>
+          <!-- 树干 -->
+          <rect x="48" y="94" width="14" height="16" rx="3" fill="#78350F"/>
+          <!-- 三层松树 -->
+          <path d="M55 44L17 96H93L55 44Z" fill="#15803D"/>
+          <path d="M55 28L24 72H86L55 28Z" fill="#16A34A"/>
+          <path d="M55 14L33 48H77L55 14Z" fill="#22C55E"/>
+          <!-- 顶部星星 -->
+          <path class="decor-twinkle" d="M55 2L58.2 9.2L66 10L60 15.2L61.8 23L55 19L48.2 23L50 15.2L44 10L51.8 9.2L55 2Z" fill="#FBBF24"/>
+          <!-- 彩灯装饰球 -->
+          <circle class="decor-twinkle" cx="46" cy="40" r="3.4" fill="#EF4444"/>
+          <circle class="decor-twinkle d2" cx="64" cy="44" r="3.2" fill="#FDE047"/>
+          <circle class="decor-twinkle d3" cx="38" cy="64" r="3.6" fill="#38BDF8"/>
+          <circle class="decor-twinkle" cx="58" cy="62" r="3.6" fill="#EF4444"/>
+          <circle class="decor-twinkle d2" cx="72" cy="68" r="3.2" fill="#FBBF24"/>
+          <circle class="decor-twinkle d3" cx="32" cy="86" r="3.8" fill="#FDE047"/>
+          <circle class="decor-twinkle" cx="52" cy="84" r="3.8" fill="#F43F5E"/>
+          <circle class="decor-twinkle d2" cx="76" cy="88" r="3.6" fill="#38BDF8"/>
+          <!-- 礼物盒 -->
+          <rect x="20" y="98" width="16" height="13" rx="2.5" fill="#DC2626"/>
+          <rect x="26.5" y="98" width="3" height="13" fill="#FDE047"/>
+          <rect x="20" y="103" width="16" height="2.8" fill="#FDE047"/>
+          <rect x="75" y="100" width="14" height="11" rx="2.5" fill="#F59E0B"/>
+          <rect x="80.8" y="100" width="2.6" height="11" fill="#FEF3C7"/>
+        </svg>
+        <div class="decor-xmas-text">
+          <div class="decor-xmas-title">Merry Christmas</div>
+          <div class="decor-xmas-sub">冬日暖光 · 教研生辉</div>
+          <div class="decor-xmas-icons">🎅 🦌 🎁 ❄️</div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (skin === 'spring') {
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div class="decor-spring-card">
+        <div class="decor-spring-top">
+          <svg class="decor-lantern sway-l" viewBox="0 0 28 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="14" y1="0" x2="14" y2="6" stroke="#FBBF24" stroke-width="2"/>
+            <rect x="10" y="5" width="8" height="3" rx="1" fill="#F59E0B"/>
+            <ellipse cx="14" cy="17" rx="11" ry="10" fill="#DC2626"/>
+            <ellipse cx="14" cy="17" rx="5.5" ry="10" stroke="#FBBF24" stroke-width="1" opacity="0.65"/>
+            <rect x="10" y="26" width="8" height="3" rx="1" fill="#F59E0B"/>
+            <line x1="14" y1="29" x2="14" y2="37" stroke="#FBBF24" stroke-width="2"/>
+          </svg>
+          <div class="decor-hengpi">桃李芬芳</div>
+          <svg class="decor-lantern sway-r" viewBox="0 0 28 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="14" y1="0" x2="14" y2="6" stroke="#FBBF24" stroke-width="2"/>
+            <rect x="10" y="5" width="8" height="3" rx="1" fill="#F59E0B"/>
+            <ellipse cx="14" cy="17" rx="11" ry="10" fill="#DC2626"/>
+            <ellipse cx="14" cy="17" rx="5.5" ry="10" stroke="#FBBF24" stroke-width="1" opacity="0.65"/>
+            <rect x="10" y="26" width="8" height="3" rx="1" fill="#F59E0B"/>
+            <line x1="14" y1="29" x2="14" y2="37" stroke="#FBBF24" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="decor-spring-body">
+          <div class="decor-couplet">三尺讲台育桃李</div>
+          <div class="decor-fu-wrap">
+            <div class="decor-fu"><span>福</span></div>
+            <div class="decor-spring-wish">新春大吉</div>
+          </div>
+          <div class="decor-couplet">四季耕耘满园春</div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  box.style.display = 'none';
+  box.innerHTML = '';
 }
 
 function renderSkinAtmosphere(skin) {
