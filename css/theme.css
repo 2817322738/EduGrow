@@ -2,6 +2,7 @@
 /* EduGrow 样式主表 */
 /* 深色主题变量（精致深色 V2） */
     :root[data-theme="dark"] {
+      color-scheme: dark;
       --bg-main: #0B0F19;
       --bg-sidebar: #0E1424;
       --bg-topbar: rgba(11, 15, 25, 0.82);
@@ -34,6 +35,7 @@
 
     /* 浅色主题变量（精致亮色 V2） */
     :root[data-theme="light"] {
+      color-scheme: light;
       --bg-main: #F6F7FB;
       --bg-sidebar: #FFFFFF;
       --bg-topbar: rgba(255, 255, 255, 0.88);

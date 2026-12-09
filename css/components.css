@@ -836,6 +836,12 @@
       background: var(--bg-input-focus);
     }
 
+    select.form-control option,
+    select.form-control optgroup {
+      background-color: var(--bg-modal);
+      color: var(--text-main);
+    }
+
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
