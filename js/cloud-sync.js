@@ -104,6 +104,18 @@ let realtimeChannel = null;
             renderGalleryItems();
           }
 
+          // 4. 同步授课准备模块（按 updatedAt 择优）
+          if (cloudPayload.prep && typeof cloudPayload.prep === 'object' && typeof prepState !== 'undefined') {
+            const cloudPrepTime = cloudPayload.prep.updatedAt || '';
+            const localPrepTime = prepState.updatedAt || '';
+            if (!localPrepTime || cloudPrepTime >= localPrepTime) {
+              prepState = { ...createDefaultPrepState(), ...cloudPayload.prep };
+              localStorage.setItem(PREP_STORAGE_KEY, JSON.stringify(prepState));
+              updatePrepNavBadge();
+              if (isPrepViewActive()) renderPrepView();
+            }
+          }
+
           if (state.currentCategory !== 'all' && !state.categories.some(c => c.id === state.currentCategory)) {
             state.currentCategory = 'all';
           }
@@ -135,6 +147,7 @@ let realtimeChannel = null;
           notes: state.notes,
           categories: state.categories,
           gallery: typeof galleryState !== 'undefined' ? galleryState.items : [],
+          prep: typeof prepState !== 'undefined' ? prepState : null,
           deletedNotes: getDeletedNoteIds(),
           deletedCategories: getDeletedCategoryIds(),
           updated_at: new Date().toISOString()
@@ -200,6 +213,13 @@ let realtimeChannel = null;
               localStorage.setItem('edugrow_gallery_items', JSON.stringify(galleryState.items));
               updateGalleryCountBadge();
               renderGalleryItems();
+            }
+
+            if (incoming.prep && typeof incoming.prep === 'object' && typeof prepState !== 'undefined') {
+              prepState = { ...createDefaultPrepState(), ...incoming.prep };
+              localStorage.setItem(PREP_STORAGE_KEY, JSON.stringify(prepState));
+              updatePrepNavBadge();
+              if (isPrepViewActive()) renderPrepView();
             }
 
             if (state.currentCategory !== 'all' && !state.categories.some(c => c.id === state.currentCategory)) {

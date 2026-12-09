@@ -66,6 +66,11 @@
         <span>全部知识笔记</span>
         <span class="count-badge" id="badge-all">0</span>
       </li>
+      <li class="nav-item" id="navItemPrep" onclick="openPrepView()">
+        <i class="fa-solid fa-chalkboard"></i>
+        <span style="font-weight:600;">授课准备</span>
+        <span class="count-badge" id="badge-prep-status">未排课</span>
+      </li>
       <li class="nav-item" id="navItemGallery" onclick="openTextbookGalleryModal()">
         <i class="fa-solid fa-book-open-reader" style="color:var(--accent-primary);"></i>
         <span style="font-weight:600;">课本图文全景画册</span>
@@ -142,6 +147,7 @@
     </header>
 
     <div class="view-container">
+      <div id="notesView">
       <!-- 首页仪表盘：问候 + 快速记一笔 + 置顶常用 + 今日温故 -->
       <section class="home-dashboard" id="homeDashboard">
         <div class="hero-card">
@@ -187,6 +193,34 @@
         <h3>暂无匹配的笔记内容</h3>
         <p>点击「新建笔记」记录下你的教育实践灵感吧！</p>
       </div>
+      </div>
+
+      <!-- 授课准备主视图（与全部知识笔记平级） -->
+      <section class="prep-view" id="prepView" style="display:none;">
+        <!-- ① 下次课置顶大卡片 -->
+        <div class="prep-next-card" id="prepNextClassCard"></div>
+
+        <!-- ② 课前核对清单（左） + ③ 个人备忘录（右） -->
+        <div class="prep-tools-row">
+          <div class="prep-panel-card" id="prepChecklistCard"></div>
+          <div class="prep-panel-card" id="prepMemoCard"></div>
+        </div>
+
+        <!-- ④ 我的全部课表（支持寒/春/暑/秋筛选） -->
+        <div class="prep-courses-section">
+          <div class="prep-courses-header">
+            <div>
+              <h3><i class="fa-solid fa-calendar-days" style="color:var(--accent-primary);"></i> 我的季度课表</h3>
+              <p>同时支持春秋每周循环与寒暑假连上集训，换季一键暂停旧班即可</p>
+            </div>
+            <button type="button" class="btn-primary" onclick="openCourseModal()">
+              <i class="fa-solid fa-plus"></i> 新增班级
+            </button>
+          </div>
+          <div class="tag-filter-bar" id="prepTermFilterBar"></div>
+          <div class="prep-courses-grid" id="prepCoursesGrid"></div>
+        </div>
+      </section>
     </div>
 
     <!-- 手机端右下角快捷新建悬浮球 (FAB) -->
@@ -499,6 +533,149 @@
     </div>
   </div>
 
+  <!-- 新增/编辑班级课表弹窗 -->
+  <div class="modal-overlay" id="courseModal">
+    <div class="modal-container" style="max-width:640px;">
+      <div class="modal-header">
+        <h3 id="courseModalTitle">新增班级课表</h3>
+        <button class="btn-action-icon" onclick="closeCourseModal()" title="关闭" aria-label="关闭"><i class="fa-solid fa-xmark fa-lg"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editCourseId">
+        <div class="form-row">
+          <div class="form-group">
+            <label>班级名称 *</label>
+            <input type="text" class="form-control" id="courseNameInput" placeholder="如：二年级 S 班">
+          </div>
+          <div class="form-group">
+            <label>所属期次</label>
+            <select class="form-control" id="courseTermSelect">
+              <option value="春季">春季</option>
+              <option value="暑假">暑假</option>
+              <option value="秋季">秋季</option>
+              <option value="寒假">寒假</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>排课模式 *</label>
+            <select class="form-control" id="courseScheduleType" onchange="onCourseScheduleTypeChange()">
+              <option value="weekly">每周循环（春 / 秋常规课）</option>
+              <option value="intensive">连续集训（寒 / 暑假 7 天连上）</option>
+            </select>
+          </div>
+          <div class="form-group" id="courseWeeklyGroup">
+            <label>上课周几 *</label>
+            <select class="form-control" id="courseDayOfWeek">
+              <option value="1">每周一</option>
+              <option value="2">每周二</option>
+              <option value="3">每周三</option>
+              <option value="4">每周四</option>
+              <option value="5">每周五</option>
+              <option value="6" selected>每周六</option>
+              <option value="0">每周日</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="courseIntensiveGroup" style="display:none;">
+          <div class="form-row">
+            <div class="form-group">
+              <label>开始日期 *</label>
+              <input type="date" class="form-control" id="courseStartDate">
+            </div>
+            <div class="form-group">
+              <label>结束日期（如 7 天连上）*</label>
+              <input type="date" class="form-control" id="courseEndDate">
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:10px;">
+            <label>中途休息日期（可选，多个日期用逗号隔开，如 2027-01-23）</label>
+            <input type="text" class="form-control" id="courseSkipDates" placeholder="留空表示连续每天都上课">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>上课时间 *</label>
+            <input type="time" class="form-control" id="courseStartTime" value="09:00">
+          </div>
+          <div class="form-group">
+            <label>下课时间 *</label>
+            <input type="time" class="form-control" id="courseEndTime" value="11:00">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>上课校区</label>
+            <input type="text" class="form-control" id="courseCampusInput" placeholder="如：越秀校区 / 天河校区">
+          </div>
+          <div class="form-group">
+            <label>教室号</label>
+            <input type="text" class="form-control" id="courseRoomInput" placeholder="如：302 教室">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>当前课头</label>
+          <input type="text" class="form-control" id="courseLessonTitleInput" placeholder="如：L1 Unit 3 The sports I like / 第3讲">
+        </div>
+
+        <div class="form-group">
+          <label>课头内容链接（课件 / 教案 / 云文档网址）</label>
+          <input type="url" class="form-control" id="courseLessonUrlInput" placeholder="https://...">
+        </div>
+
+        <div class="form-group">
+          <label>本班小记（学生重点、作业补查、家长沟通提醒等）</label>
+          <input type="text" class="form-control" id="courseClassNoteInput" placeholder="如：XX 上次作业没带要补查；下课跟 XX 家长聊升班">
+        </div>
+
+        <div class="form-group">
+          <label>本班专属教具（每行填写一项，可随时勾选和增删）</label>
+          <textarea class="form-control" id="coursePropsInput" rows="3" placeholder="运动词汇闪卡&#10;L1 配套绘本&#10;分组抢答器"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" onclick="closeCourseModal()">取消</button>
+        <button class="btn-primary" onclick="saveCourse()"><i class="fa-solid fa-check"></i> 保存课表</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 快速更新课头弹窗 -->
+  <div class="modal-overlay" id="quickLessonModal">
+    <div class="modal-container mini-modal">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-forward-step" style="color:var(--accent-primary);"></i> 快速更新课头</h3>
+        <button class="btn-action-icon" onclick="closeQuickLessonModal()" title="关闭" aria-label="关闭"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="quickLessonCourseId">
+        <div id="quickLessonCourseLabel" style="font-size:0.84rem; font-weight:600; color:var(--accent-primary);"></div>
+        <div class="form-group">
+          <label>下次课头</label>
+          <input type="text" class="form-control" id="quickLessonTitleInput" placeholder="如：L1 Unit 4 / 第4讲">
+        </div>
+        <div class="form-group">
+          <label>课头内容链接</label>
+          <input type="url" class="form-control" id="quickLessonUrlInput" placeholder="https://...">
+        </div>
+        <div class="form-group">
+          <label>本班小记</label>
+          <textarea class="form-control" id="quickLessonNoteInput" rows="3" placeholder="记录下次课要跟进的学生情况或家长沟通要点"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" onclick="closeQuickLessonModal()">取消</button>
+        <button class="btn-primary" onclick="saveQuickLesson()"><i class="fa-solid fa-check"></i> 保存更新</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 全局大图灯箱浮层 -->
   <div class="modal-overlay" id="appLightboxModal" onclick="closeAppLightbox()" style="z-index:999; background:rgba(0,0,0,0.88); backdrop-filter:blur(10px); cursor:zoom-out;">
     <img id="appLightboxImg" src="" style="max-width:92%; max-height:90vh; border-radius:var(--radius-md); box-shadow:0 25px 50px rgba(0,0,0,0.8); display:block; margin:auto;" alt="高清大图">
@@ -517,6 +694,7 @@
   <script src="js/image-handler.js"></script>
   <script src="js/gallery.js"></script>
   <script src="js/dashboard.js"></script>
+  <script src="js/prep.js"></script>
   <script src="js/app.js"></script>
 
 </body>

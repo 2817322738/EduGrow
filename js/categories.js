@@ -27,6 +27,7 @@ const CATEGORY_DOT_COLORS = ['#10B981', '#3B82F6', '#F59E0B', '#F43F5E', '#8B5CF
     }
 
     function selectCategory(catId) {
+      if (typeof showNotesView === 'function') showNotesView();
       state.currentCategory = catId;
       state.activeTag = '';
 
@@ -45,6 +46,7 @@ const CATEGORY_DOT_COLORS = ['#10B981', '#3B82F6', '#F59E0B', '#F43F5E', '#8B5CF
 
       renderCategoriesNav();
       renderNotes();
+      toggleMobileSidebar(false);
     }
 
 function updateCategorySelectOptions() {

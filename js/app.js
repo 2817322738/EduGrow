@@ -103,8 +103,11 @@ function init() {
     }
   }
 
-  // 4. 初始化画册数据
+  // 4. 初始化画册数据与授课准备数据
   initGalleryData();
+  if (typeof initPrepData === 'function') {
+    initPrepData();
+  }
 
   // 5. 渲染视图
   renderCategoriesNav();
