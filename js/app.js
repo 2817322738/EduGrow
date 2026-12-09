@@ -128,8 +128,18 @@ function init() {
     openPrepView();
   }
 
-  // 6. 绑定全局图片粘贴与拖拽监听
+  // 6. 绑定全局图片粘贴、拖拽与弹窗 Esc/遮罩关闭监听
   setupPasteAndDropListeners();
+  if (typeof setupGlobalModalDismiss === 'function') {
+    setupGlobalModalDismiss();
+  }
+
+  // 恢复当前会话的家长演示模式（若已开启）
+  try {
+    if (sessionStorage.getItem('edugrow_presentation') === '1' && typeof applyPresentationMode === 'function') {
+      applyPresentationMode(true, false);
+    }
+  } catch (e) {}
 }
 
 // 页面加载完毕后启动

@@ -2487,6 +2487,38 @@
       font-size: 0.9rem;
     }
 
+    /* ==========================================
+       👁️ 家长演示模式（隐藏个人日程与编辑按钮）
+       ========================================== */
+    .btn-presentation-toggle.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: #10B981;
+      color: #10B981;
+    }
+
+    :root[data-presentation="on"] #navItemPrep,
+    :root[data-presentation="on"] #navItemTodo,
+    :root[data-presentation="on"] .btn-manage-cats,
+    :root[data-presentation="on"] .btn-create-category,
+    :root[data-presentation="on"] .sidebar-footer,
+    :root[data-presentation="on"] #btnCloudToggle,
+    :root[data-presentation="on"] .top-actions .btn-primary,
+    :root[data-presentation="on"] .quick-capture,
+    :root[data-presentation="on"] .review-card,
+    :root[data-presentation="on"] .pinned-unpin,
+    :root[data-presentation="on"] .card-actions,
+    :root[data-presentation="on"] #btnPinFromDetail,
+    :root[data-presentation="on"] #btnEditFromDetail,
+    :root[data-presentation="on"] #btnDeleteFromDetail,
+    :root[data-presentation="on"] #textbookGalleryModal .modal-header .btn-primary,
+    :root[data-presentation="on"] .gallery-item-actions {
+      display: none !important;
+    }
+
+    :root[data-presentation="on"] .dashboard-row {
+      grid-template-columns: 1fr;
+    }
+
     /* 平板端自适应 <= 1080px */
     @media (max-width: 1080px) {
       .fb-layout {
@@ -2879,11 +2911,11 @@
       }
 
       .top-actions {
-        gap: 6px;
+        gap: 5px;
       }
       .btn-theme-toggle, .btn-cloud-toggle {
-        width: 38px;
-        height: 38px;
+        width: 36px;
+        height: 36px;
       }
       .top-actions .btn-outline {
         display: none;
@@ -2894,8 +2926,8 @@
       .top-actions .btn-primary {
         padding: 0;
         border-radius: 50%;
-        width: 38px;
-        height: 38px;
+        width: 36px;
+        height: 36px;
         justify-content: center;
       }
 

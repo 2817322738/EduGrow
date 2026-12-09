@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" id="metaThemeColor" content="#0B0F19">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="EduGrow">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
   <title>EduGrow | 教师专业能力成长笔记</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,9 +40,9 @@
   <!-- Supabase 云端数据库与实时同步 SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 模块化样式表引用 (纯静态无构建，带版本号防移动端缓存旧样式) -->
-  <link rel="stylesheet" href="css/theme.css?v=20261210e">
-  <link rel="stylesheet" href="css/layout.css?v=20261210e">
-  <link rel="stylesheet" href="css/components.css?v=20261210e">
+  <link rel="stylesheet" href="css/theme.css?v=20261210f">
+  <link rel="stylesheet" href="css/layout.css?v=20261210f">
+  <link rel="stylesheet" href="css/components.css?v=20261210f">
 </head>
 <body>
 
@@ -130,6 +137,11 @@
       </div>
 
       <div class="top-actions">
+        <!-- 家长演示模式开关（隐藏私人模块与编辑按钮） -->
+        <button class="btn-theme-toggle btn-presentation-toggle" id="btnPresentationToggle" onclick="togglePresentationMode()" title="切换家长演示模式（隐藏个人日程与编辑按钮）">
+          <i class="fa-solid fa-eye" id="presentationIcon"></i>
+        </button>
+
         <!-- 云端实时同步状态/设置按钮 -->
         <button class="btn-cloud-toggle" id="btnCloudToggle" onclick="openSyncModal()" title="云同步设置">
           <i class="fa-solid fa-cloud" id="cloudIcon"></i>
@@ -336,6 +348,7 @@
       <div class="modal-header">
         <h3 id="detailTitle">笔记详情</h3>
         <div class="detail-header-actions" style="display:flex; gap:8px;">
+          <button class="btn-outline" id="btnCopyDetailText" title="复制为微信纯净纯文本"><i class="fa-solid fa-copy"></i> 复制纯文本</button>
           <button class="btn-outline" id="btnPinFromDetail"><i class="fa-solid fa-thumbtack"></i> 置顶</button>
           <button class="btn-outline" id="btnEditFromDetail"><i class="fa-solid fa-pencil"></i> 编辑</button>
           <button class="btn-outline" id="btnDeleteFromDetail" style="color:#EF4444; border-color:rgba(239,68,68,0.3);"><i class="fa-solid fa-trash-can"></i> 删除</button>
@@ -877,22 +890,22 @@
   </div>
 
   <!-- 业务数据与默认配置 (与程序逻辑分离) -->
-  <script src="data/default-categories.js?v=20261210e"></script>
-  <script src="data/default-notes.js?v=20261210e"></script>
-  <script src="data/default-gallery.js?v=20261210e"></script>
+  <script src="data/default-categories.js?v=20261210f"></script>
+  <script src="data/default-notes.js?v=20261210f"></script>
+  <script src="data/default-gallery.js?v=20261210f"></script>
 
   <!-- 模块化核心逻辑引擎 -->
-  <script src="js/state.js?v=20261210e"></script>
-  <script src="js/cloud-sync.js?v=20261210e"></script>
-  <script src="js/categories.js?v=20261210e"></script>
-  <script src="js/notes.js?v=20261210e"></script>
-  <script src="js/image-handler.js?v=20261210e"></script>
-  <script src="js/gallery.js?v=20261210e"></script>
-  <script src="js/dashboard.js?v=20261210e"></script>
-  <script src="js/prep.js?v=20261210e"></script>
-  <script src="js/feedback.js?v=20261210e"></script>
-  <script src="js/todo.js?v=20261210e"></script>
-  <script src="js/app.js?v=20261210e"></script>
+  <script src="js/state.js?v=20261210f"></script>
+  <script src="js/cloud-sync.js?v=20261210f"></script>
+  <script src="js/categories.js?v=20261210f"></script>
+  <script src="js/notes.js?v=20261210f"></script>
+  <script src="js/image-handler.js?v=20261210f"></script>
+  <script src="js/gallery.js?v=20261210f"></script>
+  <script src="js/dashboard.js?v=20261210f"></script>
+  <script src="js/prep.js?v=20261210f"></script>
+  <script src="js/feedback.js?v=20261210f"></script>
+  <script src="js/todo.js?v=20261210f"></script>
+  <script src="js/app.js?v=20261210f"></script>
 
 </body>
 </html>

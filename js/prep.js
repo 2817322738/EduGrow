@@ -9,6 +9,7 @@ let prepState = {
   softPrepItems: [],
   memos: [],
   termFilter: 'all',
+  searchQuery: '',
   checklistTab: 'common',
   updatedAt: ''
 };
@@ -92,6 +93,7 @@ function openPrepView() {
   if (navPrep) navPrep.classList.add('active');
 
   renderPrepView();
+  if (typeof syncSearchBarContext === 'function') syncSearchBarContext('prep');
   toggleMobileSidebar(false);
 }
 
@@ -110,6 +112,7 @@ function showNotesView() {
       window.history.replaceState(null, '', '#notes');
     }
   } catch (e) {}
+  if (typeof syncSearchBarContext === 'function') syncSearchBarContext('notes');
 }
 
 // ==========================================
@@ -572,9 +575,20 @@ function renderCoursesGrid() {
     return `<button type="button" class="tag-pill ${prepState.termFilter === t ? 'active' : ''}" onclick="setPrepTermFilter('${t}')">${label} (${count})</button>`;
   }).join('');
 
-  const list = prepState.termFilter === 'all'
+  let list = prepState.termFilter === 'all'
     ? prepState.courses
     : prepState.courses.filter(c => c.term === prepState.termFilter);
+
+  const q = (prepState.searchQuery || '').trim().toLowerCase();
+  if (q) {
+    list = list.filter(c =>
+      (c.name || '').toLowerCase().includes(q) ||
+      (c.campus || '').toLowerCase().includes(q) ||
+      (c.room || '').toLowerCase().includes(q) ||
+      (c.lessonTitle || '').toLowerCase().includes(q) ||
+      (c.classNote || '').toLowerCase().includes(q)
+    );
+  }
 
   if (list.length === 0) {
     grid.innerHTML = `

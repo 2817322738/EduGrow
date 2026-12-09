@@ -38,6 +38,10 @@ function toggleTheme() {
 function applyTheme(theme) {
   state.theme = theme;
   document.documentElement.setAttribute('data-theme', theme);
+  const metaTheme = document.getElementById('metaThemeColor');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', theme === 'light' ? '#F6F7FB' : '#0B0F19');
+  }
   const icon = document.getElementById('themeIcon');
   if (icon) {
     if (theme === 'light') {
@@ -48,6 +52,100 @@ function applyTheme(theme) {
       icon.style.color = '#FCD34D';
     }
   }
+}
+
+// 家长演示模式：一键隐藏个人日程/授课准备与编辑删除按钮
+function togglePresentationMode() {
+  const isOn = document.documentElement.getAttribute('data-presentation') === 'on';
+  applyPresentationMode(!isOn, true);
+}
+
+function applyPresentationMode(enabled, notify = false) {
+  document.documentElement.setAttribute('data-presentation', enabled ? 'on' : 'off');
+  try {
+    sessionStorage.setItem('edugrow_presentation', enabled ? '1' : '0');
+  } catch (e) {}
+
+  const btn = document.getElementById('btnPresentationToggle');
+  const icon = document.getElementById('presentationIcon');
+  if (btn) btn.classList.toggle('active', enabled);
+  if (icon) {
+    icon.className = enabled ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+  }
+
+  if (enabled) {
+    const inPrivateView =
+      (typeof isPrepViewActive === 'function' && isPrepViewActive()) ||
+      (typeof isTodoViewActive === 'function' && isTodoViewActive());
+    if (inPrivateView && typeof selectCategory === 'function') {
+      selectCategory('all');
+    }
+  }
+
+  if (notify) {
+    showToast(enabled ? '已开启家长演示模式（隐藏个人日程与编辑按钮）' : '已退出演示模式，恢复完整编辑视图');
+  }
+}
+
+// Markdown 转微信可粘贴的纯净多行文本（保留段落与列表换行，去掉 ** / ### / > 等标记）
+function markdownToCleanText(md) {
+  return String(md || '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1（$2）')
+    .replace(/^\s*#{1,6}\s+/gm, '')
+    .replace(/^\s*>\s?/gm, '')
+    .replace(/^\s*[-*_]{3,}\s*$/gm, '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+// 全局弹窗交互增强：按 Esc 关闭最顶层弹窗；点击非编辑类弹窗遮罩直接关闭
+function setupGlobalModalDismiss() {
+  const backdropDismissIds = [
+    'detailModal',
+    'textbookGalleryModal',
+    'manageCategoriesModal',
+    'syncModal',
+    'feedbackModal'
+  ];
+
+  backdropDismissIds.forEach(id => {
+    const overlay = document.getElementById(id);
+    if (!overlay) return;
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) {
+        overlay.classList.remove('active');
+      }
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const priorityIds = [
+      'appLightboxModal',
+      'galleryItemEditModal',
+      'quickLessonModal',
+      'courseModal',
+      'todoModal',
+      'feedbackModal',
+      'noteModal',
+      'categoryModal',
+      'manageCategoriesModal',
+      'syncModal',
+      'detailModal',
+      'textbookGalleryModal'
+    ];
+    for (const id of priorityIds) {
+      const el = document.getElementById(id);
+      if (el && el.classList.contains('active')) {
+        el.classList.remove('active');
+        break;
+      }
+    }
+  });
 }
 
 // 本地存储安全解析与删除黑名单读写辅助

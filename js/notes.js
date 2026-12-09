@@ -156,17 +156,61 @@ function renderNotes() {
       renderNotes();
     }
 
+    function syncSearchBarContext(view) {
+      const searchEl = document.getElementById('searchInput');
+      if (!searchEl) return;
+      if (view === 'prep') {
+        searchEl.placeholder = '搜索班级、校区或课头...';
+        searchEl.value = (typeof prepState !== 'undefined' && prepState.searchQuery) ? prepState.searchQuery : '';
+      } else if (view === 'todo') {
+        searchEl.placeholder = '搜索待办标题或执行备注...';
+        searchEl.value = (typeof todoState !== 'undefined' && todoState.searchQuery) ? todoState.searchQuery : '';
+      } else {
+        searchEl.placeholder = '搜索标题或标签...';
+        searchEl.value = state.searchQuery || '';
+      }
+    }
+
     function resetFilters() {
+      const searchEl = document.getElementById('searchInput');
+      if (typeof isPrepViewActive === 'function' && isPrepViewActive()) {
+        prepState.searchQuery = '';
+        prepState.termFilter = 'all';
+        if (searchEl) searchEl.value = '';
+        renderCoursesGrid();
+        showToast('已重置课表搜索与学期筛选');
+        return;
+      }
+      if (typeof isTodoViewActive === 'function' && isTodoViewActive()) {
+        todoState.searchQuery = '';
+        todoState.selectedDate = '';
+        todoState.filter = 'active';
+        if (searchEl) searchEl.value = '';
+        renderTodoCalendar();
+        renderTodoListSection();
+        showToast('已重置日程搜索与筛选');
+        return;
+      }
       state.activeTag = '';
       state.searchQuery = '';
-      const searchEl = document.getElementById('searchInput');
       if (searchEl) searchEl.value = '';
       renderNotes();
       showToast('已重置搜索与标签筛选');
     }
 
     function handleSearch() {
-      state.searchQuery = document.getElementById('searchInput').value;
+      const val = document.getElementById('searchInput').value;
+      if (typeof isPrepViewActive === 'function' && isPrepViewActive()) {
+        prepState.searchQuery = val;
+        renderCoursesGrid();
+        return;
+      }
+      if (typeof isTodoViewActive === 'function' && isTodoViewActive()) {
+        todoState.searchQuery = val;
+        renderTodoListSection();
+        return;
+      }
+      state.searchQuery = val;
       renderNotes();
     }
 
@@ -371,6 +415,28 @@ function updateMarkdownPreview() {
       const detailPane = document.getElementById('detailContentPane');
       detailPane.innerHTML = renderMD(note.content);
       bindMarkdownImagesLightbox(detailPane);
+
+      const copyBtn = document.getElementById('btnCopyDetailText');
+      if (copyBtn) {
+        copyBtn.onclick = async () => {
+          const cleanText = `${note.title}\n\n${markdownToCleanText(note.content)}`;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(cleanText);
+            } else {
+              const ta = document.createElement('textarea');
+              ta.value = cleanText;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              ta.remove();
+            }
+            showToast('已复制纯净文案，可直接粘贴到微信！');
+          } catch (e) {
+            showToast('复制失败，请手动选中复制');
+          }
+        };
+      }
 
       const pinBtn = document.getElementById('btnPinFromDetail');
       if (pinBtn) {

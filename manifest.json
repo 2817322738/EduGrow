@@ -1,0 +1,18 @@
+{
+  "name": "EduGrow | 教师专业能力成长空间",
+  "short_name": "EduGrow",
+  "description": "教师专业成长笔记、课本图文全景画册、授课准备与日程待办工作台",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B0F19",
+  "theme_color": "#6366F1",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

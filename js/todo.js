@@ -10,6 +10,7 @@ const PRIORITY_META = {
 let todoState = {
   items: [],
   filter: 'active', // active | all | overdue | today | done
+  searchQuery: '',
   selectedDate: '', // YYYY-MM-DD when user clicks a calendar day
   calendarYear: new Date().getFullYear(),
   calendarMonth: new Date().getMonth(), // 0-11
@@ -87,6 +88,7 @@ function openTodoView() {
   if (navTodo) navTodo.classList.add('active');
 
   renderTodoView();
+  if (typeof syncSearchBarContext === 'function') syncSearchBarContext('todo');
   toggleMobileSidebar(false);
 }
 
@@ -375,6 +377,15 @@ function renderTodoListSection() {
     filtered = filtered.filter(i => !i.done && i.ddlDate && getDayDiffFromToday(i.ddlDate) === 0);
   } else if (todoState.filter === 'done') {
     filtered = filtered.filter(i => i.done);
+  }
+
+  const q = (todoState.searchQuery || '').trim().toLowerCase();
+  if (q) {
+    filtered = filtered.filter(i =>
+      (i.title || '').toLowerCase().includes(q) ||
+      (i.note || '').toLowerCase().includes(q) ||
+      (i.ddlDate || '').toLowerCase().includes(q)
+    );
   }
 
   const sorted = sortTodoItems(filtered);
