@@ -175,3 +175,209 @@
         radial-gradient(circle at 12% 8%, rgba(220, 38, 38, 0.07) 0%, transparent 45%),
         radial-gradient(circle at 88% 85%, rgba(245, 158, 11, 0.07) 0%, transparent 45%);
     }
+
+    /* ==========================================
+       🌸 皮肤三：樱花春日（Sakura · 深/亮双模式）
+       ========================================== */
+    :root[data-skin="sakura"][data-theme="dark"] {
+      --bg-main: #150C14;
+      --bg-sidebar: #1D101B;
+      --bg-topbar: rgba(21, 12, 20, 0.88);
+      --bg-card: rgba(38, 22, 36, 0.84);
+      --bg-card-hover: rgba(50, 29, 47, 0.96);
+      --bg-modal: #241422;
+      --bg-input: rgba(255, 228, 240, 0.07);
+      --bg-input-focus: rgba(255, 228, 240, 0.12);
+      --border-subtle: rgba(244, 114, 182, 0.18);
+      --border-accent: rgba(244, 114, 182, 0.45);
+      --accent-primary: #F472B6;
+      --accent-hover: #F9A8D4;
+      --accent-gradient: linear-gradient(135deg, #EC4899 0%, #F472B6 52%, #FB7185 100%);
+      --card-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.46), 0 0 18px rgba(244, 114, 182, 0.16);
+      --hero-bg: linear-gradient(125deg, rgba(131, 24, 67, 0.68) 0%, rgba(157, 23, 77, 0.46) 55%, rgba(190, 24, 93, 0.36) 100%);
+      --hero-border: rgba(249, 168, 212, 0.36);
+      --review-bg: linear-gradient(145deg, rgba(131, 24, 67, 0.36) 0%, rgba(38, 22, 36, 0.9) 100%);
+      --review-border: rgba(244, 114, 182, 0.34);
+      --bg-pattern:
+        radial-gradient(circle at 12% 10%, rgba(236, 72, 153, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(251, 113, 133, 0.1) 0%, transparent 45%);
+    }
+
+    :root[data-skin="sakura"][data-theme="light"] {
+      --bg-main: #FFF8FA;
+      --bg-sidebar: #FFFFFF;
+      --bg-topbar: rgba(255, 250, 252, 0.9);
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #FFFFFF;
+      --bg-modal: #FFFFFF;
+      --bg-input: #FDF0F5;
+      --bg-input-focus: #FCE4EE;
+      --border-subtle: #F6DCE7;
+      --border-accent: rgba(219, 39, 119, 0.32);
+      --accent-primary: #DB2777;
+      --accent-hover: #EC4899;
+      --accent-gradient: linear-gradient(135deg, #EC4899 0%, #F472B6 52%, #FB7185 100%);
+      --card-shadow: 0 12px 26px -6px rgba(219, 39, 119, 0.1), 0 4px 12px rgba(15, 23, 42, 0.04);
+      --hero-bg: linear-gradient(125deg, #FFF1F2 0%, #FCE7F3 52%, #FFFBEB 100%);
+      --hero-border: #FBCFE8;
+      --review-bg: linear-gradient(145deg, #FDF2F8 0%, #FFF1F2 100%);
+      --review-border: #FBCFE8;
+      --bg-pattern:
+        radial-gradient(circle at 12% 8%, rgba(236, 72, 153, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 88% 85%, rgba(251, 113, 133, 0.06) 0%, transparent 45%);
+    }
+
+    /* ==========================================
+       🌊 皮肤四：夏日海洋（Ocean · 深/亮双模式）
+       ========================================== */
+    :root[data-skin="ocean"][data-theme="dark"] {
+      --bg-main: #06131C;
+      --bg-sidebar: #0A1B27;
+      --bg-topbar: rgba(6, 19, 28, 0.88);
+      --bg-card: rgba(13, 34, 49, 0.84);
+      --bg-card-hover: rgba(18, 46, 66, 0.96);
+      --bg-modal: #0E2333;
+      --bg-input: rgba(186, 230, 253, 0.07);
+      --bg-input-focus: rgba(186, 230, 253, 0.12);
+      --border-subtle: rgba(56, 189, 248, 0.17);
+      --border-accent: rgba(6, 182, 212, 0.45);
+      --accent-primary: #38BDF8;
+      --accent-hover: #7DD3FC;
+      --accent-gradient: linear-gradient(135deg, #0284C7 0%, #06B6D4 52%, #14B8A6 100%);
+      --card-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.48), 0 0 18px rgba(6, 182, 212, 0.16);
+      --hero-bg: linear-gradient(125deg, rgba(12, 74, 110, 0.86) 0%, rgba(14, 116, 144, 0.56) 58%, rgba(17, 94, 89, 0.48) 100%);
+      --hero-border: rgba(56, 189, 248, 0.34);
+      --review-bg: linear-gradient(145deg, rgba(14, 116, 144, 0.34) 0%, rgba(13, 34, 49, 0.9) 100%);
+      --review-border: rgba(56, 189, 248, 0.32);
+      --bg-pattern:
+        radial-gradient(circle at 12% 10%, rgba(6, 182, 212, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(20, 184, 166, 0.11) 0%, transparent 45%);
+    }
+
+    :root[data-skin="ocean"][data-theme="light"] {
+      --bg-main: #F2FAFD;
+      --bg-sidebar: #FFFFFF;
+      --bg-topbar: rgba(255, 255, 255, 0.9);
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #FFFFFF;
+      --bg-modal: #FFFFFF;
+      --bg-input: #EAF5FA;
+      --bg-input-focus: #DCEEF7;
+      --border-subtle: #D5E8F2;
+      --border-accent: rgba(2, 132, 199, 0.34);
+      --accent-primary: #0284C7;
+      --accent-hover: #0EA5E9;
+      --accent-gradient: linear-gradient(135deg, #0284C7 0%, #06B6D4 52%, #14B8A6 100%);
+      --card-shadow: 0 12px 26px -6px rgba(2, 132, 199, 0.1), 0 4px 12px rgba(15, 23, 42, 0.04);
+      --hero-bg: linear-gradient(125deg, #E0F2FE 0%, #ECFEFF 52%, #F0FDFA 100%);
+      --hero-border: #BAE6FD;
+      --review-bg: linear-gradient(145deg, #ECFEFF 0%, #E0F2FE 100%);
+      --review-border: #A5F3FC;
+      --bg-pattern:
+        radial-gradient(circle at 12% 8%, rgba(2, 132, 199, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 88% 85%, rgba(20, 184, 166, 0.06) 0%, transparent 45%);
+    }
+
+    /* ==========================================
+       🌕 皮肤五：中秋桂月（Mid-Autumn · 深/亮双模式）
+       ========================================== */
+    :root[data-skin="midautumn"][data-theme="dark"] {
+      --bg-main: #0C0F1E;
+      --bg-sidebar: #11152B;
+      --bg-topbar: rgba(12, 15, 30, 0.88);
+      --bg-card: rgba(24, 29, 54, 0.85);
+      --bg-card-hover: rgba(32, 39, 71, 0.96);
+      --bg-modal: #171C36;
+      --bg-input: rgba(254, 243, 199, 0.065);
+      --bg-input-focus: rgba(254, 243, 199, 0.11);
+      --border-subtle: rgba(251, 191, 36, 0.17);
+      --border-accent: rgba(251, 191, 36, 0.44);
+      --accent-primary: #FBBF24;
+      --accent-hover: #FDE68A;
+      --accent-gradient: linear-gradient(135deg, #B45309 0%, #D97706 48%, #F59E0B 100%);
+      --card-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.5), 0 0 20px rgba(245, 158, 11, 0.15);
+      --hero-bg: linear-gradient(125deg, rgba(30, 27, 75, 0.9) 0%, rgba(76, 29, 149, 0.42) 52%, rgba(146, 64, 14, 0.48) 100%);
+      --hero-border: rgba(253, 230, 138, 0.36);
+      --review-bg: linear-gradient(145deg, rgba(120, 53, 15, 0.32) 0%, rgba(24, 29, 54, 0.9) 100%);
+      --review-border: rgba(251, 191, 36, 0.32);
+      --bg-pattern:
+        radial-gradient(circle at 14% 10%, rgba(245, 158, 11, 0.13) 0%, transparent 44%),
+        radial-gradient(circle at 88% 82%, rgba(99, 102, 241, 0.12) 0%, transparent 45%);
+    }
+
+    :root[data-skin="midautumn"][data-theme="light"] {
+      --bg-main: #FCF9F2;
+      --bg-sidebar: #FFFFFF;
+      --bg-topbar: rgba(255, 253, 248, 0.9);
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #FFFFFF;
+      --bg-modal: #FFFFFF;
+      --bg-input: #F7F1E3;
+      --bg-input-focus: #EFE5D0;
+      --border-subtle: #EAE0CA;
+      --border-accent: rgba(180, 83, 9, 0.34);
+      --accent-primary: #B45309;
+      --accent-hover: #D97706;
+      --accent-gradient: linear-gradient(135deg, #B45309 0%, #D97706 48%, #F59E0B 100%);
+      --card-shadow: 0 12px 26px -6px rgba(180, 83, 9, 0.1), 0 4px 12px rgba(15, 23, 42, 0.04);
+      --hero-bg: linear-gradient(125deg, #FEF3C7 0%, #FFFBEB 55%, #EEF2FF 100%);
+      --hero-border: #FDE68A;
+      --review-bg: linear-gradient(145deg, #FFFBEB 0%, #FEF3C7 100%);
+      --review-border: #FDE68A;
+      --bg-pattern:
+        radial-gradient(circle at 12% 8%, rgba(217, 119, 6, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 88% 85%, rgba(79, 70, 229, 0.05) 0%, transparent 45%);
+    }
+
+    /* ==========================================
+       ◼️ 皮肤六：极简黑白（Mono · 深/亮双模式）
+       ========================================== */
+    :root[data-skin="mono"][data-theme="dark"] {
+      --bg-main: #09090B;
+      --bg-sidebar: #111113;
+      --bg-topbar: rgba(9, 9, 11, 0.88);
+      --bg-card: #161619;
+      --bg-card-hover: #1D1D21;
+      --bg-modal: #18181B;
+      --bg-input: rgba(255, 255, 255, 0.06);
+      --bg-input-focus: rgba(255, 255, 255, 0.11);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --border-accent: rgba(255, 255, 255, 0.28);
+      --accent-primary: #E4E4E7;
+      --accent-hover: #FFFFFF;
+      --accent-gradient: linear-gradient(135deg, #3F3F46 0%, #27272A 100%);
+      --text-main: #FAFAFA;
+      --text-muted: #A1A1AA;
+      --text-dim: #71717A;
+      --card-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.65);
+      --hero-bg: linear-gradient(125deg, #18181B 0%, #111113 100%);
+      --hero-border: rgba(255, 255, 255, 0.14);
+      --review-bg: #161619;
+      --review-border: rgba(255, 255, 255, 0.14);
+      --bg-pattern: none;
+    }
+
+    :root[data-skin="mono"][data-theme="light"] {
+      --bg-main: #FAFAFA;
+      --bg-sidebar: #FFFFFF;
+      --bg-topbar: rgba(255, 255, 255, 0.92);
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #FFFFFF;
+      --bg-modal: #FFFFFF;
+      --bg-input: #F4F4F5;
+      --bg-input-focus: #E4E4E7;
+      --border-subtle: #E4E4E7;
+      --border-accent: rgba(24, 24, 27, 0.3);
+      --accent-primary: #18181B;
+      --accent-hover: #3F3F46;
+      --accent-gradient: linear-gradient(135deg, #18181B 0%, #3F3F46 100%);
+      --text-main: #09090B;
+      --text-muted: #52525B;
+      --text-dim: #A1A1AA;
+      --card-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.03);
+      --hero-bg: linear-gradient(125deg, #FFFFFF 0%, #F4F4F5 100%);
+      --hero-border: #E4E4E7;
+      --review-bg: #F4F4F5;
+      --review-border: #D4D4D8;
+      --bg-pattern: none;
+    }

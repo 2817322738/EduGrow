@@ -2498,7 +2498,9 @@
       position: absolute;
       top: calc(100% + 10px);
       right: 0;
-      min-width: 162px;
+      min-width: 168px;
+      max-height: 70vh;
+      overflow-y: auto;
       background: var(--bg-modal);
       border: 1px solid var(--border-accent);
       border-radius: var(--radius-md);
@@ -2561,11 +2563,52 @@
       z-index: 15;
     }
     .skin-flake,
-    .skin-sparkle {
+    .skin-sparkle,
+    .skin-petal,
+    .skin-bubble,
+    .skin-osmanthus {
       position: absolute;
       top: -24px;
       user-select: none;
       will-change: transform, opacity;
+    }
+    .skin-petal {
+      color: rgba(244, 114, 182, 0.45);
+      animation-name: snowFall;
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: infinite;
+    }
+    :root[data-theme="light"] .skin-petal {
+      color: rgba(219, 39, 119, 0.25);
+    }
+    .skin-bubble {
+      top: auto;
+      bottom: -24px;
+      color: rgba(56, 189, 248, 0.4);
+      animation-name: bubbleRise;
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: infinite;
+    }
+    :root[data-theme="light"] .skin-bubble {
+      color: rgba(2, 132, 199, 0.24);
+    }
+    .skin-osmanthus {
+      color: rgba(251, 191, 36, 0.42);
+      text-shadow: 0 0 8px rgba(245, 158, 11, 0.35);
+      animation-name: goldDrift;
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: infinite;
+    }
+    :root[data-theme="light"] .skin-osmanthus {
+      color: rgba(180, 83, 9, 0.24);
+      text-shadow: none;
+    }
+    @keyframes bubbleRise {
+      0% { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0; }
+      15% { opacity: 0.75; }
+      50% { transform: translate3d(14px, -52vh, 0) scale(1.05); opacity: 0.6; }
+      88% { opacity: 0.4; }
+      100% { transform: translate3d(-12px, -105vh, 0) scale(0.9); opacity: 0; }
     }
     .skin-flake {
       color: rgba(255, 255, 255, 0.42);
@@ -2782,6 +2825,112 @@
       font-weight: 700;
       color: var(--accent-primary);
       letter-spacing: 0.1em;
+    }
+
+    /* 樱花春日 / 夏日海洋 / 中秋桂月 侧栏卡片 */
+    .decor-sakura-card,
+    .decor-ocean-card,
+    .decor-moon-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-soft);
+    }
+    .decor-sakura-card {
+      background: linear-gradient(135deg, rgba(157, 23, 77, 0.26) 0%, rgba(236, 72, 153, 0.14) 100%);
+      border: 1px solid rgba(249, 168, 212, 0.32);
+    }
+    :root[data-theme="light"] .decor-sakura-card {
+      background: linear-gradient(135deg, #FFF1F2 0%, #FCE7F3 100%);
+      border-color: #FBCFE8;
+    }
+    .decor-ocean-card {
+      background: linear-gradient(135deg, rgba(12, 74, 110, 0.35) 0%, rgba(17, 94, 89, 0.22) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+    }
+    :root[data-theme="light"] .decor-ocean-card {
+      background: linear-gradient(135deg, #E0F2FE 0%, #F0FDFA 100%);
+      border-color: #BAE6FD;
+    }
+    .decor-moon-card {
+      background: linear-gradient(135deg, rgba(30, 27, 75, 0.55) 0%, rgba(146, 64, 14, 0.24) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.34);
+    }
+    :root[data-theme="light"] .decor-moon-card {
+      background: linear-gradient(135deg, #FEF3C7 0%, #EEF2FF 100%);
+      border-color: #FDE68A;
+    }
+    .decor-sakura-svg,
+    .decor-ocean-svg,
+    .decor-moon-svg {
+      width: 68px;
+      height: 58px;
+      flex-shrink: 0;
+    }
+    .decor-sakura-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--accent-primary);
+    }
+    .decor-ocean-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--accent-primary);
+    }
+    .decor-moon-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--accent-primary);
+    }
+    .decor-boat {
+      animation: boatRock 3.6s ease-in-out infinite;
+      transform-origin: 48px 62px;
+    }
+    @keyframes boatRock {
+      0%, 100% { transform: rotate(-3deg) translateY(0); }
+      50% { transform: rotate(3deg) translateY(-2px); }
+    }
+    .decor-float {
+      animation: xmasTwinkle 3.2s ease-in-out infinite;
+    }
+    .decor-float.d2 { animation-delay: 1s; }
+    .decor-float.d3 { animation-delay: 2s; }
+
+    /* 极简黑白侧栏卡片 */
+    .decor-mono-card {
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .decor-mono-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .decor-mono-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--text-dim);
+    }
+    .decor-mono-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-main);
+    }
+    .decor-mono-quote {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-main);
+      letter-spacing: 0.04em;
     }
 
     /* 👁️ 家长演示模式（隐藏个人日程与编辑按钮） */

@@ -55,15 +55,33 @@ function applyTheme(theme) {
 function updateMetaThemeColor() {
   const metaTheme = document.getElementById('metaThemeColor');
   if (!metaTheme) return;
-  const darkMap = { default: '#0B0F19', christmas: '#091311', spring: '#160A0D' };
-  const lightMap = { default: '#F6F7FB', christmas: '#FAF8F3', spring: '#FDF8F3' };
+  const darkMap = {
+    default: '#0B0F19',
+    christmas: '#091311',
+    spring: '#160A0D',
+    sakura: '#150C14',
+    ocean: '#06131C',
+    midautumn: '#0C0F1E',
+    mono: '#09090B'
+  };
+  const lightMap = {
+    default: '#F6F7FB',
+    christmas: '#FAF8F3',
+    spring: '#FDF8F3',
+    sakura: '#FFF8FA',
+    ocean: '#F2FAFD',
+    midautumn: '#FCF9F2',
+    mono: '#FAFAFA'
+  };
   const skin = state.skin || 'default';
   metaTheme.setAttribute('content', state.theme === 'light' ? (lightMap[skin] || '#F6F7FB') : (darkMap[skin] || '#0B0F19'));
 }
 
 // ==========================================
-// 🎨 节日界面皮肤切换（默认靛紫 / 圣诞冬韵 / 新春雅韵）
+// 🎨 界面皮肤切换（默认 / 圣诞 / 新春 / 樱花 / 海洋 / 中秋 / 极简黑白）
 // ==========================================
+const VALID_SKINS = ['default', 'christmas', 'spring', 'sakura', 'ocean', 'midautumn', 'mono'];
+
 function toggleSkinMenu(event) {
   if (event) event.stopPropagation();
   const pop = document.getElementById('skinPopover');
@@ -75,12 +93,20 @@ function selectSkin(skin) {
   localStorage.setItem('edugrow_skin', skin);
   const pop = document.getElementById('skinPopover');
   if (pop) pop.classList.remove('show');
-  const names = { default: '默认靛紫', christmas: '🎄 圣诞冬韵', spring: '🏮 新春雅韵' };
+  const names = {
+    default: '默认靛紫',
+    christmas: '🎄 圣诞冬韵',
+    spring: '🏮 新春雅韵',
+    sakura: '🌸 樱花春日',
+    ocean: '🌊 夏日海洋',
+    midautumn: '🌕 中秋桂月',
+    mono: '◼️ 极简黑白'
+  };
   showToast(`已切换皮肤：${names[skin] || '默认靛紫'}`);
 }
 
 function applySkin(skin) {
-  const valid = ['default', 'christmas', 'spring'].includes(skin) ? skin : 'default';
+  const valid = VALID_SKINS.includes(skin) ? skin : 'default';
   state.skin = valid;
   document.documentElement.setAttribute('data-skin', valid);
   updateMetaThemeColor();
@@ -175,6 +201,109 @@ function renderSidebarFestiveDecor(skin) {
     return;
   }
 
+  if (skin === 'sakura') {
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div class="decor-sakura-card">
+        <svg class="decor-sakura-svg" viewBox="0 0 110 92" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- 樱花枝干 -->
+          <path d="M6 76C26 60 48 44 98 22" stroke="#9D4B63" stroke-width="4" stroke-linecap="round"/>
+          <path d="M40 53C50 40 60 32 72 16" stroke="#9D4B63" stroke-width="2.6" stroke-linecap="round"/>
+          <!-- 樱花朵 -->
+          <g class="decor-float">
+            <circle cx="34" cy="50" r="6" fill="#F9A8D4"/><circle cx="43" cy="54" r="6" fill="#F472B6"/>
+            <circle cx="39" cy="63" r="6" fill="#FBCFE8"/><circle cx="30" cy="60" r="6" fill="#F472B6"/>
+            <circle cx="36.5" cy="56.5" r="3" fill="#FDE047"/>
+          </g>
+          <g class="decor-float d2">
+            <circle cx="68" cy="24" r="5.5" fill="#FBCFE8"/><circle cx="76" cy="28" r="5.5" fill="#F472B6"/>
+            <circle cx="72" cy="36" r="5.5" fill="#F9A8D4"/><circle cx="64" cy="32" r="5.5" fill="#EC4899"/>
+            <circle cx="70" cy="30" r="2.6" fill="#FDE047"/>
+          </g>
+          <g class="decor-float d3">
+            <circle cx="88" cy="48" r="4.5" fill="#FBCFE8"/><circle cx="94" cy="52" r="4.5" fill="#F9A8D4"/>
+            <circle cx="90" cy="57" r="4.5" fill="#F472B6"/><circle cx="90.5" cy="52.5" r="2" fill="#FDE047"/>
+          </g>
+          <!-- 飘落花瓣 -->
+          <ellipse cx="22" cy="28" rx="4.5" ry="2.4" transform="rotate(-25 22 28)" fill="#F9A8D4" opacity="0.85"/>
+          <ellipse cx="62" cy="72" rx="4" ry="2.2" transform="rotate(20 62 72)" fill="#F472B6" opacity="0.75"/>
+        </svg>
+        <div class="decor-xmas-text">
+          <div class="decor-sakura-title">樱花春日</div>
+          <div class="decor-xmas-sub">春风化雨 · 满径芬芳</div>
+          <div class="decor-xmas-icons">🌸 🌷 🍃 ✨</div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (skin === 'ocean') {
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div class="decor-ocean-card">
+        <svg class="decor-ocean-svg" viewBox="0 0 110 92" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- 夏日暖阳 -->
+          <circle cx="84" cy="22" r="11" fill="#FBBF24" opacity="0.9"/>
+          <circle cx="84" cy="22" r="16" fill="#FBBF24" opacity="0.22"/>
+          <!-- 小帆船 -->
+          <g class="decor-boat">
+            <path d="M46 22L46 56L26 56L46 22Z" fill="#F8FAFC"/>
+            <path d="M50 28L50 56L66 56L50 28Z" fill="#7DD3FC"/>
+            <path d="M22 59H72L65 69H29L22 59Z" fill="#0284C7"/>
+          </g>
+          <!-- 双层海浪 -->
+          <path d="M4 72C18 65 32 79 48 72C64 65 78 79 94 72C100 69 105 70 108 72V88H4V72Z" fill="#06B6D4" opacity="0.65"/>
+          <path d="M4 79C20 73 34 85 52 79C70 73 84 85 108 79V90H4V79Z" fill="#0284C7" opacity="0.85"/>
+        </svg>
+        <div class="decor-xmas-text">
+          <div class="decor-ocean-title">夏日海洋</div>
+          <div class="decor-xmas-sub">扬帆学海 · 乘风破浪</div>
+          <div class="decor-xmas-icons">⛵ 🌊 🐚 ☀️</div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (skin === 'midautumn') {
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div class="decor-moon-card">
+        <svg class="decor-moon-svg" viewBox="0 0 110 92" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- 满月与月晕 -->
+          <circle cx="52" cy="40" r="28" fill="#FBBF24" opacity="0.18"/>
+          <circle cx="52" cy="40" r="21" fill="#FDE68A"/>
+          <!-- 玉兔剪影 -->
+          <path d="M48 48C45 48 43 45.5 44 42.5C44.8 40 47.5 39 50 39.5C49 35 49.5 30 51.5 29C53 28.5 53.5 33 52.8 38C54.5 33.5 56.5 30.5 58 31.5C59 32.5 57.5 36.5 55.5 40C58.5 41 60.5 44 59.5 47C58.8 49.2 55 50 51 50C49.5 50 48.5 49 48 48Z" fill="#B45309" opacity="0.72"/>
+          <!-- 祥云 -->
+          <path d="M12 66C12 62 16 59 20 60C22 56 28 56 31 60C35 59 39 62 39 66C39 69 36 71 33 71H17C14 71 12 69 12 66Z" fill="#F59E0B" opacity="0.45"/>
+          <path d="M68 62C68 59 71 57 75 57.5C77 54.5 82 54.5 84 57.5C87 57 91 59.5 91 62.5C91 65 89 67 86 67H72C69.5 67 68 65 68 62Z" fill="#FDE68A" opacity="0.5"/>
+          <!-- 桂花点缀 -->
+          <circle class="decor-twinkle" cx="22" cy="24" r="2.2" fill="#FBBF24"/>
+          <circle class="decor-twinkle d2" cx="88" cy="28" r="2.6" fill="#FDE68A"/>
+          <circle class="decor-twinkle d3" cx="94" cy="44" r="1.8" fill="#FBBF24"/>
+        </svg>
+        <div class="decor-xmas-text">
+          <div class="decor-moon-title">中秋桂月</div>
+          <div class="decor-xmas-sub">丹桂飘香 · 花好月圆</div>
+          <div class="decor-xmas-icons">🌕 🐇 🥮 ✨</div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (skin === 'mono') {
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div class="decor-mono-card">
+        <div class="decor-mono-top">
+          <span class="decor-mono-tag">MONO EDITION</span>
+          <span class="decor-mono-dot"></span>
+        </div>
+        <div class="decor-mono-quote">极简专注 · 回归教学本真</div>
+      </div>`;
+    return;
+  }
+
   box.style.display = 'none';
   box.innerHTML = '';
 }
@@ -182,21 +311,31 @@ function renderSidebarFestiveDecor(skin) {
 function renderSkinAtmosphere(skin) {
   const layer = document.getElementById('skinAtmosphere');
   if (!layer) return;
-  if (skin === 'default') {
+  if (skin === 'default' || skin === 'mono') {
     layer.innerHTML = '';
     return;
   }
 
-  const count = skin === 'christmas' ? 14 : 12;
-  const glyph = skin === 'christmas' ? '❄' : '✦';
-  const cls = skin === 'christmas' ? 'skin-flake' : 'skin-sparkle';
+  const config = {
+    christmas: { count: 14, glyph: '❄', cls: 'skin-flake', minSize: 10 },
+    spring:    { count: 12, glyph: '✦', cls: 'skin-sparkle', minSize: 9 },
+    sakura:    { count: 14, glyph: '❀', cls: 'skin-petal', minSize: 11 },
+    ocean:     { count: 12, glyph: '○', cls: 'skin-bubble', minSize: 10 },
+    midautumn: { count: 12, glyph: '✿', cls: 'skin-osmanthus', minSize: 10 }
+  }[skin];
+
+  if (!config) {
+    layer.innerHTML = '';
+    return;
+  }
+
   const parts = [];
-  for (let i = 0; i < count; i++) {
-    const left = Math.round(((i + 0.5) / count) * 96 + ((i * 17) % 7) - 3);
+  for (let i = 0; i < config.count; i++) {
+    const left = Math.round(((i + 0.5) / config.count) * 96 + ((i * 17) % 7) - 3);
     const delay = -((i * 1.37) % 10).toFixed(2);
     const duration = (9 + (i % 5) * 2.2).toFixed(1);
-    const size = skin === 'christmas' ? (10 + (i % 4) * 3) : (9 + (i % 3) * 3);
-    parts.push(`<span class="${cls}" style="left:${left}%; font-size:${size}px; animation-delay:${delay}s; animation-duration:${duration}s;">${glyph}</span>`);
+    const size = config.minSize + (i % 4) * 3;
+    parts.push(`<span class="${config.cls}" style="left:${left}%; font-size:${size}px; animation-delay:${delay}s; animation-duration:${duration}s;">${config.glyph}</span>`);
   }
   layer.innerHTML = parts.join('');
 }
