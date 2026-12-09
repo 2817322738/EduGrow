@@ -1,45 +1,103 @@
 // 应用生命周期与全局初始化调度
+function cloneDefaultCategories() {
+  return DEFAULT_CATEGORIES.map(c => ({ ...c }));
+}
+
+function cloneDefaultNotes() {
+  return DEFAULT_NOTES.map(n => ({ ...n, tags: Array.isArray(n.tags) ? [...n.tags] : [] }));
+}
+
+// 清洗历史缓存中因未转义 LaTeX 残留的破损符号（保留用户正文其余修改）
+function sanitizeLegacyLatex(text) {
+  if (typeof text !== 'string') return text;
+  return text
+    .replace(/\$\r?ightarrow\$/g, '→')
+    .replace(/\$\\rightarrow\$/g, '→')
+    .replace(/\$\u0007pprox\$/g, '≈')
+    .replace(/\$\$\\mathbf\{n \t?ext\{ 年级 S 班\} = \\mathbf\{\(n\+1\) \t?ext\{ 年级 A\+ 班\} = \\mathbf\{\(n\+2\) \t?ext\{ 年级 A 班\}\$\$/g,
+      '**n 年级 S 班 ≈ (n+1) 年级 A+ 班 ≈ (n+2) 年级 A 班**');
+}
+
 function init() {
   // 1. 读取主题偏好
   const savedTheme = localStorage.getItem('edugrow_theme') || 'dark';
   applyTheme(savedTheme);
 
-  // 2. 读取板块与笔记（遵从删除黑名单，不强制注入）
-  const savedCats = localStorage.getItem('edugrow_categories');
-  const savedNotes = localStorage.getItem('edugrow_notes');
-  state.categories = savedCats ? JSON.parse(savedCats) : DEFAULT_CATEGORIES;
-  let loadedNotes = savedNotes ? JSON.parse(savedNotes) : DEFAULT_NOTES;
+  // 2. 读取板块与笔记（带 JSON 容错，遵从删除黑名单，不污染默认常量）
+  const savedCats = safeParseStorage('edugrow_categories', null);
+  const savedNotes = safeParseStorage('edugrow_notes', null);
+  const deletedCatIds = getDeletedCategoryIds();
+  const deletedIds = getDeletedNoteIds();
 
-  // 获取用户已显式删除的黑名单
-  let deletedIds = [];
-  try {
-    deletedIds = JSON.parse(localStorage.getItem('edugrow_deleted_notes') || '[]');
-  } catch(e) {}
+  state.categories = Array.isArray(savedCats)
+    ? savedCats
+    : cloneDefaultCategories().filter(c => !deletedCatIds.includes(c.id));
 
-  if (!savedNotes) {
-    state.notes = DEFAULT_NOTES;
+  if (!Array.isArray(savedNotes)) {
+    state.notes = cloneDefaultNotes().filter(n => !deletedIds.includes(n.id));
   } else {
-    // 自动平滑升级课本笔记中的旧 webp 路径为 100% 原始高清 PNG 路径
+    let loadedNotes = savedNotes;
     let notesChanged = false;
+
     loadedNotes.forEach(n => {
-      if (n.categoryId === 'cat-textbook' && n.content.includes('课本介绍/optimized/')) {
+      // 自动平滑升级课本笔记中的旧 webp 路径为 100% 原始高清 PNG 路径
+      if (n.categoryId === 'cat-textbook' && typeof n.content === 'string' && n.content.includes('课本介绍/optimized/')) {
         const matched = DEFAULT_NOTES.find(d => d.id === n.id);
         if (matched) {
           n.content = matched.content;
           notesChanged = true;
         }
       }
+      // 修复历史本地缓存中遗留的破损 LaTeX 控制字符
+      if (typeof n.content === 'string') {
+        const cleaned = sanitizeLegacyLatex(n.content);
+        if (cleaned !== n.content) {
+          n.content = cleaned;
+          notesChanged = true;
+        }
+      }
     });
+
+    // 自动合入新增的预置笔记（如用户未曾删除）
+    DEFAULT_NOTES.forEach(dn => {
+      if (!deletedIds.includes(dn.id) && !loadedNotes.some(n => n.id === dn.id)) {
+        loadedNotes.push({ ...dn, tags: Array.isArray(dn.tags) ? [...dn.tags] : [] });
+        notesChanged = true;
+      }
+    });
+
     if (notesChanged) {
       localStorage.setItem('edugrow_notes', JSON.stringify(loadedNotes));
     }
     state.notes = loadedNotes.filter(n => !deletedIds.includes(n.id));
   }
 
+  // 首次启用「置顶常用」时，自动预置 4 篇高频教研笔记（仅执行一次，用户可随时取消）
+  if (!localStorage.getItem('edugrow_pin_initialized') && !state.notes.some(n => n.pinned)) {
+    const starterPins = [
+      'note-cb-9-parent-faq',
+      'note-cb-faq-2-path-and-ket',
+      'note-cb-10-formula-ending',
+      'note-tb-0-overview'
+    ];
+    let pinOrder = 0;
+    starterPins.forEach(id => {
+      const target = state.notes.find(n => n.id === id);
+      if (target) {
+        target.pinned = true;
+        target.pinnedAt = `2026-01-01T00:00:0${pinOrder++}.000Z`;
+      }
+    });
+    localStorage.setItem('edugrow_pin_initialized', '1');
+    if (savedNotes) {
+      localStorage.setItem('edugrow_notes', JSON.stringify(state.notes));
+    }
+  }
+
   // 3. 读取云同步配置
-  const savedCloud = localStorage.getItem('edugrow_cloud_config');
-  if (savedCloud) {
-    state.cloud = JSON.parse(savedCloud);
+  const savedCloud = safeParseStorage('edugrow_cloud_config', null);
+  if (savedCloud && typeof savedCloud === 'object') {
+    state.cloud = { ...state.cloud, ...savedCloud };
     if (state.cloud.enabled && state.cloud.url && state.cloud.key) {
       initSupabaseSync();
     }

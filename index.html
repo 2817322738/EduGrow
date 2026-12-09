@@ -130,7 +130,7 @@
           <i class="fa-solid fa-sun" id="themeIcon"></i>
         </button>
 
-        <button class="btn-outline" onclick="filterByTag('')">
+        <button class="btn-outline" onclick="resetFilters()">
           <i class="fa-solid fa-rotate-left"></i> 重置
         </button>
 
@@ -142,9 +142,34 @@
     </header>
 
     <div class="view-container">
-      <div class="header-banner">
+      <!-- 首页仪表盘：问候 + 快速记一笔 + 置顶常用 + 今日温故 -->
+      <section class="home-dashboard" id="homeDashboard">
+        <div class="hero-card">
+          <div class="hero-greeting">
+            <h2 id="heroGreeting">你好，老师 👋</h2>
+            <p id="heroDate"></p>
+          </div>
+          <div class="quick-capture">
+            <i class="fa-solid fa-bolt"></i>
+            <input type="text" id="quickCaptureInput" maxlength="500" placeholder="快速记一笔，回车保存为草稿…" onkeydown="handleQuickCaptureKey(event)">
+            <kbd>↵</kbd>
+          </div>
+        </div>
+        <div class="dashboard-row">
+          <div class="pinned-section">
+            <div class="section-head">
+              <h3><span>📌</span> 置顶常用</h3>
+              <span class="section-hint" id="pinnedCountHint">0 / 6</span>
+            </div>
+            <div class="pinned-list" id="pinnedList"></div>
+          </div>
+          <div class="review-card" id="reviewCard"></div>
+        </div>
+      </section>
+
+      <div class="header-banner" id="categoryBanner">
         <div class="header-title-box">
-          <h2 id="currentCategoryTitle"><i class="fa-solid fa-sparkles" style="color:var(--accent-primary);"></i> 全部知识笔记</h2>
+          <h2 id="currentCategoryTitle"><i class="fa-solid fa-layer-group" style="color:var(--accent-primary);"></i> 全部知识笔记</h2>
           <p id="currentCategoryDesc">系统化梳理教育教学经验、赋能课收获与专业技能实践</p>
         </div>
 
@@ -255,6 +280,7 @@
       <div class="modal-header">
         <h3 id="detailTitle">笔记详情</h3>
         <div style="display:flex; gap:8px;">
+          <button class="btn-outline" id="btnPinFromDetail"><i class="fa-solid fa-thumbtack"></i> 置顶</button>
           <button class="btn-outline" id="btnEditFromDetail"><i class="fa-solid fa-pencil"></i> 编辑</button>
           <button class="btn-outline" id="btnDeleteFromDetail" style="color:#EF4444; border-color:rgba(239,68,68,0.3);"><i class="fa-solid fa-trash-can"></i> 删除</button>
           <button class="btn-action-icon" onclick="closeDetailModal()"><i class="fa-solid fa-xmark fa-lg"></i></button>
@@ -292,6 +318,7 @@
           <label>板块图标</label>
           <select class="form-control" id="newCategoryIcon">
             <option value="fa-book-open">📖 阅读/教研 (fa-book-open)</option>
+            <option value="fa-book-bookmark">📚 教材/课本 (fa-book-bookmark)</option>
             <option value="fa-comments">💬 沟通/家校 (fa-comments)</option>
             <option value="fa-chalkboard-user">🧑‍🏫 课堂/讲台 (fa-chalkboard-user)</option>
             <option value="fa-lightbulb">💡 教学灵感 (fa-lightbulb)</option>
@@ -349,7 +376,7 @@
 
         <div class="form-group">
           <label>Supabase Project URL *</label>
-          <input type="text" class="form-control" id="syncSupabaseUrl" placeholder="例如：https://ekaovmcourfxyjrlvfgc.supabase.co">
+          <input type="text" class="form-control" id="syncSupabaseUrl" placeholder="例如：https://your-project-id.supabase.co">
         </div>
 
         <div class="form-group">
@@ -359,15 +386,15 @@
 
         <div class="form-group">
           <label>个人专属同步口令 (两台设备需保持一致) *</label>
-          <input type="text" class="form-control" id="syncSecretKey" placeholder="例如：roy2026">
+          <input type="text" class="form-control" id="syncSecretKey" placeholder="例如：my_edugrow_vault">
         </div>
 
         <div style="background:var(--bg-input); padding:12px; border-radius:var(--radius-md); font-size:0.78rem; color:var(--text-dim); line-height:1.6;">
           <div style="font-weight:600; color:var(--text-muted); margin-bottom:4px;">💡 核心排查与准备步骤：</div>
-          1. 确保在 Supabase 的 <strong>SQL Editor</strong> 中运行了建表语句（桌面的 <code>supabase_setup.sql</code>）。<br>
-          2. <strong>Project URL</strong> 填 <code>https://ekaovmcourfxyjrlvfgc.supabase.co</code>。<br>
-          3. <strong>Key</strong> 填你刚才截图中复制的那串 <code>sb_publishable_...</code>。<br>
-          4. 手机和电脑打开此弹窗，填入<strong>完全相同</strong>的这三项！
+          1. 确保在 Supabase 的 <strong>SQL Editor</strong> 中运行了建表语句（项目内的 <code>supabase_setup.sql</code>）。<br>
+          2. <strong>Project URL</strong> 填你的 Supabase 项目地址（如 <code>https://xxx.supabase.co</code>）。<br>
+          3. <strong>Key</strong> 填 Supabase 后台的 Publishable / Anon 公钥。<br>
+          4. 手机和电脑打开此弹窗，填入<strong>完全相同</strong>的这三项即可实时同步。
         </div>
       </div>
       <div class="modal-footer">
@@ -380,20 +407,6 @@
 
   <!-- 提示浮层 -->
   <div class="toast-container" id="toastContainer"></div>
-
-  <!-- 业务数据与默认配置 (与程序逻辑分离) -->
-  <script src="data/default-categories.js"></script>
-  <script src="data/default-notes.js"></script>
-  <script src="data/default-gallery.js"></script>
-
-  <!-- 模块化核心逻辑引擎 -->
-  <script src="js/state.js"></script>
-  <script src="js/cloud-sync.js"></script>
-  <script src="js/categories.js"></script>
-  <script src="js/notes.js"></script>
-  <script src="js/image-handler.js"></script>
-  <script src="js/gallery.js"></script>
-  <script src="js/app.js"></script>
 
 <!-- 课本全景图文画册弹窗 (动态画廊 + 一栏一栏图文呈现) -->
   <div class="modal-overlay" id="textbookGalleryModal">
@@ -434,6 +447,15 @@
       </div>
       <div class="modal-body">
         <input type="hidden" id="editGalleryItemId">
+        <input type="hidden" id="insertGalleryPositionMode" value="end">
+        <input type="hidden" id="insertGalleryTargetId" value="">
+        
+        <div class="form-group" id="galleryPositionGroup" style="display:none;">
+          <label><i class="fa-solid fa-arrows-split-up-and-left" style="color:var(--accent-primary);"></i> 插入位置</label>
+          <select class="form-control" id="galleryPositionSelect">
+            <!-- 动态填充插入位置选项 -->
+          </select>
+        </div>
         
         <div class="form-group">
           <label>栏目标题 *</label>
@@ -481,6 +503,21 @@
   <div class="modal-overlay" id="appLightboxModal" onclick="closeAppLightbox()" style="z-index:999; background:rgba(0,0,0,0.88); backdrop-filter:blur(10px); cursor:zoom-out;">
     <img id="appLightboxImg" src="" style="max-width:92%; max-height:90vh; border-radius:var(--radius-md); box-shadow:0 25px 50px rgba(0,0,0,0.8); display:block; margin:auto;" alt="高清大图">
   </div>
+
+  <!-- 业务数据与默认配置 (与程序逻辑分离) -->
+  <script src="data/default-categories.js"></script>
+  <script src="data/default-notes.js"></script>
+  <script src="data/default-gallery.js"></script>
+
+  <!-- 模块化核心逻辑引擎 -->
+  <script src="js/state.js"></script>
+  <script src="js/cloud-sync.js"></script>
+  <script src="js/categories.js"></script>
+  <script src="js/notes.js"></script>
+  <script src="js/image-handler.js"></script>
+  <script src="js/gallery.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/app.js"></script>
 
 </body>
 </html>

@@ -61,8 +61,8 @@
     // 在光标位置插入 Markdown 图片语法
     function insertImageMarkdown(dataUrl, altName = '图片') {
       const textarea = document.getElementById('noteContentInput');
-      const start = textarea.selectionStart || textarea.value.length;
-      const end = textarea.selectionEnd || textarea.value.length;
+      const start = typeof textarea.selectionStart === 'number' ? textarea.selectionStart : textarea.value.length;
+      const end = typeof textarea.selectionEnd === 'number' ? textarea.selectionEnd : textarea.value.length;
       const originalText = textarea.value;
 
       const cleanAlt = altName.replace(/[\r\n\[\]]/g, '');
@@ -98,7 +98,8 @@
       const galleryDescArea = document.getElementById('galleryItemDescInput');
       if (galleryDescArea) {
         galleryDescArea.addEventListener('paste', function(e) {
-          const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+          const clipboard = e.clipboardData || (e.originalEvent && e.originalEvent.clipboardData);
+          const items = clipboard && clipboard.items;
           if (!items) return;
           for (let i = 0; i < items.length; i++) {
             if (items[i].type.indexOf('image') !== -1) {
@@ -120,7 +121,8 @@
       }
 
       textarea.addEventListener('paste', function(e) {
-        const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+        const clipboard = e.clipboardData || (e.originalEvent && e.originalEvent.clipboardData);
+        const items = clipboard && clipboard.items;
         if (!items) return;
 
         for (let i = 0; i < items.length; i++) {

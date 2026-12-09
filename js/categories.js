@@ -1,17 +1,20 @@
 // 板块分类与管理面板模块
+const CATEGORY_DOT_COLORS = ['#10B981', '#3B82F6', '#F59E0B', '#F43F5E', '#8B5CF6', '#06B6D4', '#6366F1'];
+
 // 渲染侧边栏
     function renderCategoriesNav() {
       const navList = document.getElementById('navListCategories');
       navList.innerHTML = '';
       document.getElementById('badge-all').innerText = state.notes.length;
 
-      state.categories.forEach(cat => {
+      state.categories.forEach((cat, idx) => {
         const count = state.notes.filter(n => n.categoryId === cat.id).length;
+        const dotColor = CATEGORY_DOT_COLORS[idx % CATEGORY_DOT_COLORS.length];
         const li = document.createElement('li');
         li.className = `nav-item ${state.currentCategory === cat.id ? 'active' : ''}`;
 
         li.innerHTML = `
-          <i class="fa-solid ${cat.icon || 'fa-folder'}"></i>
+          <span class="cat-dot" style="background:${dotColor};"></span>
           <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">${escapeHtml(cat.name)}</span>
           <span class="count-badge">${count}</span>
         `;
@@ -30,7 +33,7 @@
       document.querySelectorAll('.sidebar .nav-item').forEach(el => el.classList.remove('active'));
       if (catId === 'all') {
         document.querySelector('[data-category="all"]').classList.add('active');
-        document.getElementById('currentCategoryTitle').innerHTML = '<i class="fa-solid fa-sparkles" style="color:var(--accent-primary);"></i> 全部知识笔记';
+        document.getElementById('currentCategoryTitle').innerHTML = '<i class="fa-solid fa-layer-group" style="color:var(--accent-primary);"></i> 全部知识笔记';
         document.getElementById('currentCategoryDesc').innerText = '系统化梳理教育教学经验、赋能课收获与专业技能实践';
       } else {
         const cat = state.categories.find(c => c.id === catId);
@@ -75,7 +78,11 @@ function updateCategorySelectOptions() {
       document.getElementById('editCategoryId').value = cat.id;
       document.getElementById('newCategoryName').value = cat.name || '';
       document.getElementById('newCategoryDesc').value = cat.desc || '';
-      document.getElementById('newCategoryIcon').value = cat.icon || 'fa-folder';
+      const iconSelect = document.getElementById('newCategoryIcon');
+      const targetIcon = cat.icon || 'fa-book-open';
+      iconSelect.value = Array.from(iconSelect.options).some(opt => opt.value === targetIcon)
+        ? targetIcon
+        : 'fa-book-open';
       document.getElementById('categoryModal').classList.add('active');
       toggleMobileSidebar(false);
     }
@@ -102,6 +109,7 @@ function updateCategorySelectOptions() {
           cat.name = name;
           cat.desc = desc;
           cat.icon = icon;
+          cat.updatedAt = new Date().toISOString();
           showToast(`板块「${name}」已更新！`);
         }
       } else {
@@ -110,7 +118,8 @@ function updateCategorySelectOptions() {
           id: 'cat-' + Date.now(),
           name,
           desc,
-          icon
+          icon,
+          updatedAt: new Date().toISOString()
         };
         state.categories.push(newCat);
         showToast(`板块「${name}」已创建！`);
@@ -154,14 +163,17 @@ function updateCategorySelectOptions() {
         });
       }
 
-      // 移除板块
+      // 移除板块并写入板块删除黑名单，防止云同步时复活预设板块
       state.categories = remainingCats;
+      saveDeletedCategoryIds([...getDeletedCategoryIds(), catId]);
+
+      // 无论是否正在查看被删除板块，都必须先持久化并同步云端
+      saveState();
 
       // 如果当前正处于被删除的板块视图，重置到全部笔记
       if (state.currentCategory === catId) {
         selectCategory('all');
       } else {
-        saveState();
         renderNotes();
       }
 

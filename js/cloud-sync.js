@@ -1,98 +1,10 @@
 // Supabase 云数据库多端实时同步模块
 let supabaseClient = null;
-    let realtimeChannel = null;
+let realtimeChannel = null;
 
-    function init() {
-      // 1. 读取主题偏好
-      const savedTheme = localStorage.getItem('edugrow_theme') || 'dark';
-      applyTheme(savedTheme);
-
-      // 2. 读取本地缓存笔记（并确保新精编绘本笔记注入）
-      const savedCats = localStorage.getItem('edugrow_categories');
-      const savedNotes = localStorage.getItem('edugrow_notes');
-      state.categories = savedCats ? JSON.parse(savedCats) : DEFAULT_CATEGORIES;
-      let loadedNotes = savedNotes ? JSON.parse(savedNotes) : DEFAULT_NOTES;
-
-      // 获取用户已显式删除的黑名单
-      let deletedIds = [];
-      try {
-        deletedIds = JSON.parse(localStorage.getItem('edugrow_deleted_notes') || '[]');
-      } catch(e) {}
-
-      // 仅当用户从未删除过该笔记时，才做初始化预置填充
-      if (!savedNotes) {
-        state.notes = DEFAULT_NOTES;
-      } else {
-        // 过滤掉用户已删除的
-        state.notes = loadedNotes.filter(n => !deletedIds.includes(n.id));
-      }
-
-      // 3. 读取云同步配置
-      const savedCloud = localStorage.getItem('edugrow_cloud_config');
-      if (savedCloud) {
-        state.cloud = JSON.parse(savedCloud);
-        if (state.cloud.enabled && state.cloud.url && state.cloud.key) {
-          initSupabaseSync();
-        }
-      }
-
-      renderCategoriesNav();
-      renderNotes();
-      updateCategorySelectOptions();
-      updateSyncStatusUI();
-    }
-
-    // 移动端抽屉
-    function toggleMobileSidebar(open) {
-      const sidebar = document.getElementById('sidebar');
-      const overlay = document.getElementById('sidebarOverlay');
-      if (open) {
-        sidebar.classList.add('mobile-open');
-        overlay.classList.add('active');
-      } else {
-        sidebar.classList.remove('mobile-open');
-        overlay.classList.remove('active');
-      }
-    }
-
-    // 主题切换
-    function toggleTheme() {
-      const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
-      applyTheme(nextTheme);
-      localStorage.setItem('edugrow_theme', nextTheme);
-      showToast(`已切换至${nextTheme === 'light' ? '清爽亮色' : '沉浸深色'}模式`);
-    }
-
-    function applyTheme(theme) {
-      state.theme = theme;
-      document.documentElement.setAttribute('data-theme', theme);
-      const icon = document.getElementById('themeIcon');
-      if (icon) {
-        if (theme === 'light') {
-          icon.className = 'fa-solid fa-moon';
-          icon.style.color = '#F59E0B';
-        } else {
-          icon.className = 'fa-solid fa-sun';
-          icon.style.color = '#FCD34D';
-        }
-      }
-    }
-
-    // 数据持久化（先存本地，若开启云端则静默推送）
-    function saveState(skipCloudPush = false) {
-      localStorage.setItem('edugrow_categories', JSON.stringify(state.categories));
-      localStorage.setItem('edugrow_notes', JSON.stringify(state.notes));
-      renderCategoriesNav();
-      updateCategorySelectOptions();
-
-      if (state.cloud.enabled && supabaseClient && !skipCloudPush) {
-        pushDataToCloud();
-      }
-    }
-
-    // ==========================================
-    // 🌐 Supabase 云端多端实时同步核心引擎
-    // ==========================================
+// ==========================================
+// 🌐 Supabase 云端多端实时同步核心引擎
+// ==========================================
     function initSupabaseSync() {
       try {
         if (!window.supabase) {
@@ -113,7 +25,7 @@ let supabaseClient = null;
       }
     }
 
-    // 从云端拉取数据
+    // 从云端拉取数据（智能双向增量合并，绝不让云端旧数据覆盖本地新笔记）
     async function pullDataFromCloud() {
       if (!supabaseClient) return;
       updateSyncStatusUI('syncing', '正在同步数据...');
@@ -126,23 +38,82 @@ let supabaseClient = null;
 
         if (error) throw error;
 
+        // 获取本地已删除黑名单，并与云端黑名单合并，防止已删笔记/板块复活
+        let deletedIds = getDeletedNoteIds();
+        let deletedCatIds = getDeletedCategoryIds();
+
         if (data && data.payload) {
           const cloudPayload = data.payload;
-          if (cloudPayload.notes && cloudPayload.categories) {
-            let cloudNotes = cloudPayload.notes;
-            // 获取已删除黑名单，不让云端旧数据复活已删笔记
-            let deletedIds = [];
-            try {
-              deletedIds = JSON.parse(localStorage.getItem('edugrow_deleted_notes') || '[]');
-            } catch(e) {}
-            state.notes = cloudNotes.filter(n => !deletedIds.includes(n.id));
-            state.categories = cloudPayload.categories;
-            saveState(); // 存入本地并静默同步回云端
-            renderNotes();
-            updateSyncStatusUI('online', '已实时多端同步');
-            showToast('已从云端拉取并合并最新笔记');
-            return;
+          const cloudNotes = Array.isArray(cloudPayload.notes) ? cloudPayload.notes : [];
+          const cloudCats = Array.isArray(cloudPayload.categories) ? cloudPayload.categories : [];
+          const cloudDeletedNotes = Array.isArray(cloudPayload.deletedNotes) ? cloudPayload.deletedNotes : [];
+          const cloudDeletedCats = Array.isArray(cloudPayload.deletedCategories) ? cloudPayload.deletedCategories : [];
+
+          deletedIds = Array.from(new Set([...deletedIds, ...cloudDeletedNotes]));
+          deletedCatIds = Array.from(new Set([...deletedCatIds, ...cloudDeletedCats]));
+          saveDeletedNoteIds(deletedIds);
+          saveDeletedCategoryIds(deletedCatIds);
+
+          // 1. 合并板块：仅保留未被删除的板块（不复活已删除的预设板块）
+          let mergedCatsMap = new Map();
+          DEFAULT_CATEGORIES
+            .filter(c => !deletedCatIds.includes(c.id))
+            .forEach(c => mergedCatsMap.set(c.id, { ...c }));
+          cloudCats
+            .filter(c => !deletedCatIds.includes(c.id))
+            .forEach(c => mergedCatsMap.set(c.id, c));
+          state.categories
+            .filter(c => !deletedCatIds.includes(c.id))
+            .forEach(c => {
+              const existing = mergedCatsMap.get(c.id);
+              if (!existing || (c.updatedAt && (!existing.updatedAt || c.updatedAt >= existing.updatedAt))) {
+                mergedCatsMap.set(c.id, c);
+              }
+            });
+          state.categories = Array.from(mergedCatsMap.values());
+
+          // 2. 核心合并笔记：按 updatedAt 时间戳择优合并，避免旧快照覆盖新修改
+          let mergedNotesMap = new Map();
+          cloudNotes
+            .filter(n => !deletedIds.includes(n.id))
+            .forEach(n => mergedNotesMap.set(n.id, n));
+          state.notes
+            .filter(n => !deletedIds.includes(n.id))
+            .forEach(n => {
+              const existing = mergedNotesMap.get(n.id);
+              if (!existing || (n.updatedAt && (!existing.updatedAt || n.updatedAt >= existing.updatedAt))) {
+                mergedNotesMap.set(n.id, n);
+              }
+            });
+          // 兜底并入系统代码里最新发布的预置笔记（只要用户没删除过）
+          DEFAULT_NOTES
+            .filter(n => !deletedIds.includes(n.id))
+            .forEach(n => {
+              if (!mergedNotesMap.has(n.id)) {
+                mergedNotesMap.set(n.id, { ...n, tags: Array.isArray(n.tags) ? [...n.tags] : [] });
+              }
+            });
+
+          state.notes = Array.from(mergedNotesMap.values());
+
+          // 3. 同步课本图文画册
+          if (Array.isArray(cloudPayload.gallery) && typeof galleryState !== 'undefined') {
+            galleryState.items = cloudPayload.gallery;
+            localStorage.setItem('edugrow_gallery_items', JSON.stringify(galleryState.items));
+            updateGalleryCountBadge();
+            renderGalleryItems();
           }
+
+          if (state.currentCategory !== 'all' && !state.categories.some(c => c.id === state.currentCategory)) {
+            state.currentCategory = 'all';
+          }
+
+          saveState(); // 保存到本地并静默推送到云端更新为最新全集
+          renderCategoriesNav();
+          renderNotes();
+          updateSyncStatusUI('online', '已实时多端同步');
+          showToast('已完成双向智能同步，最新笔记已就绪！');
+          return;
         }
 
         // 云端为空，将当前本地数据初始化推上去
@@ -150,7 +121,7 @@ let supabaseClient = null;
         updateSyncStatusUI('online', '已实时多端同步');
       } catch (err) {
         console.error('云端拉取失败', err);
-        updateSyncStatusUI('online', '已接入云端');
+        updateSyncStatusUI('offline', '云端拉取失败');
       }
     }
 
@@ -163,6 +134,9 @@ let supabaseClient = null;
         const payload = {
           notes: state.notes,
           categories: state.categories,
+          gallery: typeof galleryState !== 'undefined' ? galleryState.items : [],
+          deletedNotes: getDeletedNoteIds(),
+          deletedCategories: getDeletedCategoryIds(),
           updated_at: new Date().toISOString()
         };
 
@@ -198,9 +172,42 @@ let supabaseClient = null;
           console.log('⚡ 监听到其他设备的实时更新:', payload);
           if (payload.new && payload.new.payload) {
             const incoming = payload.new.payload;
-            state.notes = incoming.notes || [];
-            state.categories = incoming.categories || [];
+            const incomingDeletedNotes = Array.isArray(incoming.deletedNotes) ? incoming.deletedNotes : [];
+            const incomingDeletedCats = Array.isArray(incoming.deletedCategories) ? incoming.deletedCategories : [];
+
+            const deletedIds = Array.from(new Set([...getDeletedNoteIds(), ...incomingDeletedNotes]));
+            const deletedCatIds = Array.from(new Set([...getDeletedCategoryIds(), ...incomingDeletedCats]));
+            saveDeletedNoteIds(deletedIds);
+            saveDeletedCategoryIds(deletedCatIds);
+
+            const incomingNotes = Array.isArray(incoming.notes) ? incoming.notes : [];
+            const incomingCats = Array.isArray(incoming.categories) ? incoming.categories : [];
+
+            // 智能合并，防止其他端旧快照把本机刚更新的代码内置笔记冲掉
+            let mergedNotesMap = new Map();
+            incomingNotes.filter(n => !deletedIds.includes(n.id)).forEach(n => mergedNotesMap.set(n.id, n));
+            DEFAULT_NOTES.filter(n => !deletedIds.includes(n.id)).forEach(n => {
+              if (!mergedNotesMap.has(n.id)) mergedNotesMap.set(n.id, { ...n, tags: Array.isArray(n.tags) ? [...n.tags] : [] });
+            });
+
+            state.notes = Array.from(mergedNotesMap.values());
+            if (Array.isArray(incoming.categories)) {
+              state.categories = incomingCats.filter(c => !deletedCatIds.includes(c.id));
+            }
+
+            if (Array.isArray(incoming.gallery) && typeof galleryState !== 'undefined') {
+              galleryState.items = incoming.gallery;
+              localStorage.setItem('edugrow_gallery_items', JSON.stringify(galleryState.items));
+              updateGalleryCountBadge();
+              renderGalleryItems();
+            }
+
+            if (state.currentCategory !== 'all' && !state.categories.some(c => c.id === state.currentCategory)) {
+              state.currentCategory = 'all';
+            }
+
             saveState(true); // 本地保存，避免死循环推流
+            renderCategoriesNav();
             renderNotes();
             showToast('⚡ 检测到其他设备更新，已实时刷新！');
           }
@@ -212,11 +219,15 @@ let supabaseClient = null;
       const dot = document.getElementById('syncDot');
       const text = document.getElementById('syncStatusText');
       const cloudIcon = document.getElementById('cloudIcon');
+      if (!dot || !text || !cloudIcon) return;
 
-      let isOnline = state.cloud.enabled && supabaseClient;
+      const isOnline = state.cloud.enabled && supabaseClient;
       if (statusOverride) {
-        dot.className = `sync-dot ${statusOverride}`;
+        dot.className = statusOverride === 'online' ? 'sync-dot' : `sync-dot ${statusOverride}`;
         text.innerText = textOverride;
+        cloudIcon.style.color = statusOverride === 'online'
+          ? '#10B981'
+          : (statusOverride === 'syncing' ? '#F59E0B' : 'inherit');
       } else if (isOnline) {
         dot.className = 'sync-dot';
         text.innerText = '云端实时同步中';
@@ -298,6 +309,13 @@ let supabaseClient = null;
       bar.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 正在连接 Supabase 并验证数据表权限...';
 
       try {
+        if (!window.supabase) {
+          bar.style.background = 'rgba(239, 68, 68, 0.15)';
+          bar.style.color = '#EF4444';
+          bar.style.border = '1px solid #EF4444';
+          bar.innerHTML = '<strong>❌ SDK 未就绪：</strong> Supabase 客户端库尚未加载成功，请检查网络连接后刷新页面重试。';
+          return;
+        }
         const testClient = window.supabase.createClient(url, key);
         // 尝试读写测试
         const { data, error } = await testClient

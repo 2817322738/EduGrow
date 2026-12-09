@@ -1,8 +1,44 @@
-// 笔记卡片浏览、增删改查、标签过滤与颜色体系
+// 笔记卡片浏览、增删改查、置顶、标签过滤与颜色体系
+function extractFirstImage(md) {
+  if (!md) return '';
+  const match = String(md).match(/!\[[^\]]*\]\(([^)]+)\)/);
+  return match ? match[1].trim() : '';
+}
+
+function togglePinNote(event, noteId) {
+  if (event) event.stopPropagation();
+  const note = state.notes.find(n => n.id === noteId);
+  if (!note) return;
+
+  if (note.pinned) {
+    note.pinned = false;
+    delete note.pinnedAt;
+    showToast('已取消置顶');
+  } else {
+    const pinnedCount = state.notes.filter(n => n.pinned).length;
+    const limit = typeof MAX_PINNED !== 'undefined' ? MAX_PINNED : 6;
+    if (pinnedCount >= limit) {
+      showToast(`最多可置顶 ${limit} 篇常用笔记，请先取消一篇`);
+      return;
+    }
+    note.pinned = true;
+    note.pinnedAt = new Date().toISOString();
+    showToast('已置顶到首页常用区');
+  }
+
+  note.updatedAt = new Date().toISOString();
+  saveState();
+  renderNotes();
+}
+
 function renderNotes() {
       const grid = document.getElementById('notesGrid');
       const empty = document.getElementById('emptyState');
       grid.innerHTML = '';
+
+      if (typeof renderDashboard === 'function') {
+        renderDashboard();
+      }
 
       let filtered = state.notes;
       if (state.currentCategory !== 'all') {
@@ -29,13 +65,17 @@ function renderNotes() {
         filtered.forEach(note => {
           const cat = state.categories.find(c => c.id === note.categoryId) || { name: '通用' };
           const card = document.createElement('div');
-          card.className = `note-card ${note.colorClass || ''}`;
+          card.className = `note-card ${note.colorClass || ''}${note.pinned ? ' is-pinned' : ''}`;
           card.onclick = (e) => {
             if (e.target.closest('.card-actions')) return;
             openDetailModal(note.id);
           };
 
-          const plainSnippet = note.content.replace(/#|\*|`|>|\[|\]/g, '').slice(0, 110);
+          const plainSnippet = toPlainText(note.content, 100);
+          const coverImg = extractFirstImage(note.content);
+          const thumbHtml = coverImg
+            ? `<div class="card-cover-wrap"><img class="card-cover" src="${escapeHtml(coverImg)}" alt="${escapeHtml(note.title)}" loading="lazy"></div>`
+            : '';
 
           card.innerHTML = `
             <div class="card-meta-top">
@@ -43,12 +83,16 @@ function renderNotes() {
               <span class="card-date">${note.date}</span>
             </div>
             <div class="card-title">${escapeHtml(note.title)}</div>
-            <div class="card-snippet">${escapeHtml(plainSnippet)}...</div>
+            ${thumbHtml}
+            <div class="card-snippet">${escapeHtml(plainSnippet)}${plainSnippet.length >= 100 ? '…' : ''}</div>
             <div class="card-footer">
               <div class="card-tags">
-                ${(note.tags || []).map(t => `<span class="card-tag">#${escapeHtml(t)}</span>`).join('')}
+                ${(note.tags || []).slice(0, 4).map(t => `<span class="card-tag">#${escapeHtml(t)}</span>`).join('')}
               </div>
               <div class="card-actions">
+                <button class="btn-action-icon ${note.pinned ? 'pinned-active' : ''}" title="${note.pinned ? '取消置顶' : '置顶到首页常用'}" onclick="togglePinNote(event, '${note.id}')">
+                  <i class="fa-solid fa-thumbtack"></i>
+                </button>
                 <div class="card-color-menu-btn" style="position:relative;">
                   <button class="btn-action-icon" title="更换卡片颜色" onclick="toggleCardColorMenu(event, '${note.id}')">
                     <i class="fa-solid fa-palette"></i>
@@ -112,6 +156,15 @@ function renderNotes() {
       renderNotes();
     }
 
+    function resetFilters() {
+      state.activeTag = '';
+      state.searchQuery = '';
+      const searchEl = document.getElementById('searchInput');
+      if (searchEl) searchEl.value = '';
+      renderNotes();
+      showToast('已重置搜索与标签筛选');
+    }
+
     function handleSearch() {
       state.searchQuery = document.getElementById('searchInput').value;
       renderNotes();
@@ -157,6 +210,7 @@ function renderNotes() {
       const note = state.notes.find(n => n.id === noteId);
       if (!note) return;
       note.colorClass = colorClass;
+      note.updatedAt = new Date().toISOString();
       saveState();
       renderNotes();
       showToast('卡片主题色已更换');
@@ -202,14 +256,7 @@ function renderNotes() {
     function deleteNote(id) {
       if (confirm('确定要删除这篇笔记吗？删除后无法撤销。')) {
         // 记录删除黑名单，永久防止刷新或云端拉取时被重新注入复活
-        let deletedIds = [];
-        try {
-          deletedIds = JSON.parse(localStorage.getItem('edugrow_deleted_notes') || '[]');
-        } catch(e) {}
-        if (!deletedIds.includes(id)) {
-          deletedIds.push(id);
-          localStorage.setItem('edugrow_deleted_notes', JSON.stringify(deletedIds));
-        }
+        saveDeletedNoteIds([...getDeletedNoteIds(), id]);
 
         state.notes = state.notes.filter(n => n.id !== id);
         saveState();
@@ -232,27 +279,30 @@ function renderNotes() {
 
       const tags = tagsRaw.split(/[,，、 ]/).map(t => t.trim()).filter(Boolean);
       const colorClass = document.getElementById('noteColorInput').value || '';
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = getLocalDateStr();
+      const nowIso = new Date().toISOString();
 
       if (editId) {
         const note = state.notes.find(n => n.id === editId);
         if (note) {
-          note.categoryId = categoryId;
+          note.categoryId = categoryId || 'general';
           note.title = title;
           note.content = content;
           note.tags = tags;
           note.colorClass = colorClass;
+          note.updatedAt = nowIso;
           showToast('笔记已更新');
         }
       } else {
         const newNote = {
           id: 'note-' + Date.now(),
-          categoryId,
+          categoryId: categoryId || 'general',
           title,
           content,
           tags,
           colorClass,
-          date: todayStr
+          date: todayStr,
+          updatedAt: nowIso
         };
         state.notes.unshift(newNote);
         showToast('新笔记已成功保存');
@@ -266,26 +316,44 @@ function renderNotes() {
     function switchEditorTab(tab) {
       const tabEdit = document.getElementById('tabEdit');
       const tabPrev = document.getElementById('tabPreview');
+      const toolbar = document.getElementById('editorToolbar');
       const txt = document.getElementById('noteContentInput');
       const prev = document.getElementById('notePreviewPane');
 
       if (tab === 'edit') {
         tabEdit.classList.add('active');
         tabPrev.classList.remove('active');
+        if (toolbar) toolbar.style.display = 'flex';
         txt.style.display = 'block';
         prev.style.display = 'none';
       } else {
         tabPrev.classList.add('active');
         tabEdit.classList.remove('active');
+        if (toolbar) toolbar.style.display = 'none';
         txt.style.display = 'none';
         prev.style.display = 'block';
         updateMarkdownPreview();
       }
     }
 
+    function bindMarkdownImagesLightbox(container) {
+      if (!container) return;
+      container.querySelectorAll('img').forEach(img => {
+        img.title = img.title || '点击查看大图';
+        img.onclick = (e) => {
+          e.stopPropagation();
+          if (typeof openAppLightbox === 'function') {
+            openAppLightbox(img.getAttribute('src'));
+          }
+        };
+      });
+    }
+
 function updateMarkdownPreview() {
       const md = document.getElementById('noteContentInput').value;
-      document.getElementById('notePreviewPane').innerHTML = renderMD(md || '暂无内容');
+      const pane = document.getElementById('notePreviewPane');
+      pane.innerHTML = renderMD(md || '暂无内容');
+      bindMarkdownImagesLightbox(pane);
     }
 
     function openDetailModal(noteId) {
@@ -300,7 +368,24 @@ function updateMarkdownPreview() {
       const tagsDiv = document.getElementById('detailTags');
       tagsDiv.innerHTML = (note.tags || []).map(t => `<span class="card-tag">#${escapeHtml(t)}</span>`).join('');
 
-      document.getElementById('detailContentPane').innerHTML = renderMD(note.content);
+      const detailPane = document.getElementById('detailContentPane');
+      detailPane.innerHTML = renderMD(note.content);
+      bindMarkdownImagesLightbox(detailPane);
+
+      const pinBtn = document.getElementById('btnPinFromDetail');
+      if (pinBtn) {
+        const updateDetailPinUI = () => {
+          pinBtn.innerHTML = note.pinned
+            ? '<i class="fa-solid fa-thumbtack"></i> 已置顶'
+            : '<i class="fa-solid fa-thumbtack"></i> 置顶';
+          pinBtn.classList.toggle('is-pinned-btn', !!note.pinned);
+        };
+        updateDetailPinUI();
+        pinBtn.onclick = (e) => {
+          togglePinNote(e, note.id);
+          updateDetailPinUI();
+        };
+      }
 
       document.getElementById('btnEditFromDetail').onclick = () => {
         closeDetailModal();

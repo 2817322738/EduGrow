@@ -50,6 +50,35 @@ function applyTheme(theme) {
   }
 }
 
+// 本地存储安全解析与删除黑名单读写辅助
+function safeParseStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    console.warn(`读取本地存储 ${key} 失败，已使用默认值`, e);
+    return fallback;
+  }
+}
+
+function getDeletedNoteIds() {
+  const list = safeParseStorage('edugrow_deleted_notes', []);
+  return Array.isArray(list) ? list : [];
+}
+
+function saveDeletedNoteIds(ids) {
+  localStorage.setItem('edugrow_deleted_notes', JSON.stringify(Array.from(new Set(ids))));
+}
+
+function getDeletedCategoryIds() {
+  const list = safeParseStorage('edugrow_deleted_categories', []);
+  return Array.isArray(list) ? list : [];
+}
+
+function saveDeletedCategoryIds(ids) {
+  localStorage.setItem('edugrow_deleted_categories', JSON.stringify(Array.from(new Set(ids))));
+}
+
 // 本地持久化与云端静默推送
 function saveState(skipCloudPush = false) {
   localStorage.setItem('edugrow_categories', JSON.stringify(state.categories));
@@ -92,15 +121,28 @@ function handleImportFile(event) {
   reader.onload = (e) => {
     try {
       const parsed = JSON.parse(e.target.result);
-      if (parsed.categories && parsed.notes) {
+      if (Array.isArray(parsed.categories) && Array.isArray(parsed.notes)) {
         state.categories = parsed.categories;
         state.notes = parsed.notes;
-        if (parsed.gallery && typeof galleryState !== 'undefined') {
+
+        // 恢复备份时，将备份中包含的笔记/板块 ID 从删除黑名单移除，避免刷新后被误删
+        const restoredNoteIds = new Set(parsed.notes.map(n => n.id));
+        saveDeletedNoteIds(getDeletedNoteIds().filter(id => !restoredNoteIds.has(id)));
+
+        const restoredCatIds = new Set(parsed.categories.map(c => c.id));
+        saveDeletedCategoryIds(getDeletedCategoryIds().filter(id => !restoredCatIds.has(id)));
+
+        if (Array.isArray(parsed.gallery) && typeof galleryState !== 'undefined') {
           galleryState.items = parsed.gallery;
-          saveGalleryState();
+          saveGalleryState(true);
         }
+
+        if (state.currentCategory !== 'all' && !state.categories.some(c => c.id === state.currentCategory)) {
+          state.currentCategory = 'all';
+        }
+
         saveState();
-        renderNotes();
+        selectCategory(state.currentCategory);
         showToast('备份恢复成功！');
       } else {
         alert('文件格式不符合 EduGrow 备份规范！');
@@ -110,9 +152,30 @@ function handleImportFile(event) {
     }
   };
   reader.readAsText(file);
+  event.target.value = ''; // 允许重复导入同一备份文件
 }
 
 // 工具函数
+// 本地日期字符串 YYYY-MM-DD（避免 toISOString 的 UTC 时差导致早上日期错一天）
+function getLocalDateStr(d = new Date()) {
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+// Markdown 转纯文本摘要（去除图片、表格竖线、标记符号与多余空白）
+function toPlainText(md, maxLen = 110) {
+  return String(md || '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^\s*\|?\s*:?-{3,}.*$/gm, '')
+    .replace(/^\s*-{3,}\s*$/gm, '')
+    .replace(/^\s*(?:[-*+]|\d+\.)\s+/gm, '')
+    .replace(/[#*`>|_~]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+}
+
 function escapeHtml(str) {
   if (!str) return '';
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
