@@ -143,12 +143,10 @@ function renderReviewCard() {
     </div>`;
 }
 
-// ⚡ 快速记一笔：回车保存为草稿笔记
-function handleQuickCaptureKey(event) {
-  if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
-  event.preventDefault();
-
-  const input = event.target;
+// ⚡ 快速记一笔：回车或点击按钮保存为草稿笔记
+function submitQuickCapture() {
+  const input = document.getElementById('quickCaptureInput');
+  if (!input) return;
   const text = input.value.trim();
   if (!text) return;
 
@@ -172,4 +170,10 @@ function handleQuickCaptureKey(event) {
   saveState();
   renderNotes();
   showToast('已存为草稿笔记，稍后可点开补充完善');
+}
+
+function handleQuickCaptureKey(event) {
+  if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+  event.preventDefault();
+  submitQuickCapture();
 }

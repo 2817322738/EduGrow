@@ -12,6 +12,7 @@
       color: var(--text-main);
       display: flex;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       background-image: var(--bg-pattern);
       transition: background-color 0.25s ease, color 0.2s ease;

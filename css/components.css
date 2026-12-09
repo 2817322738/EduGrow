@@ -72,15 +72,24 @@
       color: var(--text-dim);
     }
 
-    .quick-capture kbd {
+    .quick-capture-btn {
       font-family: inherit;
-      font-size: 0.72rem;
-      padding: 2px 7px;
-      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 7px;
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
-      color: var(--text-dim);
+      color: var(--text-muted);
+      cursor: pointer;
       flex-shrink: 0;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .quick-capture-btn:hover {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #fff;
     }
 
     .dashboard-row {
@@ -1092,15 +1101,88 @@
 
     /* 移动端媒体查询 <= 768px */
     @media (max-width: 768px) {
+      .home-dashboard {
+        gap: 14px;
+        margin-bottom: 16px;
+      }
       .hero-card {
-        padding: 16px 18px;
+        padding: 16px;
         border-radius: var(--radius-lg);
+        gap: 12px;
       }
       .hero-greeting h2 {
         font-size: 1.25rem;
       }
+      .hero-greeting p {
+        font-size: 0.78rem;
+      }
+      .quick-capture {
+        padding: 8px 10px 8px 12px;
+      }
+      .quick-capture input {
+        font-size: 16px;
+      }
+      .quick-capture-btn {
+        min-width: 34px;
+        min-height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .pinned-list {
+        grid-auto-columns: minmax(156px, 72%);
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+      }
+      .pinned-card {
+        scroll-snap-align: start;
+        min-height: 88px;
+        padding: 12px;
+      }
+      .pinned-empty {
+        padding: 14px 12px;
+        font-size: 0.78rem;
+      }
+      .review-card {
+        padding: 14px 15px;
+      }
+      .review-title {
+        -webkit-line-clamp: 2;
+      }
+      .btn-review-shuffle {
+        min-height: 32px;
+        padding: 5px 12px;
+        font-size: 0.78rem;
+      }
+      .tag-filter-bar {
+        margin-bottom: 14px;
+        padding-right: 22px;
+        -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+        mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+      }
+      .tag-pill {
+        padding: 6px 13px;
+        font-size: 0.8rem;
+      }
+      .card-footer {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
       .card-actions {
         opacity: 1;
+        margin-left: auto;
+        gap: 4px;
+      }
+      .card-actions .btn-action-icon {
+        min-width: 36px;
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.92rem;
+      }
+      .card-cover-wrap {
+        height: 132px;
       }
       /* 手机端直接常驻显示板块删除按钮，触控更方便 */
       .nav-item-actions {
@@ -1130,12 +1212,15 @@
       }
 
       header.topbar {
-        padding: 0 14px;
+        padding: 0 12px;
         height: 58px;
+        gap: 8px;
       }
 
       .btn-mobile-menu {
         display: flex;
+        width: 40px;
+        height: 40px;
       }
 
       .topbar-left {
@@ -1148,14 +1233,22 @@
       }
 
       .search-input {
-        padding: 6px 12px 6px 32px;
-        font-size: 0.82rem;
+        padding: 8px 12px 8px 34px;
+        font-size: 16px;
+        height: 38px;
       }
       .search-wrapper i {
-        left: 10px;
-        font-size: 0.78rem;
+        left: 11px;
+        font-size: 0.82rem;
       }
 
+      .top-actions {
+        gap: 6px;
+      }
+      .btn-theme-toggle, .btn-cloud-toggle {
+        width: 38px;
+        height: 38px;
+      }
       .top-actions .btn-outline {
         display: none;
       }
@@ -1163,15 +1256,15 @@
         display: none;
       }
       .top-actions .btn-primary {
-        padding: 8px 12px;
+        padding: 0;
         border-radius: 50%;
-        width: 36px;
-        height: 36px;
+        width: 38px;
+        height: 38px;
         justify-content: center;
       }
 
       .view-container {
-        padding: 16px 14px 90px;
+        padding: 14px 14px calc(32px + env(safe-area-inset-bottom));
       }
 
       .header-banner {
@@ -1189,7 +1282,7 @@
       .notes-grid {
         grid-template-columns: 1fr;
         gap: 14px;
-        margin-bottom: 20px;
+        margin-bottom: 24px;
       }
 
       .note-card {
@@ -1206,8 +1299,9 @@
         margin-bottom: 10px;
       }
 
+      /* 顶栏已有新建按钮，手机端隐藏悬浮球避免遮挡卡片操作 */
       .mobile-fab-btn {
-        display: flex;
+        display: none;
       }
 
       .modal-overlay {
@@ -1218,6 +1312,7 @@
       .modal-container {
         max-width: 100%;
         max-height: 92vh;
+        max-height: 92dvh;
         border-bottom-left-radius: 0;
         border-bottom-right-radius: 0;
         transform: translateY(100%);
@@ -1225,6 +1320,41 @@
 
       .modal-overlay.active .modal-container {
         transform: translateY(0);
+      }
+
+      #detailModal .modal-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 14px 16px;
+      }
+      #detailTitle {
+        font-size: 1.05rem;
+        line-height: 1.4;
+      }
+      .detail-header-actions {
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 6px !important;
+      }
+      .detail-header-actions .btn-outline {
+        min-height: 34px;
+        padding: 6px 11px;
+        font-size: 0.8rem;
+      }
+      .detail-header-actions .btn-action-icon {
+        min-width: 36px;
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .detail-view {
+        padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+      }
+      .modal-footer {
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+        flex-wrap: wrap;
       }
 
       .form-row {

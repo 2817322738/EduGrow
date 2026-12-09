@@ -152,7 +152,7 @@
           <div class="quick-capture">
             <i class="fa-solid fa-bolt"></i>
             <input type="text" id="quickCaptureInput" maxlength="500" placeholder="快速记一笔，回车保存为草稿…" onkeydown="handleQuickCaptureKey(event)">
-            <kbd>↵</kbd>
+            <button type="button" class="quick-capture-btn" onclick="submitQuickCapture()" title="保存为草稿" aria-label="保存为草稿">↵</button>
           </div>
         </div>
         <div class="dashboard-row">
@@ -279,11 +279,11 @@
     <div class="modal-container">
       <div class="modal-header">
         <h3 id="detailTitle">笔记详情</h3>
-        <div style="display:flex; gap:8px;">
+        <div class="detail-header-actions" style="display:flex; gap:8px;">
           <button class="btn-outline" id="btnPinFromDetail"><i class="fa-solid fa-thumbtack"></i> 置顶</button>
           <button class="btn-outline" id="btnEditFromDetail"><i class="fa-solid fa-pencil"></i> 编辑</button>
           <button class="btn-outline" id="btnDeleteFromDetail" style="color:#EF4444; border-color:rgba(239,68,68,0.3);"><i class="fa-solid fa-trash-can"></i> 删除</button>
-          <button class="btn-action-icon" onclick="closeDetailModal()"><i class="fa-solid fa-xmark fa-lg"></i></button>
+          <button class="btn-action-icon" onclick="closeDetailModal()" title="关闭" aria-label="关闭"><i class="fa-solid fa-xmark fa-lg"></i></button>
         </div>
       </div>
       <div class="detail-view">
