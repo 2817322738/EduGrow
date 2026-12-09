@@ -108,6 +108,9 @@ function init() {
   if (typeof initPrepData === 'function') {
     initPrepData();
   }
+  if (typeof initFeedbackData === 'function') {
+    initFeedbackData();
+  }
   if (typeof initTodoData === 'function') {
     initTodoData();
   }

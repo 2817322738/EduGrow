@@ -129,6 +129,16 @@ const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
             }
           }
 
+          // 6. 同步学情反馈标签库与常用学生名单（按 updatedAt 择优）
+          if (cloudPayload.feedback && typeof cloudPayload.feedback === 'object' && typeof feedbackState !== 'undefined') {
+            const cloudFbTime = cloudPayload.feedback.updatedAt || '';
+            const localFbTime = feedbackState.updatedAt || '';
+            if (!localFbTime || cloudFbTime >= localFbTime) {
+              feedbackState = { ...createDefaultFeedbackState(), ...cloudPayload.feedback };
+              localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(feedbackState));
+            }
+          }
+
           if (state.currentCategory !== 'all' && !state.categories.some(c => c.id === state.currentCategory)) {
             state.currentCategory = 'all';
           }
@@ -162,6 +172,7 @@ const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
           categories: state.categories,
           gallery: typeof galleryState !== 'undefined' ? galleryState.items : [],
           prep: typeof prepState !== 'undefined' ? prepState : null,
+          feedback: typeof feedbackState !== 'undefined' ? feedbackState : null,
           todo: typeof todoState !== 'undefined' ? { items: todoState.items, updatedAt: todoState.updatedAt } : null,
           deletedNotes: getDeletedNoteIds(),
           deletedCategories: getDeletedCategoryIds(),
@@ -246,6 +257,11 @@ const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
               localStorage.setItem(TODO_STORAGE_KEY, JSON.stringify({ items: todoState.items, filter: todoState.filter, updatedAt: todoState.updatedAt }));
               updateTodoNavBadge();
               if (isTodoViewActive()) renderTodoView();
+            }
+
+            if (incoming.feedback && typeof incoming.feedback === 'object' && typeof feedbackState !== 'undefined') {
+              feedbackState = { ...createDefaultFeedbackState(), ...incoming.feedback };
+              localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(feedbackState));
             }
 
             if (state.currentCategory !== 'all' && !state.categories.some(c => c.id === state.currentCategory)) {

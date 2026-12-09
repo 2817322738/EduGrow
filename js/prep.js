@@ -327,6 +327,7 @@ function renderNextClassHero() {
         ${modeTag}
       </div>
       <div class="prep-next-actions">
+        <button class="btn-outline" onclick="openFeedbackModal('${c.id}')"><i class="fa-solid fa-wand-magic-sparkles"></i> 学情反馈</button>
         <button class="btn-outline" onclick="openQuickLessonModal('${c.id}')"><i class="fa-solid fa-pen-to-square"></i> 更新课头</button>
         <button class="btn-outline" onclick="openCourseModal('${c.id}')"><i class="fa-solid fa-sliders"></i> 编辑班级</button>
       </div>
@@ -631,6 +632,7 @@ function renderCoursesGrid() {
         <div class="prep-course-footer">
           <span class="prep-course-props-count"><i class="fa-solid fa-toolbox"></i> ${propsCount} 项专属教具</span>
           <div class="prep-course-actions">
+            <button type="button" class="btn-outline" onclick="openFeedbackModal('${c.id}')"><i class="fa-solid fa-wand-magic-sparkles"></i> 反馈</button>
             <button type="button" class="btn-outline" onclick="openQuickLessonModal('${c.id}')"><i class="fa-solid fa-forward-step"></i> 改课头</button>
             <button type="button" class="btn-action-icon" title="编辑班级" onclick="openCourseModal('${c.id}')"><i class="fa-solid fa-pen"></i></button>
             <button type="button" class="btn-action-icon" title="删除班级" onclick="deleteCourse('${c.id}')"><i class="fa-solid fa-trash-can"></i></button>

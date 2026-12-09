@@ -33,9 +33,9 @@
   <!-- Supabase 云端数据库与实时同步 SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 模块化样式表引用 (纯静态无构建，带版本号防移动端缓存旧样式) -->
-  <link rel="stylesheet" href="css/theme.css?v=20261210d">
-  <link rel="stylesheet" href="css/layout.css?v=20261210d">
-  <link rel="stylesheet" href="css/components.css?v=20261210d">
+  <link rel="stylesheet" href="css/theme.css?v=20261210e">
+  <link rel="stylesheet" href="css/layout.css?v=20261210e">
+  <link rel="stylesheet" href="css/components.css?v=20261210e">
 </head>
 <body>
 
@@ -218,9 +218,14 @@
               <h3><i class="fa-solid fa-calendar-days" style="color:var(--accent-primary);"></i> 我的季度课表</h3>
               <p>同时支持春秋每周循环与寒暑假连上集训，换季一键暂停旧班即可</p>
             </div>
-            <button type="button" class="btn-primary" onclick="openCourseModal()">
-              <i class="fa-solid fa-plus"></i> 新增班级
-            </button>
+            <div class="prep-courses-header-btns">
+              <button type="button" class="btn-outline" onclick="openFeedbackModal()">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> 学情反馈生成
+              </button>
+              <button type="button" class="btn-primary" onclick="openCourseModal()">
+                <i class="fa-solid fa-plus"></i> 新增班级
+              </button>
+            </div>
           </div>
           <div class="tag-filter-bar" id="prepTermFilterBar"></div>
           <div class="prep-courses-grid" id="prepCoursesGrid"></div>
@@ -744,27 +749,150 @@
     </div>
   </div>
 
+  <!-- 学情反馈生成器弹窗（1对1私聊 + 班级群总结） -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal-container fb-modal-container">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--accent-primary);"></i> 课后学情反馈生成器</h3>
+        <button class="btn-action-icon" onclick="closeFeedbackModal()" title="关闭" aria-label="关闭"><i class="fa-solid fa-xmark fa-lg"></i></button>
+      </div>
+      <div class="modal-body fb-modal-body">
+        <!-- 模式切换 -->
+        <div class="fb-mode-tabs">
+          <button type="button" class="fb-mode-btn active" id="fbTabPrivate" onclick="switchFeedbackMode('private')">
+            <i class="fa-solid fa-user-check"></i> 1对1 私聊家长
+          </button>
+          <button type="button" class="fb-mode-btn" id="fbTabGroup" onclick="switchFeedbackMode('group')">
+            <i class="fa-solid fa-users"></i> 班级群总结 & 作业
+          </button>
+        </div>
+
+        <div class="fb-layout">
+          <!-- 左侧：快速勾填区 -->
+          <div class="fb-editor-col">
+            <div class="form-row">
+              <div class="form-group">
+                <label>关联课表班级（自动带入课头）</label>
+                <select class="form-control" id="fbCourseSelect" onchange="onFeedbackCourseChange()"></select>
+              </div>
+              <div class="form-group">
+                <label>班级名称</label>
+                <input type="text" class="form-control" id="fbClassNameInput" placeholder="如：二年级 S 班" oninput="updateFeedbackPreview()">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>今日课头 / 课题</label>
+              <input type="text" class="form-control" id="fbLessonTitleInput" placeholder="如：L1 Unit 3 The sports I like" oninput="updateFeedbackPreview()">
+            </div>
+
+            <!-- 1对1 私聊专属字段 -->
+            <div id="fbPrivateFields" class="fb-fields-group">
+              <div class="form-group">
+                <label>学生姓名（支持点选常用名单）</label>
+                <div class="fb-inline-row">
+                  <input type="text" class="form-control" id="fbStudentNameInput" placeholder="输入孩子名字，如：乐乐" oninput="updateFeedbackPreview()">
+                  <button type="button" class="btn-outline fb-save-student-btn" onclick="saveFeedbackStudent()" title="保存到本班常用名单">
+                    <i class="fa-solid fa-bookmark"></i> 存为常用
+                  </button>
+                </div>
+                <div class="fb-chips-wrap" id="fbStudentChips"></div>
+              </div>
+
+              <div class="form-group">
+                <label>语气风格</label>
+                <div class="fb-tone-group">
+                  <button type="button" class="fb-tone-btn active" data-tone="warm" onclick="selectFeedbackTone('warm')">温暖亲切</button>
+                  <button type="button" class="fb-tone-btn" data-tone="pro" onclick="selectFeedbackTone('pro')">专业干练</button>
+                  <button type="button" class="fb-tone-btn" data-tone="brief" onclick="selectFeedbackTone('brief')">简短快速</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>✨ 课堂亮点（多选，可自定义增删）</label>
+                <div class="fb-chips-wrap" id="fbPraiseChips"></div>
+                <div class="fb-inline-row">
+                  <input type="text" class="form-control" id="fbNewPraiseInput" placeholder="添加自定义亮点标签…" onkeydown="handleFeedbackTagKey(event, 'praise')">
+                  <button type="button" class="btn-mini-add" onclick="addFeedbackCustomTag('praise')"><i class="fa-solid fa-plus"></i></button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>💡 温和建议（可选，不选则不出现）</label>
+                <div class="fb-chips-wrap" id="fbSuggestChips"></div>
+                <div class="fb-inline-row">
+                  <input type="text" class="form-control" id="fbNewSuggestInput" placeholder="添加自定义建议标签…" onkeydown="handleFeedbackTagKey(event, 'suggest')">
+                  <button type="button" class="btn-mini-add" onclick="addFeedbackCustomTag('suggest')"><i class="fa-solid fa-plus"></i></button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>补充一句具体细节（选填）</label>
+                <textarea class="form-control" id="fbCustomDetailInput" rows="2" placeholder="如：今天水上羽毛球的故事自己用英文复述得很完整！" oninput="updateFeedbackPreview()"></textarea>
+              </div>
+            </div>
+
+            <!-- 班级群总结专属字段 -->
+            <div id="fbGroupFields" class="fb-fields-group" style="display:none;">
+              <div class="form-group">
+                <label>🎯 今日核心知识点（同进度班会自动记忆复用）</label>
+                <textarea class="form-control" id="fbKeyPointsInput" rows="3" placeholder="例如：&#10;- 核心词汇：football, basketball, swimming, badminton&#10;- 核心句型：I like... / I don't like..." oninput="updateFeedbackPreview()"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>📝 课后巩固作业（点选常用项，可自定义增删）</label>
+                <div class="fb-chips-wrap" id="fbHomeworkChips"></div>
+                <div class="fb-inline-row">
+                  <input type="text" class="form-control" id="fbNewHomeworkInput" placeholder="添加常用作业项…" onkeydown="handleFeedbackTagKey(event, 'homework')">
+                  <button type="button" class="btn-mini-add" onclick="addFeedbackCustomTag('homework')"><i class="fa-solid fa-plus"></i></button>
+                </div>
+                <input type="text" class="form-control" id="fbHomeworkExtraInput" placeholder="补充具体页码或特别作业（如：Workbook P12–13）" oninput="updateFeedbackPreview()">
+              </div>
+
+              <div class="form-group">
+                <label>⏰ 温馨提醒</label>
+                <input type="text" class="form-control" id="fbReminderInput" placeholder="下次上课时间与携带提醒" oninput="updateFeedbackPreview()">
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧：微信文案实时预览（可直接微调） -->
+          <div class="fb-preview-col">
+            <div class="fb-preview-head">
+              <span><i class="fa-brands fa-weixin" style="color:#10B981;"></i> 微信纯净文案预览（可直接修改）</span>
+            </div>
+            <textarea class="form-control fb-preview-textarea" id="feedbackPreviewText" rows="13"></textarea>
+            <button type="button" class="btn-primary fb-copy-btn" onclick="copyFeedbackText()">
+              <i class="fa-solid fa-copy"></i> 一键复制（去微信粘贴）
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 全局大图灯箱浮层 -->
   <div class="modal-overlay" id="appLightboxModal" onclick="closeAppLightbox()" style="z-index:999; background:rgba(0,0,0,0.88); backdrop-filter:blur(10px); cursor:zoom-out;">
     <img id="appLightboxImg" src="" style="max-width:92%; max-height:90vh; border-radius:var(--radius-md); box-shadow:0 25px 50px rgba(0,0,0,0.8); display:block; margin:auto;" alt="高清大图">
   </div>
 
   <!-- 业务数据与默认配置 (与程序逻辑分离) -->
-  <script src="data/default-categories.js?v=20261210c"></script>
-  <script src="data/default-notes.js?v=20261210c"></script>
-  <script src="data/default-gallery.js?v=20261210c"></script>
+  <script src="data/default-categories.js?v=20261210e"></script>
+  <script src="data/default-notes.js?v=20261210e"></script>
+  <script src="data/default-gallery.js?v=20261210e"></script>
 
   <!-- 模块化核心逻辑引擎 -->
-  <script src="js/state.js?v=20261210c"></script>
-  <script src="js/cloud-sync.js?v=20261210c"></script>
-  <script src="js/categories.js?v=20261210c"></script>
-  <script src="js/notes.js?v=20261210c"></script>
-  <script src="js/image-handler.js?v=20261210c"></script>
-  <script src="js/gallery.js?v=20261210c"></script>
-  <script src="js/dashboard.js?v=20261210c"></script>
-  <script src="js/prep.js?v=20261210c"></script>
-  <script src="js/todo.js?v=20261210c"></script>
-  <script src="js/app.js?v=20261210c"></script>
+  <script src="js/state.js?v=20261210e"></script>
+  <script src="js/cloud-sync.js?v=20261210e"></script>
+  <script src="js/categories.js?v=20261210e"></script>
+  <script src="js/notes.js?v=20261210e"></script>
+  <script src="js/image-handler.js?v=20261210e"></script>
+  <script src="js/gallery.js?v=20261210e"></script>
+  <script src="js/dashboard.js?v=20261210e"></script>
+  <script src="js/prep.js?v=20261210e"></script>
+  <script src="js/feedback.js?v=20261210e"></script>
+  <script src="js/todo.js?v=20261210e"></script>
+  <script src="js/app.js?v=20261210e"></script>
 
 </body>
 </html>

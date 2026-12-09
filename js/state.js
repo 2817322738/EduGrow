@@ -98,6 +98,7 @@ function exportData() {
     notes: state.notes,
     gallery: typeof galleryState !== 'undefined' ? galleryState.items : [],
     prep: typeof prepState !== 'undefined' ? prepState : null,
+    feedback: typeof feedbackState !== 'undefined' ? feedbackState : null,
     todo: typeof todoState !== 'undefined' ? { items: todoState.items, updatedAt: todoState.updatedAt } : null,
     exportTime: new Date().toISOString()
   };
@@ -142,6 +143,11 @@ function handleImportFile(event) {
         if (parsed.prep && typeof parsed.prep === 'object' && typeof prepState !== 'undefined') {
           prepState = { ...createDefaultPrepState(), ...parsed.prep };
           savePrepState(true);
+        }
+
+        if (parsed.feedback && typeof parsed.feedback === 'object' && typeof feedbackState !== 'undefined') {
+          feedbackState = { ...createDefaultFeedbackState(), ...parsed.feedback };
+          saveFeedbackState(true);
         }
 
         if (parsed.todo && typeof parsed.todo === 'object' && typeof todoState !== 'undefined') {
