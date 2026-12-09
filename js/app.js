@@ -19,9 +19,13 @@ function sanitizeLegacyLatex(text) {
 }
 
 function init() {
-  // 1. 读取主题偏好
+  // 1. 读取主题偏好与节日皮肤
   const savedTheme = localStorage.getItem('edugrow_theme') || 'dark';
   applyTheme(savedTheme);
+  const savedSkin = localStorage.getItem('edugrow_skin') || 'default';
+  if (typeof applySkin === 'function') {
+    applySkin(savedSkin);
+  }
 
   // 2. 读取板块与笔记（带 JSON 容错，遵从删除黑名单，不污染默认常量）
   const savedCats = safeParseStorage('edugrow_categories', null);

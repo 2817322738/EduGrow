@@ -2488,8 +2488,126 @@
     }
 
     /* ==========================================
-       👁️ 家长演示模式（隐藏个人日程与编辑按钮）
+       🎄🏮 节日皮肤切换浮层与轻氛围动画层
        ========================================== */
+    .skin-switcher-wrap {
+      position: relative;
+    }
+
+    .skin-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      min-width: 162px;
+      background: var(--bg-modal);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 60;
+      box-shadow: var(--card-shadow);
+      animation: popIn 0.16s ease forwards;
+    }
+    .skin-popover.show {
+      display: flex;
+    }
+    .skin-popover-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      padding: 4px 8px 6px;
+      letter-spacing: 0.04em;
+    }
+    .skin-opt {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+    .skin-opt:hover {
+      background: var(--bg-input);
+    }
+    .skin-opt.active {
+      background: var(--bg-input-focus);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+    .skin-swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    /* 轻氛围粒子层（雪花 / 新春金芒） */
+    .skin-atmosphere {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 15;
+    }
+    .skin-flake,
+    .skin-sparkle {
+      position: absolute;
+      top: -24px;
+      user-select: none;
+      will-change: transform, opacity;
+    }
+    .skin-flake {
+      color: rgba(255, 255, 255, 0.42);
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
+      animation-name: snowFall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+    :root[data-theme="light"] .skin-flake {
+      color: rgba(21, 128, 61, 0.22);
+      text-shadow: none;
+    }
+    .skin-sparkle {
+      color: rgba(251, 191, 36, 0.45);
+      text-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+      animation-name: goldDrift;
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: infinite;
+    }
+    :root[data-theme="light"] .skin-sparkle {
+      color: rgba(220, 38, 38, 0.24);
+      text-shadow: none;
+    }
+
+    @keyframes snowFall {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.85; }
+      88% { opacity: 0.65; }
+      100% { transform: translate3d(26px, 105vh, 0) rotate(180deg); opacity: 0; }
+    }
+    @keyframes goldDrift {
+      0% { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0; }
+      18% { opacity: 0.85; }
+      50% { transform: translate3d(-18px, 52vh, 0) scale(1.1); opacity: 0.7; }
+      88% { opacity: 0.5; }
+      100% { transform: translate3d(16px, 105vh, 0) scale(0.85); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .skin-atmosphere { display: none; }
+    }
+
+    /* 👁️ 家长演示模式（隐藏个人日程与编辑按钮） */
     .btn-presentation-toggle.active {
       background: rgba(16, 185, 129, 0.16);
       border-color: #10B981;
@@ -2912,6 +3030,10 @@
 
       .top-actions {
         gap: 5px;
+      }
+      /* 手机端侧边栏底部已有同步状态按钮，顶栏隐藏云朵图标给皮肤按钮和搜索框留足空间 */
+      #btnCloudToggle {
+        display: none;
       }
       .btn-theme-toggle, .btn-cloud-toggle {
         width: 36px;

@@ -44,7 +44,8 @@ function renderHeroGreeting() {
   const weekday = '日一二三四五六'[now.getDay()];
   const greetEl = document.getElementById('heroGreeting');
   const dateEl = document.getElementById('heroDate');
-  if (greetEl) greetEl.innerText = `${greet}，老师 👋`;
+  const skinSuffix = state.skin === 'christmas' ? ' 🎄' : (state.skin === 'spring' ? ' 🏮' : ' 👋');
+  if (greetEl) greetEl.innerText = `${greet}，老师${skinSuffix}`;
   if (dateEl) dateEl.innerText = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 星期${weekday}`;
 }
 

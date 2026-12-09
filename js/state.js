@@ -6,6 +6,7 @@ let state = {
   searchQuery: '',
   activeTag: '',
   theme: 'dark',
+  skin: 'default',
   cloud: {
     enabled: false,
     url: '',
@@ -38,10 +39,7 @@ function toggleTheme() {
 function applyTheme(theme) {
   state.theme = theme;
   document.documentElement.setAttribute('data-theme', theme);
-  const metaTheme = document.getElementById('metaThemeColor');
-  if (metaTheme) {
-    metaTheme.setAttribute('content', theme === 'light' ? '#F6F7FB' : '#0B0F19');
-  }
+  updateMetaThemeColor();
   const icon = document.getElementById('themeIcon');
   if (icon) {
     if (theme === 'light') {
@@ -53,6 +51,78 @@ function applyTheme(theme) {
     }
   }
 }
+
+function updateMetaThemeColor() {
+  const metaTheme = document.getElementById('metaThemeColor');
+  if (!metaTheme) return;
+  const darkMap = { default: '#0B0F19', christmas: '#091311', spring: '#160A0D' };
+  const lightMap = { default: '#F6F7FB', christmas: '#FAF8F3', spring: '#FDF8F3' };
+  const skin = state.skin || 'default';
+  metaTheme.setAttribute('content', state.theme === 'light' ? (lightMap[skin] || '#F6F7FB') : (darkMap[skin] || '#0B0F19'));
+}
+
+// ==========================================
+// 🎨 节日界面皮肤切换（默认靛紫 / 圣诞冬韵 / 新春雅韵）
+// ==========================================
+function toggleSkinMenu(event) {
+  if (event) event.stopPropagation();
+  const pop = document.getElementById('skinPopover');
+  if (pop) pop.classList.toggle('show');
+}
+
+function selectSkin(skin) {
+  applySkin(skin);
+  localStorage.setItem('edugrow_skin', skin);
+  const pop = document.getElementById('skinPopover');
+  if (pop) pop.classList.remove('show');
+  const names = { default: '默认靛紫', christmas: '🎄 圣诞冬韵', spring: '🏮 新春雅韵' };
+  showToast(`已切换皮肤：${names[skin] || '默认靛紫'}`);
+}
+
+function applySkin(skin) {
+  const valid = ['default', 'christmas', 'spring'].includes(skin) ? skin : 'default';
+  state.skin = valid;
+  document.documentElement.setAttribute('data-skin', valid);
+  updateMetaThemeColor();
+
+  document.querySelectorAll('#skinPopover .skin-opt').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-skin') === valid);
+  });
+
+  renderSkinAtmosphere(valid);
+  if (typeof renderHeroGreeting === 'function') {
+    renderHeroGreeting();
+  }
+}
+
+function renderSkinAtmosphere(skin) {
+  const layer = document.getElementById('skinAtmosphere');
+  if (!layer) return;
+  if (skin === 'default') {
+    layer.innerHTML = '';
+    return;
+  }
+
+  const count = skin === 'christmas' ? 14 : 12;
+  const glyph = skin === 'christmas' ? '❄' : '✦';
+  const cls = skin === 'christmas' ? 'skin-flake' : 'skin-sparkle';
+  const parts = [];
+  for (let i = 0; i < count; i++) {
+    const left = Math.round(((i + 0.5) / count) * 96 + ((i * 17) % 7) - 3);
+    const delay = -((i * 1.37) % 10).toFixed(2);
+    const duration = (9 + (i % 5) * 2.2).toFixed(1);
+    const size = skin === 'christmas' ? (10 + (i % 4) * 3) : (9 + (i % 3) * 3);
+    parts.push(`<span class="${cls}" style="left:${left}%; font-size:${size}px; animation-delay:${delay}s; animation-duration:${duration}s;">${glyph}</span>`);
+  }
+  layer.innerHTML = parts.join('');
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.skin-switcher-wrap')) {
+    const pop = document.getElementById('skinPopover');
+    if (pop) pop.classList.remove('show');
+  }
+});
 
 // 家长演示模式：一键隐藏个人日程/授课准备与编辑删除按钮
 function togglePresentationMode() {

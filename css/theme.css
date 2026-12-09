@@ -73,3 +73,105 @@
       --radius-xl: 22px;
       --shadow-glow: 0 0 25px rgba(99, 102, 241, 0.18);
     }
+
+    /* ==========================================
+       🎄 皮肤一：圣诞冬韵（Christmas · 深/亮双模式）
+       ========================================== */
+    :root[data-skin="christmas"][data-theme="dark"] {
+      --bg-main: #091311;
+      --bg-sidebar: #0D1B17;
+      --bg-topbar: rgba(9, 19, 17, 0.86);
+      --bg-card: rgba(18, 36, 31, 0.84);
+      --bg-card-hover: rgba(25, 48, 41, 0.96);
+      --bg-modal: #132620;
+      --bg-input: rgba(255, 255, 255, 0.06);
+      --bg-input-focus: rgba(255, 255, 255, 0.1);
+      --border-subtle: rgba(245, 158, 11, 0.16);
+      --border-accent: rgba(239, 68, 68, 0.42);
+      --accent-primary: #F59E0B;
+      --accent-hover: #FBBF24;
+      --accent-gradient: linear-gradient(135deg, #DC2626 0%, #B91C1C 48%, #D97706 100%);
+      --card-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.48), 0 0 18px rgba(245, 158, 11, 0.14);
+      --hero-bg: linear-gradient(125deg, rgba(20, 62, 46, 0.92) 0%, rgba(127, 29, 29, 0.56) 62%, rgba(146, 64, 14, 0.45) 100%);
+      --hero-border: rgba(251, 191, 36, 0.32);
+      --review-bg: linear-gradient(145deg, rgba(127, 29, 29, 0.36) 0%, rgba(18, 36, 31, 0.9) 100%);
+      --review-border: rgba(245, 158, 11, 0.32);
+      --bg-pattern:
+        radial-gradient(circle at 12% 10%, rgba(22, 163, 74, 0.14) 0%, transparent 44%),
+        radial-gradient(circle at 88% 82%, rgba(220, 38, 38, 0.11) 0%, transparent 45%);
+    }
+
+    :root[data-skin="christmas"][data-theme="light"] {
+      --bg-main: #FAF8F3;
+      --bg-sidebar: #FFFFFF;
+      --bg-topbar: rgba(255, 255, 255, 0.9);
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #FFFFFF;
+      --bg-modal: #FFFFFF;
+      --bg-input: #F3EFE6;
+      --bg-input-focus: #EAE3D5;
+      --border-subtle: #E7E0D3;
+      --border-accent: rgba(185, 28, 28, 0.32);
+      --accent-primary: #15803D;
+      --accent-hover: #16A34A;
+      --accent-gradient: linear-gradient(135deg, #DC2626 0%, #B91C1C 48%, #D97706 100%);
+      --card-shadow: 0 12px 26px -6px rgba(185, 28, 28, 0.1), 0 4px 12px rgba(15, 23, 42, 0.04);
+      --hero-bg: linear-gradient(125deg, #ECFDF5 0%, #FFFBEB 52%, #FEF2F2 100%);
+      --hero-border: #FDE68A;
+      --review-bg: linear-gradient(145deg, #FEF2F2 0%, #FFFBEB 100%);
+      --review-border: #FECACA;
+      --bg-pattern:
+        radial-gradient(circle at 12% 8%, rgba(21, 128, 61, 0.07) 0%, transparent 44%),
+        radial-gradient(circle at 88% 85%, rgba(220, 38, 38, 0.06) 0%, transparent 45%);
+    }
+
+    /* ==========================================
+       🏮 皮肤二：新春雅韵（Spring Festival · 深/亮双模式）
+       ========================================== */
+    :root[data-skin="spring"][data-theme="dark"] {
+      --bg-main: #160A0D;
+      --bg-sidebar: #1F0E12;
+      --bg-topbar: rgba(22, 10, 13, 0.88);
+      --bg-card: rgba(42, 18, 23, 0.86);
+      --bg-card-hover: rgba(56, 24, 30, 0.96);
+      --bg-modal: #291217;
+      --bg-input: rgba(255, 236, 179, 0.07);
+      --bg-input-focus: rgba(255, 236, 179, 0.12);
+      --border-subtle: rgba(251, 191, 36, 0.18);
+      --border-accent: rgba(251, 191, 36, 0.48);
+      --accent-primary: #FBBF24;
+      --accent-hover: #FDE68A;
+      --accent-gradient: linear-gradient(135deg, #DC2626 0%, #E11D48 45%, #F59E0B 100%);
+      --card-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.52), 0 0 20px rgba(245, 158, 11, 0.16);
+      --hero-bg: linear-gradient(125deg, rgba(136, 19, 36, 0.85) 0%, rgba(153, 27, 27, 0.65) 55%, rgba(180, 83, 9, 0.48) 100%);
+      --hero-border: rgba(251, 191, 36, 0.42);
+      --review-bg: linear-gradient(145deg, rgba(153, 27, 27, 0.42) 0%, rgba(42, 18, 23, 0.9) 100%);
+      --review-border: rgba(251, 191, 36, 0.35);
+      --bg-pattern:
+        radial-gradient(circle at 12% 10%, rgba(220, 38, 38, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(245, 158, 11, 0.11) 0%, transparent 45%);
+    }
+
+    :root[data-skin="spring"][data-theme="light"] {
+      --bg-main: #FDF8F3;
+      --bg-sidebar: #FFFFFF;
+      --bg-topbar: rgba(255, 252, 248, 0.9);
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #FFFFFF;
+      --bg-modal: #FFFFFF;
+      --bg-input: #FBF1E8;
+      --bg-input-focus: #F6E5D5;
+      --border-subtle: #F1DFCE;
+      --border-accent: rgba(220, 38, 38, 0.34);
+      --accent-primary: #C81E1E;
+      --accent-hover: #DC2626;
+      --accent-gradient: linear-gradient(135deg, #DC2626 0%, #E11D48 48%, #F59E0B 100%);
+      --card-shadow: 0 12px 26px -6px rgba(200, 30, 30, 0.11), 0 4px 12px rgba(15, 23, 42, 0.04);
+      --hero-bg: linear-gradient(125deg, #FFF1F2 0%, #FEF3C7 55%, #FFF7ED 100%);
+      --hero-border: #FCD34D;
+      --review-bg: linear-gradient(145deg, #FFF7ED 0%, #FFF1F2 100%);
+      --review-border: #FECDD3;
+      --bg-pattern:
+        radial-gradient(circle at 12% 8%, rgba(220, 38, 38, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 88% 85%, rgba(245, 158, 11, 0.07) 0%, transparent 45%);
+    }
