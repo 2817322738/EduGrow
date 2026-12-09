@@ -98,6 +98,7 @@ function exportData() {
     notes: state.notes,
     gallery: typeof galleryState !== 'undefined' ? galleryState.items : [],
     prep: typeof prepState !== 'undefined' ? prepState : null,
+    todo: typeof todoState !== 'undefined' ? { items: todoState.items, updatedAt: todoState.updatedAt } : null,
     exportTime: new Date().toISOString()
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -141,6 +142,11 @@ function handleImportFile(event) {
         if (parsed.prep && typeof parsed.prep === 'object' && typeof prepState !== 'undefined') {
           prepState = { ...createDefaultPrepState(), ...parsed.prep };
           savePrepState(true);
+        }
+
+        if (parsed.todo && typeof parsed.todo === 'object' && typeof todoState !== 'undefined') {
+          todoState = { ...createDefaultTodoState(), ...parsed.todo };
+          saveTodoState(true);
         }
 
         if (state.currentCategory !== 'all' && !state.categories.some(c => c.id === state.currentCategory)) {

@@ -117,6 +117,18 @@ const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
             }
           }
 
+          // 5. 同步 To Do 日程模块（按 updatedAt 择优）
+          if (cloudPayload.todo && typeof cloudPayload.todo === 'object' && typeof todoState !== 'undefined') {
+            const cloudTodoTime = cloudPayload.todo.updatedAt || '';
+            const localTodoTime = todoState.updatedAt || '';
+            if (!localTodoTime || cloudTodoTime >= localTodoTime) {
+              todoState = { ...todoState, items: Array.isArray(cloudPayload.todo.items) ? cloudPayload.todo.items : [], updatedAt: cloudTodoTime };
+              localStorage.setItem(TODO_STORAGE_KEY, JSON.stringify({ items: todoState.items, filter: todoState.filter, updatedAt: todoState.updatedAt }));
+              updateTodoNavBadge();
+              if (isTodoViewActive()) renderTodoView();
+            }
+          }
+
           if (state.currentCategory !== 'all' && !state.categories.some(c => c.id === state.currentCategory)) {
             state.currentCategory = 'all';
           }
@@ -150,6 +162,7 @@ const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
           categories: state.categories,
           gallery: typeof galleryState !== 'undefined' ? galleryState.items : [],
           prep: typeof prepState !== 'undefined' ? prepState : null,
+          todo: typeof todoState !== 'undefined' ? { items: todoState.items, updatedAt: todoState.updatedAt } : null,
           deletedNotes: getDeletedNoteIds(),
           deletedCategories: getDeletedCategoryIds(),
           updated_at: new Date().toISOString()
@@ -226,6 +239,13 @@ const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
               localStorage.setItem(PREP_STORAGE_KEY, JSON.stringify(prepState));
               updatePrepNavBadge();
               if (isPrepViewActive()) renderPrepView();
+            }
+
+            if (incoming.todo && typeof incoming.todo === 'object' && typeof todoState !== 'undefined') {
+              todoState = { ...todoState, items: Array.isArray(incoming.todo.items) ? incoming.todo.items : [], updatedAt: incoming.todo.updatedAt || '' };
+              localStorage.setItem(TODO_STORAGE_KEY, JSON.stringify({ items: todoState.items, filter: todoState.filter, updatedAt: todoState.updatedAt }));
+              updateTodoNavBadge();
+              if (isTodoViewActive()) renderTodoView();
             }
 
             if (state.currentCategory !== 'all' && !state.categories.some(c => c.id === state.currentCategory)) {

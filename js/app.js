@@ -103,22 +103,25 @@ function init() {
     }
   }
 
-  // 4. 初始化画册数据与授课准备数据
+  // 4. 初始化画册、授课准备与 To Do 日程数据
   initGalleryData();
   if (typeof initPrepData === 'function') {
     initPrepData();
   }
+  if (typeof initTodoData === 'function') {
+    initTodoData();
+  }
 
-  // 5. 渲染视图（若刷新前在「授课准备」页，则自动恢复停留在该页）
+  // 5. 渲染视图（若刷新前在「授课准备」或「To Do 日程」页，则自动恢复停留在该页）
   renderCategoriesNav();
   renderNotes();
   updateCategorySelectOptions();
   updateSyncStatusUI();
 
-  if (
-    typeof openPrepView === 'function' &&
-    (window.location.hash === '#prep' || localStorage.getItem('edugrow_active_view') === 'prep')
-  ) {
+  const savedView = localStorage.getItem('edugrow_active_view');
+  if (typeof openTodoView === 'function' && (window.location.hash === '#todo' || savedView === 'todo')) {
+    openTodoView();
+  } else if (typeof openPrepView === 'function' && (window.location.hash === '#prep' || savedView === 'prep')) {
     openPrepView();
   }
 

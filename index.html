@@ -33,9 +33,9 @@
   <!-- Supabase 云端数据库与实时同步 SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 模块化样式表引用 (纯静态无构建，带版本号防移动端缓存旧样式) -->
-  <link rel="stylesheet" href="css/theme.css?v=20261210b">
-  <link rel="stylesheet" href="css/layout.css?v=20261210b">
-  <link rel="stylesheet" href="css/components.css?v=20261210b">
+  <link rel="stylesheet" href="css/theme.css?v=20261210c">
+  <link rel="stylesheet" href="css/layout.css?v=20261210c">
+  <link rel="stylesheet" href="css/components.css?v=20261210c">
 </head>
 <body>
 
@@ -75,6 +75,11 @@
         <i class="fa-solid fa-book-open-reader" style="color:var(--accent-primary);"></i>
         <span style="font-weight:600;">课本图文全景画册</span>
         <span class="count-badge" id="badge-gallery-count" style="background:rgba(99,102,241,0.22); color:var(--accent-primary); font-weight:700;">6图</span>
+      </li>
+      <li class="nav-item" id="navItemTodo" onclick="openTodoView()">
+        <i class="fa-solid fa-calendar-check"></i>
+        <span style="font-weight:600;">To Do 日程</span>
+        <span class="count-badge" id="badge-todo-count">0</span>
       </li>
     </ul>
 
@@ -219,6 +224,18 @@
           </div>
           <div class="tag-filter-bar" id="prepTermFilterBar"></div>
           <div class="prep-courses-grid" id="prepCoursesGrid"></div>
+        </div>
+      </section>
+
+      <!-- To Do 日程备忘录主视图（与全部知识笔记平级） -->
+      <section class="todo-view" id="todoView" style="display:none;">
+        <!-- ① 顶部大提醒：接下来最先做的一件事 -->
+        <div class="todo-spotlight-card" id="todoSpotlightCard"></div>
+
+        <!-- ② 左侧 DDL 日历 + ③ 右侧待办列表 -->
+        <div class="todo-main-row">
+          <div class="todo-calendar-card" id="todoCalendarCard"></div>
+          <div class="todo-list-card" id="todoListCard"></div>
         </div>
       </section>
     </div>
@@ -676,26 +693,78 @@
     </div>
   </div>
 
+  <!-- 新建/编辑 To Do 日程待办弹窗 -->
+  <div class="modal-overlay" id="todoModal">
+    <div class="modal-container" style="max-width:560px;">
+      <div class="modal-header">
+        <h3 id="todoModalTitle">新建日程待办</h3>
+        <button class="btn-action-icon" onclick="closeTodoModal()" title="关闭" aria-label="关闭"><i class="fa-solid fa-xmark fa-lg"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editTodoId">
+        <div class="form-group">
+          <label>待办事项标题 *</label>
+          <input type="text" class="form-control" id="todoTitleInput" placeholder="例如：整理春季家长会 PPT 与续报话术">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>DDL 截止日期</label>
+            <input type="date" class="form-control" id="todoDdlDateInput">
+          </div>
+          <div class="form-group">
+            <label>截止时间（可选）</label>
+            <input type="time" class="form-control" id="todoDdlTimeInput">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>优先级</label>
+          <select class="form-control" id="todoPrioritySelect">
+            <option value="high">🔴 高优先级（最重要 / 优先处理）</option>
+            <option value="medium" selected>🟡 中优先级（正常推进）</option>
+            <option value="low">🔵 低优先级（有空处理）</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>关联资料链接（文档 / 网盘 / 表格 / 网页网址）</label>
+          <input type="url" class="form-control" id="todoLinkInput" placeholder="https://...">
+        </div>
+
+        <div class="form-group">
+          <label>备注：这件事应该怎么做（步骤、要点或注意事项）</label>
+          <textarea class="form-control" id="todoNoteInput" rows="4" placeholder="例如：&#10;1. 先核对各班学员出勤与作业完成率&#10;2. 重点准备 3 个典型进步案例&#10;3. 周五前发教研组长审核"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" onclick="closeTodoModal()">取消</button>
+        <button class="btn-primary" onclick="saveTodoItem()"><i class="fa-solid fa-check"></i> 保存待办</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 全局大图灯箱浮层 -->
   <div class="modal-overlay" id="appLightboxModal" onclick="closeAppLightbox()" style="z-index:999; background:rgba(0,0,0,0.88); backdrop-filter:blur(10px); cursor:zoom-out;">
     <img id="appLightboxImg" src="" style="max-width:92%; max-height:90vh; border-radius:var(--radius-md); box-shadow:0 25px 50px rgba(0,0,0,0.8); display:block; margin:auto;" alt="高清大图">
   </div>
 
   <!-- 业务数据与默认配置 (与程序逻辑分离) -->
-  <script src="data/default-categories.js?v=20261210"></script>
-  <script src="data/default-notes.js?v=20261210"></script>
-  <script src="data/default-gallery.js?v=20261210"></script>
+  <script src="data/default-categories.js?v=20261210c"></script>
+  <script src="data/default-notes.js?v=20261210c"></script>
+  <script src="data/default-gallery.js?v=20261210c"></script>
 
   <!-- 模块化核心逻辑引擎 -->
-  <script src="js/state.js?v=20261210"></script>
-  <script src="js/cloud-sync.js?v=20261210"></script>
-  <script src="js/categories.js?v=20261210"></script>
-  <script src="js/notes.js?v=20261210"></script>
-  <script src="js/image-handler.js?v=20261210"></script>
-  <script src="js/gallery.js?v=20261210"></script>
-  <script src="js/dashboard.js?v=20261210"></script>
-  <script src="js/prep.js?v=20261210"></script>
-  <script src="js/app.js?v=20261210"></script>
+  <script src="js/state.js?v=20261210c"></script>
+  <script src="js/cloud-sync.js?v=20261210c"></script>
+  <script src="js/categories.js?v=20261210c"></script>
+  <script src="js/notes.js?v=20261210c"></script>
+  <script src="js/image-handler.js?v=20261210c"></script>
+  <script src="js/gallery.js?v=20261210c"></script>
+  <script src="js/dashboard.js?v=20261210c"></script>
+  <script src="js/prep.js?v=20261210c"></script>
+  <script src="js/todo.js?v=20261210c"></script>
+  <script src="js/app.js?v=20261210c"></script>
 
 </body>
 </html>

@@ -1795,8 +1795,498 @@
       transform: translateX(16px);
     }
 
+    /* ==========================================
+       ✅ To Do 日程待办模块样式（双主题 + 移动端）
+       ========================================== */
+    .todo-view {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-bottom: 40px;
+    }
+
+    .todo-spotlight-card {
+      background: var(--hero-bg);
+      border: 1px solid var(--hero-border);
+      border-radius: var(--radius-xl);
+      padding: 22px 26px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(12px);
+    }
+
+    .todo-spotlight-empty {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .todo-spotlight-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #10B981, #06B6D4);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
+    }
+    .todo-spotlight-empty-text {
+      flex: 1;
+      min-width: 220px;
+    }
+    .todo-spotlight-empty-text h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+    .todo-spotlight-empty-text p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .todo-spot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .todo-spot-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .todo-spot-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: var(--accent-gradient);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.28);
+    }
+    .todo-spot-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .todo-spot-title {
+      font-size: 1.48rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.32;
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+    .todo-spot-date {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .todo-spot-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--accent-primary);
+      font-size: 0.86rem;
+      color: var(--text-main);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+    .todo-spot-note i {
+      color: var(--accent-primary);
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+    .todo-spot-link-row {
+      display: flex;
+    }
+
+    /* 优先级与 DDL 徽章 */
+    .todo-priority-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+    .todo-priority-badge.high {
+      background: rgba(244, 63, 94, 0.16);
+      color: #E11D48;
+    }
+    :root[data-theme="dark"] .todo-priority-badge.high {
+      color: #FDA4AF;
+    }
+    .todo-priority-badge.medium {
+      background: rgba(245, 158, 11, 0.16);
+      color: #B45309;
+    }
+    :root[data-theme="dark"] .todo-priority-badge.medium {
+      color: #FCD34D;
+    }
+    .todo-priority-badge.low {
+      background: rgba(59, 130, 246, 0.15);
+      color: #1D4ED8;
+    }
+    :root[data-theme="dark"] .todo-priority-badge.low {
+      color: #93C5FD;
+    }
+
+    .todo-ddl-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 8px;
+    }
+    .todo-ddl-badge.overdue {
+      background: rgba(239, 68, 68, 0.16);
+      color: #DC2626;
+    }
+    :root[data-theme="dark"] .todo-ddl-badge.overdue {
+      color: #FCA5A5;
+    }
+    .todo-ddl-badge.today {
+      background: rgba(244, 63, 94, 0.16);
+      color: #E11D48;
+    }
+    :root[data-theme="dark"] .todo-ddl-badge.today {
+      color: #FDA4AF;
+    }
+    .todo-ddl-badge.soon {
+      background: rgba(245, 158, 11, 0.16);
+      color: #B45309;
+    }
+    :root[data-theme="dark"] .todo-ddl-badge.soon {
+      color: #FCD34D;
+    }
+    .todo-ddl-badge.normal {
+      background: rgba(16, 185, 129, 0.14);
+      color: #059669;
+    }
+    :root[data-theme="dark"] .todo-ddl-badge.normal {
+      color: #6EE7B7;
+    }
+    .todo-ddl-badge.none,
+    .todo-ddl-badge.done {
+      background: var(--bg-input);
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    /* 双栏布局：左日历 + 右待办列表 */
+    .todo-main-row {
+      display: grid;
+      grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .todo-calendar-card,
+    .todo-list-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-soft);
+      min-width: 0;
+    }
+
+    .todo-cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .todo-cal-head h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .todo-cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .todo-cal-today-btn {
+      padding: 4px 10px;
+      font-size: 0.74rem;
+    }
+
+    .todo-cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+    .todo-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .todo-cal-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 2px;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+    .todo-cal-cell.empty {
+      cursor: default;
+      pointer-events: none;
+    }
+    .todo-cal-cell:hover:not(.empty) {
+      background: var(--bg-input);
+    }
+    .todo-cal-cell.is-today {
+      border-color: var(--accent-primary);
+      background: rgba(99, 102, 241, 0.12);
+      font-weight: 800;
+    }
+    .todo-cal-cell.is-selected {
+      background: var(--accent-gradient);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+    .todo-cal-cell.has-overdue:not(.is-selected) .todo-cal-num {
+      color: #EF4444;
+      font-weight: 700;
+    }
+    .todo-cal-num {
+      font-size: 0.82rem;
+      line-height: 1;
+    }
+    .todo-cal-dots {
+      display: flex;
+      gap: 3px;
+      height: 5px;
+      align-items: center;
+    }
+    .todo-cal-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+    .todo-cal-cell.is-selected .todo-cal-dot {
+      background: #fff !important;
+    }
+
+    .todo-cal-legend,
+    .todo-cal-selected-bar {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .todo-cal-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .todo-cal-legend i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .todo-cal-selected-bar {
+      justify-content: space-between;
+    }
+    .todo-cal-selected-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 待办列表区 */
+    .todo-list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .todo-list-header h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .todo-list-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .todo-filter-bar {
+      margin-bottom: 14px;
+    }
+    .todo-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .todo-item-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--accent-primary);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .todo-item-card:hover {
+      border-color: var(--border-accent);
+    }
+    .todo-item-card.priority-high {
+      border-left-color: #F43F5E;
+    }
+    .todo-item-card.priority-medium {
+      border-left-color: #F59E0B;
+    }
+    .todo-item-card.priority-low {
+      border-left-color: #3B82F6;
+    }
+    .todo-item-card.is-done {
+      opacity: 0.6;
+      border-left-color: var(--text-dim);
+    }
+    .todo-item-card.is-done .todo-item-title {
+      text-decoration: line-through;
+    }
+    .todo-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .todo-item-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .todo-item-check input[type="checkbox"] {
+      accent-color: var(--accent-primary);
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .todo-item-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .todo-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .todo-link-btn {
+      color: var(--accent-primary);
+      text-decoration: none;
+    }
+    .todo-item-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-left: 27px;
+    }
+    .todo-raw-date {
+      font-size: 0.74rem;
+      color: var(--text-dim);
+    }
+    .todo-item-note {
+      margin-left: 27px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+    .todo-item-note i {
+      color: var(--accent-primary);
+      margin-top: 3px;
+      flex-shrink: 0;
+      font-size: 0.76rem;
+    }
+    .todo-list-empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+    .todo-list-empty i {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      opacity: 0.4;
+      display: block;
+    }
+
     /* 平板端自适应 <= 1080px */
     @media (max-width: 1080px) {
+      .todo-main-row {
+        grid-template-columns: 1fr;
+      }
       .prep-tools-row {
         grid-template-columns: 1fr;
       }
@@ -1819,6 +2309,73 @@
         gap: 14px;
         margin-bottom: 16px;
       }
+      /* To Do 日程模块移动端专项适配 */
+      .todo-view {
+        gap: 14px;
+      }
+      .todo-spotlight-card {
+        padding: 16px 14px;
+        border-radius: var(--radius-lg);
+      }
+      .todo-spot-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .todo-spot-actions {
+        width: 100%;
+      }
+      .todo-spot-actions .btn-primary,
+      .todo-spot-actions .btn-outline {
+        flex: 1;
+        justify-content: center;
+        min-height: 38px;
+      }
+      .todo-spot-title {
+        font-size: 1.2rem;
+      }
+      .todo-spot-link-row .btn-prep-link {
+        width: 100%;
+        justify-content: center;
+      }
+      .todo-calendar-card,
+      .todo-list-card {
+        padding: 15px 14px;
+      }
+      .todo-cal-cell {
+        min-height: 40px;
+      }
+      .todo-list-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .todo-list-header-actions {
+        width: 100%;
+      }
+      .todo-list-header-actions .btn-primary,
+      .todo-list-header-actions .btn-outline {
+        flex: 1;
+        justify-content: center;
+        min-height: 38px;
+      }
+      .todo-item-meta {
+        padding-left: 0;
+      }
+      .todo-item-note {
+        margin-left: 0;
+      }
+      .todo-item-actions .btn-action-icon {
+        min-width: 36px;
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #todoModal .form-control {
+        font-size: 16px;
+      }
+
       /* 授课准备模块移动端专项适配 */
       .prep-view {
         gap: 14px;

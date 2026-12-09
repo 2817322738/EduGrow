@@ -75,7 +75,9 @@ function isPrepViewActive() {
 function openPrepView() {
   const notesView = document.getElementById('notesView');
   const prepView = document.getElementById('prepView');
+  const todoView = document.getElementById('todoView');
   if (notesView) notesView.style.display = 'none';
+  if (todoView) todoView.style.display = 'none';
   if (prepView) prepView.style.display = 'flex';
 
   try {
@@ -97,12 +99,14 @@ function openPrepView() {
 function showNotesView() {
   const notesView = document.getElementById('notesView');
   const prepView = document.getElementById('prepView');
+  const todoView = document.getElementById('todoView');
   if (prepView) prepView.style.display = 'none';
+  if (todoView) todoView.style.display = 'none';
   if (notesView) notesView.style.display = 'block';
 
   try {
     localStorage.setItem('edugrow_active_view', 'notes');
-    if (window.location.hash === '#prep' && window.history && window.history.replaceState) {
+    if ((window.location.hash === '#prep' || window.location.hash === '#todo') && window.history && window.history.replaceState) {
       window.history.replaceState(null, '', '#notes');
     }
   } catch (e) {}
