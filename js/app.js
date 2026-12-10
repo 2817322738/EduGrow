@@ -62,6 +62,29 @@ function init() {
       }
     });
 
+    // 一次性平滑融合「体系端 Q&A」更新到原有分班与六年蓝图笔记（保留置顶与换色，带 updatedAt 同步至云端，不复活已删笔记）
+    if (!localStorage.getItem('edugrow_qa_fusion_v2')) {
+      const fusionIds = ['note-cb-1-placement', 'note-cb-3-roadmap'];
+      const fusionTs = new Date().toISOString();
+      fusionIds.forEach(fid => {
+        if (deletedIds.includes(fid)) return;
+        const target = loadedNotes.find(n => n.id === fid);
+        const matched = DEFAULT_NOTES.find(d => d.id === fid);
+        if (target && matched) {
+          target.title = matched.title;
+          target.tags = [...matched.tags];
+          target.date = matched.date;
+          target.content = matched.content;
+          target.updatedAt = fusionTs;
+          if (!target.colorClass && matched.colorClass) {
+            target.colorClass = matched.colorClass;
+          }
+          notesChanged = true;
+        }
+      });
+      localStorage.setItem('edugrow_qa_fusion_v2', '1');
+    }
+
     // 自动合入新增的预置笔记（如用户未曾删除）
     DEFAULT_NOTES.forEach(dn => {
       if (!deletedIds.includes(dn.id) && !loadedNotes.some(n => n.id === dn.id)) {
