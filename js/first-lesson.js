@@ -178,23 +178,30 @@ function isFirstLessonTabActive() {
 }
 
 function switchPrepSubTab(tab) {
-  const isSop = tab === 'first-lesson';
+  const mode = (tab === 'first-lesson' || tab === 'trial-lesson') ? tab : 'daily';
   const dailyBtn = document.getElementById('prepSubTabDaily');
+  const trialBtn = document.getElementById('prepSubTabTrial');
   const sopBtn = document.getElementById('prepSubTabSop');
   const dailyPane = document.getElementById('prepDailyPane');
+  const trialPane = document.getElementById('prepTrialLessonPane');
   const sopPane = document.getElementById('prepFirstLessonPane');
 
-  if (dailyBtn) dailyBtn.classList.toggle('active', !isSop);
-  if (sopBtn) sopBtn.classList.toggle('active', isSop);
-  if (dailyPane) dailyPane.style.display = isSop ? 'none' : 'flex';
-  if (sopPane) sopPane.style.display = isSop ? 'flex' : 'none';
+  if (dailyBtn) dailyBtn.classList.toggle('active', mode === 'daily');
+  if (trialBtn) trialBtn.classList.toggle('active', mode === 'trial-lesson');
+  if (sopBtn) sopBtn.classList.toggle('active', mode === 'first-lesson');
+
+  if (dailyPane) dailyPane.style.display = mode === 'daily' ? 'flex' : 'none';
+  if (trialPane) trialPane.style.display = mode === 'trial-lesson' ? 'flex' : 'none';
+  if (sopPane) sopPane.style.display = mode === 'first-lesson' ? 'flex' : 'none';
 
   try {
-    localStorage.setItem('edugrow_prep_subtab', isSop ? 'first-lesson' : 'daily');
+    localStorage.setItem('edugrow_prep_subtab', mode);
   } catch (e) {}
 
-  if (isSop) {
+  if (mode === 'first-lesson') {
     renderFirstLessonSOP();
+  } else if (mode === 'trial-lesson' && typeof renderTrialLessonSOP === 'function') {
+    renderTrialLessonSOP();
   }
 }
 

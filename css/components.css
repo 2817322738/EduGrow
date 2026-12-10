@@ -2565,6 +2565,61 @@
       gap: 20px;
     }
 
+    /* 体验课 SOP 角色视角切换（教师端新人实战 / 学科端后续统筹） */
+    .tl-role-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+    }
+    .tl-role-btn {
+      flex: 1;
+      min-width: 200px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+    }
+    .tl-role-btn:hover {
+      color: var(--text-main);
+    }
+    .tl-role-btn.active {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--border-accent);
+      box-shadow: var(--shadow-soft);
+    }
+    .tl-role-btn.active i {
+      color: var(--accent-primary);
+    }
+    .tl-role-badge {
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .tl-role-btn.active .tl-role-badge {
+      background: var(--accent-primary);
+      border-color: transparent;
+      color: var(--accent-btn-text);
+    }
+
     .fl-hero-card {
       background: var(--hero-bg);
       border: 1px solid var(--hero-border);
@@ -2798,16 +2853,30 @@
         gap: 14px;
         margin-bottom: 16px;
       }
-      /* 第一节课 SOP 移动端适配 */
+      /* 第一节课 / 体验课 SOP 移动端适配 */
       .prep-subtabs {
         width: 100%;
+        flex-wrap: wrap;
       }
       .prep-subtab-btn {
-        flex: 1;
+        flex: 1 1 auto;
         justify-content: center;
-        padding: 8px 8px;
-        font-size: 0.8rem;
+        padding: 8px 10px;
+        font-size: 0.78rem;
         min-height: 40px;
+        white-space: nowrap;
+      }
+      .tl-role-tabs {
+        flex-direction: column;
+        gap: 6px;
+      }
+      .tl-role-btn {
+        min-width: 0;
+        width: 100%;
+        justify-content: space-between;
+        padding: 10px 12px;
+        font-size: 0.8rem;
+        min-height: 42px;
       }
       .fl-hero-card {
         padding: 16px 14px;

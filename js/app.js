@@ -138,6 +138,9 @@ function init() {
   if (typeof initFirstLessonData === 'function') {
     initFirstLessonData();
   }
+  if (typeof initTrialLessonData === 'function') {
+    initTrialLessonData();
+  }
   if (typeof initFeedbackData === 'function') {
     initFeedbackData();
   }

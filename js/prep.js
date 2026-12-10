@@ -94,9 +94,11 @@ function openPrepView() {
 
   renderPrepView();
   if (typeof updateFirstLessonBadge === 'function') updateFirstLessonBadge();
+  if (typeof updateTrialLessonBadge === 'function') updateTrialLessonBadge();
   try {
-    if (localStorage.getItem('edugrow_prep_subtab') === 'first-lesson' && typeof switchPrepSubTab === 'function') {
-      switchPrepSubTab('first-lesson');
+    const savedSubTab = localStorage.getItem('edugrow_prep_subtab');
+    if ((savedSubTab === 'first-lesson' || savedSubTab === 'trial-lesson') && typeof switchPrepSubTab === 'function') {
+      switchPrepSubTab(savedSubTab);
     }
   } catch (e) {}
   if (typeof syncSearchBarContext === 'function') syncSearchBarContext('prep');
