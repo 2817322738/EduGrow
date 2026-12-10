@@ -131,6 +131,29 @@ function createDefaultFirstLessonState() {
 }
 
 let firstLessonState = createDefaultFirstLessonState();
+let firstLessonEditMode = false;
+
+function restoreMissingFirstLessonDefaults(stages) {
+  const defaults = createDefaultFirstLessonState().stages;
+  let restoredCount = 0;
+  defaults.forEach(defStage => {
+    const targetStage = stages.find(s => s.id === defStage.id);
+    if (!targetStage) {
+      stages.push(JSON.parse(JSON.stringify(defStage)));
+      restoredCount += defStage.items.length;
+      return;
+    }
+    if (!Array.isArray(targetStage.items)) targetStage.items = [];
+    defStage.items.forEach((defItem, idx) => {
+      if (!targetStage.items.some(it => it.id === defItem.id)) {
+        const insertPos = Math.min(idx, targetStage.items.length);
+        targetStage.items.splice(insertPos, 0, { ...defItem });
+        restoredCount++;
+      }
+    });
+  });
+  return restoredCount;
+}
 
 function initFirstLessonData() {
   const saved = safeParseStorage(FIRST_LESSON_STORAGE_KEY, null);
@@ -139,6 +162,46 @@ function initFirstLessonData() {
   } else {
     firstLessonState = createDefaultFirstLessonState();
   }
+  if (!localStorage.getItem('edugrow_fl_restore_v1')) {
+    const restored = restoreMissingFirstLessonDefaults(firstLessonState.stages);
+    localStorage.setItem('edugrow_fl_restore_v1', '1');
+    if (restored > 0) {
+      firstLessonState.updatedAt = new Date().toISOString();
+      localStorage.setItem(FIRST_LESSON_STORAGE_KEY, JSON.stringify(firstLessonState));
+    }
+  }
+}
+
+function toggleFirstLessonEditMode() {
+  firstLessonEditMode = !firstLessonEditMode;
+  renderFirstLessonSOP();
+  if (firstLessonEditMode) {
+    showToast('已进入清单编辑模式：可修改文案、增删条目或恢复默认');
+  }
+}
+
+function restoreFirstLessonDefaultItems() {
+  const restored = restoreMissingFirstLessonDefaults(firstLessonState.stages);
+  if (restored > 0) {
+    saveFirstLessonState();
+    showToast(`已补回 ${restored} 条缺失的标准 SOP 事项`);
+  } else {
+    showToast('当前清单已包含全部标准 SOP 事项，无需补回');
+  }
+}
+
+function updateFirstLessonItemText(stageId, itemId, newValue) {
+  const trimmed = (newValue || '').trim();
+  if (!trimmed) {
+    renderFirstLessonSOP();
+    return;
+  }
+  const stage = (firstLessonState.stages || []).find(s => s.id === stageId);
+  if (!stage) return;
+  const item = stage.items.find(i => i.id === itemId);
+  if (!item) return;
+  item.text = trimmed;
+  saveFirstLessonState();
 }
 
 function saveFirstLessonState(skipCloudPush = false) {
@@ -217,16 +280,24 @@ function renderFirstLessonSOP() {
     const stageTotal = stage.items.length;
     const allDone = stageTotal > 0 && stageDone === stageTotal;
 
-    const itemsHtml = stage.items.map(item => `
-      <div class="prep-check-item ${item.checked ? 'checked' : ''}">
-        <label class="prep-check-label">
-          <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleFirstLessonItem('${stage.id}', '${item.id}')">
-          <span>${escapeHtml(item.text)}</span>
-        </label>
-        <button type="button" class="btn-icon-subtle" title="删除此项" onclick="deleteFirstLessonItem('${stage.id}', '${item.id}')">
-          <i class="fa-solid fa-trash-can"></i>
-        </button>
-      </div>`).join('');
+    const itemsHtml = stage.items.map(item => {
+      if (firstLessonEditMode) {
+        return `
+          <div class="fl-check-row is-editing">
+            <input type="text" class="fl-edit-item-input" value="${escapeHtml(item.text)}" onchange="updateFirstLessonItemText('${stage.id}', '${item.id}', this.value)" aria-label="编辑事项">
+            <button type="button" class="btn-icon-subtle btn-icon-danger" title="删除此项" onclick="deleteFirstLessonItem('${stage.id}', '${item.id}')">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+          </div>`;
+      }
+      return `
+        <div class="prep-check-item ${item.checked ? 'checked' : ''}">
+          <label class="prep-check-label">
+            <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleFirstLessonItem('${stage.id}', '${item.id}')">
+            <span>${escapeHtml(item.text)}</span>
+          </label>
+        </div>`;
+    }).join('');
 
     const scriptsHtml = (stage.scripts && stage.scripts.length > 0)
       ? `<div class="fl-scripts-box">
@@ -263,10 +334,11 @@ function renderFirstLessonSOP() {
         <div class="fl-stage-items">${itemsHtml}</div>
         ${scriptsHtml}
         ${refLinkHtml}
+        ${firstLessonEditMode ? `
         <div class="prep-inline-add fl-stage-add">
           <input type="text" id="flAddInput_${stage.id}" placeholder="补充本阶段自定义事项…" onkeydown="handleFirstLessonAddKey(event, '${stage.id}')">
           <button type="button" class="btn-mini-add" onclick="addFirstLessonItem('${stage.id}')"><i class="fa-solid fa-plus"></i> 添加</button>
-        </div>
+        </div>` : ''}
       </div>`;
   }).join('');
 
@@ -284,7 +356,12 @@ function renderFirstLessonSOP() {
         </div>
         <div class="fl-hero-actions">
           <button type="button" class="btn-outline" onclick="openFeedbackModal()"><i class="fa-solid fa-wand-magic-sparkles"></i> 学情反馈</button>
-          <button type="button" class="btn-outline" onclick="resetFirstLessonChecks()"><i class="fa-solid fa-rotate-left"></i> 重置勾选（开新班）</button>
+          <button type="button" class="${firstLessonEditMode ? 'btn-primary' : 'btn-outline'}" onclick="toggleFirstLessonEditMode()">
+            <i class="fa-solid ${firstLessonEditMode ? 'fa-check' : 'fa-pen-to-square'}"></i> ${firstLessonEditMode ? '完成编辑' : '编辑清单'}
+          </button>
+          ${firstLessonEditMode ? `
+            <button type="button" class="btn-outline" onclick="restoreFirstLessonDefaultItems()"><i class="fa-solid fa-wand-magic-sparkles"></i> 恢复默认项</button>` : `
+            <button type="button" class="btn-outline" onclick="resetFirstLessonChecks()"><i class="fa-solid fa-rotate-left"></i> 重置勾选（开新班）</button>`}
         </div>
       </div>
       <div class="fl-progress-row">
@@ -327,8 +404,12 @@ function addFirstLessonItem(stageId) {
 function deleteFirstLessonItem(stageId, itemId) {
   const stage = (firstLessonState.stages || []).find(s => s.id === stageId);
   if (!stage) return;
+  const item = stage.items.find(i => i.id === itemId);
+  if (!item) return;
+  if (!confirm(`确定删除这条 SOP 事项吗？\n\n「${item.text}」`)) return;
   stage.items = stage.items.filter(i => i.id !== itemId);
   saveFirstLessonState();
+  showToast('已删除该条事项');
 }
 
 function resetFirstLessonChecks() {

@@ -151,12 +151,14 @@ const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
             }
           }
 
-          // 8. 同步体验课全流程 SOP（按 updatedAt 择优）
-          if (cloudPayload.trialLesson && cloudPayload.trialLesson.roles && typeof trialLessonState !== 'undefined') {
+          // 8. 同步体验课全流程 SOP（兼容旧版 roles 与新版 sessions，按 updatedAt 择优）
+          if (cloudPayload.trialLesson && typeof cloudPayload.trialLesson === 'object' && typeof trialLessonState !== 'undefined') {
             const cloudTlTime = cloudPayload.trialLesson.updatedAt || '';
             const localTlTime = trialLessonState.updatedAt || '';
             if (!localTlTime || cloudTlTime >= localTlTime) {
-              trialLessonState = cloudPayload.trialLesson;
+              trialLessonState = typeof normalizeTrialLessonState === 'function'
+                ? normalizeTrialLessonState(cloudPayload.trialLesson)
+                : cloudPayload.trialLesson;
               localStorage.setItem(TRIAL_LESSON_STORAGE_KEY, JSON.stringify(trialLessonState));
               if (typeof updateTrialLessonBadge === 'function') updateTrialLessonBadge();
               if (typeof isTrialLessonTabActive === 'function' && isTrialLessonTabActive()) renderTrialLessonSOP();
@@ -297,8 +299,10 @@ const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
               if (typeof isFirstLessonTabActive === 'function' && isFirstLessonTabActive()) renderFirstLessonSOP();
             }
 
-            if (incoming.trialLesson && incoming.trialLesson.roles && typeof trialLessonState !== 'undefined') {
-              trialLessonState = incoming.trialLesson;
+            if (incoming.trialLesson && typeof incoming.trialLesson === 'object' && typeof trialLessonState !== 'undefined') {
+              trialLessonState = typeof normalizeTrialLessonState === 'function'
+                ? normalizeTrialLessonState(incoming.trialLesson)
+                : incoming.trialLesson;
               localStorage.setItem(TRIAL_LESSON_STORAGE_KEY, JSON.stringify(trialLessonState));
               if (typeof updateTrialLessonBadge === 'function') updateTrialLessonBadge();
               if (typeof isTrialLessonTabActive === 'function' && isTrialLessonTabActive()) renderTrialLessonSOP();

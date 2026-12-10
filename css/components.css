@@ -2620,6 +2620,138 @@
       color: var(--accent-btn-text);
     }
 
+    /* 体验课多场次切换卡片 */
+    .tl-sessions-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tl-sessions-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tl-sessions-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tl-sessions-title i {
+      color: var(--accent-primary);
+    }
+    .tl-sessions-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-xs {
+      padding: 5px 10px !important;
+      font-size: 0.76rem !important;
+      border-radius: 8px !important;
+      min-height: 30px;
+    }
+    .btn-danger-ghost:hover {
+      color: var(--danger) !important;
+      border-color: var(--danger) !important;
+    }
+    .tl-sessions-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tl-session-pill {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+    .tl-session-pill:hover {
+      border-color: var(--border-accent);
+      color: var(--text-main);
+    }
+    .tl-session-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+    .tl-session-pill-prog {
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+    .tl-session-pill.active .tl-session-pill-prog {
+      background: var(--accent-primary);
+      border-color: transparent;
+      color: var(--accent-btn-text);
+    }
+    .tl-session-pill.is-done .tl-session-pill-prog {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #10B981;
+    }
+    .tl-session-info {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* SOP 整体编辑模式行样式 */
+    .fl-check-row.is-editing {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+    }
+    .fl-edit-item-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .fl-edit-item-input:focus {
+      border-color: var(--accent-primary);
+    }
+    .btn-icon-danger {
+      color: var(--text-dim);
+    }
+    .btn-icon-danger:hover {
+      color: var(--danger);
+      background: rgba(244, 63, 94, 0.12);
+    }
+
     .fl-hero-card {
       background: var(--hero-bg);
       border: 1px solid var(--hero-border);
@@ -2877,6 +3009,24 @@
         padding: 10px 12px;
         font-size: 0.8rem;
         min-height: 42px;
+      }
+      .tl-sessions-head {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .tl-sessions-actions {
+        width: 100%;
+      }
+      .tl-sessions-actions .btn-xs {
+        flex: 1 1 auto;
+        justify-content: center;
+        min-height: 36px;
+      }
+      .tl-session-pill {
+        flex: 1 1 auto;
+        justify-content: space-between;
+        min-height: 38px;
       }
       .fl-hero-card {
         padding: 16px 14px;
