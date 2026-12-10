@@ -44,8 +44,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 模块化样式表引用 (纯静态无构建，带版本号防移动端缓存旧样式) -->
   <link rel="stylesheet" href="css/theme.css?v=20261210n">
-  <link rel="stylesheet" href="css/layout.css?v=20261210t">
-  <link rel="stylesheet" href="css/components.css?v=20261210r">
+  <link rel="stylesheet" href="css/layout.css?v=20261210u">
+  <link rel="stylesheet" href="css/components.css?v=20261210u">
   <link rel="stylesheet" href="css/skins.css?v=20261210n">
 </head>
 <body>
@@ -74,7 +74,11 @@
       <span>导航视图</span>
     </div>
     <ul class="nav-list" id="navListMain">
-      <li class="nav-item active" data-category="all" onclick="selectCategory('all')">
+      <li class="nav-item active" id="navItemHome" onclick="openHomeView()">
+        <i class="fa-solid fa-house"></i>
+        <span style="font-weight:600;">首页工作台</span>
+      </li>
+      <li class="nav-item" id="navItemAll" data-category="all" onclick="selectCategory('all')">
         <i class="fa-solid fa-layer-group"></i>
         <span>全部知识笔记</span>
         <span class="count-badge" id="badge-all">0</span>
@@ -96,25 +100,7 @@
       </li>
     </ul>
 
-    <div class="sidebar-section-title">
-      <span>专业成长维度</span>
-      <div style="display:flex; align-items:center; gap:6px;">
-        <button type="button" class="btn-manage-cats" onclick="openManageCategoriesModal()" title="管理与删除板块">
-          <i class="fa-solid fa-gear"></i> 管理
-        </button>
-        <i class="fa-solid fa-circle-question" title="可自定义增加任何维度的成长板块" style="cursor:help; opacity:0.75;"></i>
-      </div>
-    </div>
-    <ul class="nav-list" id="navListCategories">
-      <!-- 动态加载板块列表 -->
-    </ul>
-
-    <button class="btn-create-category" onclick="openCreateCategoryModal()">
-      <i class="fa-solid fa-folder-plus"></i>
-      <span>自定义新增板块</span>
-    </button>
-
-    <!-- 节日皮肤侧栏专属装饰区（圣诞树 / 新春春联与灯笼，默认皮肤隐藏） -->
+    <!-- 节日皮肤侧栏专属装饰区（圣诞树 / 新春灯笼等，默认皮肤隐藏） -->
     <div class="sidebar-festive-decor" id="sidebarFestiveDecor" aria-hidden="true"></div>
 
     <div class="sidebar-footer">
@@ -130,7 +116,7 @@
         </div>
       </div>
       <div class="sidebar-version-bar">
-        <span class="app-version-tag" id="appVersionTag" title="当前页面版本号（核对手机与电脑是否一致）">v12.10-t</span>
+        <span class="app-version-tag" id="appVersionTag" title="当前页面版本号（核对手机与电脑是否一致）">v12.10-u</span>
         <div class="sidebar-version-actions">
           <button type="button" class="btn-footer-mini" id="btnManualSync" onclick="manualSyncNow()" title="立即与云端双向同步">
             <i class="fa-solid fa-arrows-rotate"></i> 立即同步
@@ -194,23 +180,44 @@
     </header>
 
     <div class="view-container">
-      <div id="notesView">
-      <!-- 首页仪表盘：问候 + 快速记一笔 + 置顶常用 + 今日温故 -->
-      <section class="home-dashboard" id="homeDashboard">
-        <div class="hero-card">
+      <!-- 独立欢迎首页（教师工作台：不堆砌笔记列表） -->
+      <section class="home-view" id="homeView">
+        <div class="hero-card home-hero-card">
           <div class="hero-decor-slot" id="heroDecorSlot" aria-hidden="true"></div>
           <div class="hero-greeting">
             <h2 id="heroGreeting">你好，老师</h2>
             <p id="heroDate"></p>
           </div>
-          <div class="quick-capture">
-            <svg class="ui-line-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-            </svg>
-            <input type="text" id="quickCaptureInput" maxlength="500" placeholder="快速记一笔，回车保存为草稿…" onkeydown="handleQuickCaptureKey(event)">
-            <button type="button" class="quick-capture-btn" onclick="submitQuickCapture()" title="保存为草稿" aria-label="保存为草稿">↵</button>
+          <div class="home-quick-actions">
+            <button type="button" class="home-action-chip home-private-block" onclick="openPrepView(); if (typeof switchPrepSubTab === 'function') switchPrepSubTab('trial-lesson');">
+              <i class="fa-solid fa-star-half-stroke"></i>
+              <span>体验课 SOP</span>
+            </button>
+            <button type="button" class="home-action-chip home-private-block" onclick="openFeedbackModal()">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>学情反馈生成</span>
+            </button>
+            <button type="button" class="home-action-chip home-private-block" onclick="openNoteModal()">
+              <i class="fa-solid fa-pen-to-square"></i>
+              <span>新建笔记</span>
+            </button>
+            <button type="button" class="home-action-chip" onclick="togglePresentationMode()">
+              <i class="fa-solid fa-eye"></i>
+              <span>家长演示模式</span>
+            </button>
           </div>
         </div>
+
+        <!-- 今日最优先联动聚焦（下次课/体验课 SOP + 最紧迫 To Do） -->
+        <div class="home-focus-row home-private-block" id="homeFocusRow"></div>
+
+        <!-- 四大核心模块快捷入口（2×2 卡片） -->
+        <div class="home-section-label">
+          <i class="fa-solid fa-compass"></i> 核心工作区
+        </div>
+        <div class="home-modules-grid" id="homeModulesGrid"></div>
+
+        <!-- 精简置顶常用 + 今日温故 -->
         <div class="dashboard-row">
           <div class="pinned-section">
             <div class="section-head">
@@ -229,13 +236,25 @@
         </div>
       </section>
 
+      <!-- 全部知识笔记视图（内置专业成长维度分类栏与板块管理） -->
+      <div id="notesView" style="display:none;">
       <div class="header-banner" id="categoryBanner">
         <div class="header-title-box">
           <h2 id="currentCategoryTitle"><i class="fa-solid fa-layer-group" style="color:var(--accent-primary);"></i> 全部知识笔记</h2>
           <p id="currentCategoryDesc">系统化梳理教育教学经验、赋能课收获与专业技能实践</p>
         </div>
-
+        <div class="notes-cat-header-actions">
+          <button type="button" class="btn-outline btn-xs" onclick="openManageCategoriesModal()" title="管理与删除板块">
+            <i class="fa-solid fa-gear"></i> 管理板块
+          </button>
+          <button type="button" class="btn-primary btn-xs" onclick="openCreateCategoryModal()" title="自定义新增板块">
+            <i class="fa-solid fa-folder-plus"></i> 新增板块
+          </button>
+        </div>
       </div>
+
+      <!-- 专业成长维度分类切换栏（从侧边栏迁入） -->
+      <div class="notes-category-bar" id="notesCategoryBar" role="tablist" aria-label="专业成长维度分类"></div>
 
       <!-- 快捷标签过滤 -->
       <div class="tag-filter-bar" id="tagFilterBar"></div>
@@ -961,17 +980,17 @@
   <script src="js/state.js?v=20261210n"></script>
   <script src="js/skin-manager.js?v=20261210n"></script>
   <script src="js/cloud-sync.js?v=20261210t"></script></script>
-  <script src="js/categories.js?v=20261210n"></script>
-  <script src="js/notes.js?v=20261210n"></script>
+  <script src="js/categories.js?v=20261210u"></script>
+  <script src="js/notes.js?v=20261210u"></script>
   <script src="js/image-handler.js?v=20261210n"></script>
   <script src="js/gallery.js?v=20261210n"></script>
-  <script src="js/dashboard.js?v=20261210n"></script>
-  <script src="js/prep.js?v=20261210q"></script>
+  <script src="js/dashboard.js?v=20261210u"></script>
+  <script src="js/prep.js?v=20261210u"></script>
   <script src="js/first-lesson.js?v=20261210s"></script>
   <script src="js/trial-lesson.js?v=20261210s"></script>
   <script src="js/feedback.js?v=20261210n"></script>
-  <script src="js/todo.js?v=20261210n"></script>
-  <script src="js/app.js?v=20261210t"></script>
+  <script src="js/todo.js?v=20261210u"></script>
+  <script src="js/app.js?v=20261210u"></script>
 
 </body>
 </html>

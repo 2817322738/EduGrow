@@ -1,32 +1,39 @@
 // 板块分类与管理面板模块
 const CATEGORY_DOT_COLORS = ['#10B981', '#3B82F6', '#F59E0B', '#F43F5E', '#8B5CF6', '#06B6D4', '#6366F1'];
 
-// 渲染侧边栏
+// 渲染「全部知识笔记」内的专业成长维度分类胶囊栏 + 同步更新侧栏总数与首页模块卡片
     function renderCategoriesNav() {
-      const navList = document.getElementById('navListCategories');
-      navList.innerHTML = '';
-      document.getElementById('badge-all').innerText = state.notes.length;
+      const badgeAll = document.getElementById('badge-all');
+      if (badgeAll) badgeAll.innerText = state.notes.length;
 
-      const nonNotesActive =
-        (typeof isPrepViewActive === 'function' && isPrepViewActive()) ||
-        (typeof isTodoViewActive === 'function' && isTodoViewActive());
-      state.categories.forEach((cat, idx) => {
-        const count = state.notes.filter(n => n.categoryId === cat.id).length;
-        const dotColor = CATEGORY_DOT_COLORS[idx % CATEGORY_DOT_COLORS.length];
-        const li = document.createElement('li');
-        li.className = `nav-item ${!nonNotesActive && state.currentCategory === cat.id ? 'active' : ''}`;
+      const bar = document.getElementById('notesCategoryBar');
+      if (bar) {
+        const allActive = state.currentCategory === 'all';
+        let html = `
+          <button type="button" class="notes-cat-pill ${allActive ? 'active' : ''}" onclick="selectCategory('all')">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>全部</span>
+            <span class="notes-cat-count">${state.notes.length}</span>
+          </button>`;
 
-        li.innerHTML = `
-          <span class="cat-dot" style="background:${dotColor};"></span>
-          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">${escapeHtml(cat.name)}</span>
-          <span class="count-badge">${count}</span>
-        `;
-        li.onclick = () => {
-          selectCategory(cat.id);
-          toggleMobileSidebar(false);
-        };
-        navList.appendChild(li);
-      });
+        state.categories.forEach((cat, idx) => {
+          const count = state.notes.filter(n => n.categoryId === cat.id).length;
+          const dotColor = CATEGORY_DOT_COLORS[idx % CATEGORY_DOT_COLORS.length];
+          const isActive = state.currentCategory === cat.id;
+          html += `
+            <button type="button" class="notes-cat-pill ${isActive ? 'active' : ''}" onclick="selectCategory('${cat.id}')">
+              <span class="cat-dot" style="background:${dotColor};"></span>
+              <span>${escapeHtml(cat.name)}</span>
+              <span class="notes-cat-count">${count}</span>
+            </button>`;
+        });
+
+        bar.innerHTML = html;
+      }
+
+      if (typeof renderHomeModulesGrid === 'function') {
+        renderHomeModulesGrid();
+      }
     }
 
     function selectCategory(catId) {
@@ -35,15 +42,19 @@ const CATEGORY_DOT_COLORS = ['#10B981', '#3B82F6', '#F59E0B', '#F43F5E', '#8B5CF
       state.activeTag = '';
 
       document.querySelectorAll('.sidebar .nav-item').forEach(el => el.classList.remove('active'));
+      const navAll = document.getElementById('navItemAll') || document.querySelector('[data-category="all"]');
+      if (navAll) navAll.classList.add('active');
+
+      const titleEl = document.getElementById('currentCategoryTitle');
+      const descEl = document.getElementById('currentCategoryDesc');
       if (catId === 'all') {
-        document.querySelector('[data-category="all"]').classList.add('active');
-        document.getElementById('currentCategoryTitle').innerHTML = '<i class="fa-solid fa-layer-group" style="color:var(--accent-primary);"></i> 全部知识笔记';
-        document.getElementById('currentCategoryDesc').innerText = '系统化梳理教育教学经验、赋能课收获与专业技能实践';
+        if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-layer-group" style="color:var(--accent-primary);"></i> 全部知识笔记';
+        if (descEl) descEl.innerText = '系统化梳理教育教学经验、赋能课收获与专业技能实践';
       } else {
         const cat = state.categories.find(c => c.id === catId);
         if (cat) {
-          document.getElementById('currentCategoryTitle').innerHTML = `<i class="fa-solid ${cat.icon || 'fa-folder'}" style="color:var(--accent-primary);"></i> ${escapeHtml(cat.name)}`;
-          document.getElementById('currentCategoryDesc').innerText = cat.desc || '沉淀专属于本板块的专业技能与教研反思';
+          if (titleEl) titleEl.innerHTML = `<i class="fa-solid ${cat.icon || 'fa-folder'}" style="color:var(--accent-primary);"></i> ${escapeHtml(cat.name)}`;
+          if (descEl) descEl.innerText = cat.desc || '沉淀专属于本板块的专业技能与教研反思';
         }
       }
 

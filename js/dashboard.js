@@ -1,4 +1,4 @@
-// 首页仪表盘：问候语、快速记一笔、置顶常用与今日温故
+// 欢迎首页工作台：问候语、高频动作直达、今日最优先联动聚焦、四大核心模块卡片、精简置顶常用与今日温故
 const MAX_PINNED = 6;
 
 const CARD_ACCENTS = {
@@ -16,17 +16,44 @@ function getNoteAccent(note) {
   return CARD_ACCENTS[(note && note.colorClass) || ''] || '#6366F1';
 }
 
-function renderDashboard() {
-  const dash = document.getElementById('homeDashboard');
-  const banner = document.getElementById('categoryBanner');
-  if (!dash) return;
+function isHomeViewActive() {
+  const el = document.getElementById('homeView');
+  return !!(el && el.style.display !== 'none');
+}
 
-  const isHome = state.currentCategory === 'all' && !state.searchQuery.trim();
-  dash.style.display = isHome ? '' : 'none';
-  if (banner) banner.style.display = isHome ? 'none' : 'flex';
-  if (!isHome) return;
+function openHomeView() {
+  const homeView = document.getElementById('homeView');
+  const notesView = document.getElementById('notesView');
+  const prepView = document.getElementById('prepView');
+  const todoView = document.getElementById('todoView');
+  if (homeView) homeView.style.display = 'flex';
+  if (notesView) notesView.style.display = 'none';
+  if (prepView) prepView.style.display = 'none';
+  if (todoView) todoView.style.display = 'none';
+
+  try {
+    localStorage.setItem('edugrow_active_view', 'home');
+    if (window.location.hash !== '#home' && window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', '#home');
+    }
+  } catch (e) {}
+
+  document.querySelectorAll('.sidebar .nav-item').forEach(el => el.classList.remove('active'));
+  const navHome = document.getElementById('navItemHome');
+  if (navHome) navHome.classList.add('active');
+
+  renderDashboard();
+  if (typeof syncSearchBarContext === 'function') syncSearchBarContext('notes');
+  toggleMobileSidebar(false);
+}
+
+function renderDashboard() {
+  const homeView = document.getElementById('homeView');
+  if (!homeView) return;
 
   renderHeroGreeting();
+  renderHomeFocusRow();
+  renderHomeModulesGrid();
   renderPinnedList();
   renderReviewCard();
 }
@@ -48,7 +75,169 @@ function renderHeroGreeting() {
   if (dateEl) dateEl.innerText = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 星期${weekday}`;
 }
 
-// 📌 置顶常用
+// 今日最优先联动聚焦：左侧「授课 / 体验课进度」+ 右侧「最紧迫 To Do」
+function renderHomeFocusRow() {
+  const row = document.getElementById('homeFocusRow');
+  if (!row) return;
+
+  // 1. 授课 / 体验课聚焦卡
+  let prepTitle = '暂未排课，点击去配置课表或体验课 SOP';
+  let prepMeta = '体验课多场次打勾清单已就绪';
+  let prepBadge = '授课准备';
+  let prepAction = "openPrepView(); if (typeof switchPrepSubTab === 'function') switchPrepSubTab('trial-lesson');";
+
+  if (typeof getNextUpcomingClass === 'function') {
+    const nextClass = getNextUpcomingClass();
+    if (nextClass && nextClass.course) {
+      const c = nextClass.course;
+      prepTitle = `${c.title || '下次课程'} · ${c.campus || ''}${c.room ? ' ' + c.room : ''}`;
+      prepMeta = `${nextClass.timeLabel || ''} · 点击查看课前清单与链接`;
+      prepBadge = nextClass.countdownText || '即将上课';
+      prepAction = "openPrepView(); if (typeof switchPrepSubTab === 'function') switchPrepSubTab('daily');";
+    } else if (typeof getActiveTrialSession === 'function' && typeof getStagesProgress === 'function') {
+      const sess = getActiveTrialSession();
+      const prog = getStagesProgress(sess.stages);
+      prepTitle = `体验课 SOP · ${sess.name}`;
+      prepMeta = `当前完成 ${prog.done} / ${prog.total} 项（${prog.pct}%），点击继续逐项打勾`;
+      prepBadge = `已完成 ${prog.pct}%`;
+    }
+  }
+
+  // 2. To Do 最紧迫待办聚焦卡
+  let todoTitle = '暂无待办事项，保持轻松节奏';
+  let todoMeta = '点击进入 To Do 日程添加 DDL 与优先级';
+  let todoBadge = '全部清空';
+  let todoUrgentClass = '';
+
+  if (typeof todoState !== 'undefined' && Array.isArray(todoState.items)) {
+    const activeItems = todoState.items.filter(i => !i.done);
+    if (activeItems.length > 0) {
+      const pWeight = { high: 0, medium: 1, low: 2 };
+      const sorted = [...activeItems].sort((a, b) => {
+        const da = a.ddl || '9999-12-31';
+        const db = b.ddl || '9999-12-31';
+        if (da !== db) return da.localeCompare(db);
+        return (pWeight[a.priority] ?? 1) - (pWeight[b.priority] ?? 1);
+      });
+      const top = sorted[0];
+      todoTitle = top.title || '待办任务';
+      todoMeta = top.note ? top.note.slice(0, 42) : `还有 ${activeItems.length} 项待完成任务，点击查看月历`;
+      if (top.ddl && typeof getDayDiffFromToday === 'function') {
+        const diff = getDayDiffFromToday(top.ddl);
+        if (diff < 0) {
+          todoBadge = `已逾期 ${Math.abs(diff)} 天`;
+          todoUrgentClass = 'is-urgent';
+        } else if (diff === 0) {
+          todoBadge = '今天截止';
+          todoUrgentClass = 'is-urgent';
+        } else if (diff === 1) {
+          todoBadge = '明天截止';
+          todoUrgentClass = 'is-soon';
+        } else {
+          todoBadge = `剩 ${diff} 天`;
+        }
+      } else {
+        todoBadge = top.priority === 'high' ? '高优先级' : `待办 ${activeItems.length} 项`;
+      }
+    }
+  }
+
+  row.innerHTML = `
+    <div class="home-focus-card" onclick="${prepAction}">
+      <div class="home-focus-top">
+        <span class="home-focus-kicker"><i class="fa-solid fa-chalkboard-user"></i> 下次授课与 SOP</span>
+        <span class="home-focus-badge">${escapeHtml(prepBadge)}</span>
+      </div>
+      <div class="home-focus-title">${escapeHtml(prepTitle)}</div>
+      <div class="home-focus-meta">${escapeHtml(prepMeta)}</div>
+    </div>
+    <div class="home-focus-card ${todoUrgentClass}" onclick="openTodoView()">
+      <div class="home-focus-top">
+        <span class="home-focus-kicker"><i class="fa-solid fa-bell"></i> 接下来最先做</span>
+        <span class="home-focus-badge">${escapeHtml(todoBadge)}</span>
+      </div>
+      <div class="home-focus-title">${escapeHtml(todoTitle)}</div>
+      <div class="home-focus-meta">${escapeHtml(todoMeta)}</div>
+    </div>
+  `;
+}
+
+// 四大核心栏目大卡片（与左侧 4 个主导航一一对应）
+function renderHomeModulesGrid() {
+  const grid = document.getElementById('homeModulesGrid');
+  if (!grid) return;
+
+  const notesCount = Array.isArray(state.notes) ? state.notes.length : 0;
+  const catCount = Array.isArray(state.categories) ? state.categories.length : 0;
+  const galleryCount = (typeof galleryState !== 'undefined' && Array.isArray(galleryState.items))
+    ? galleryState.items.length
+    : 6;
+
+  let trialSummary = '季度课表 · 体验课 SOP · 第一节课 SOP';
+  if (typeof trialLessonState !== 'undefined' && Array.isArray(trialLessonState.sessions)) {
+    const sess = getActiveTrialSession();
+    const prog = getStagesProgress(sess.stages);
+    trialSummary = `体验课「${sess.name}」${prog.done}/${prog.total} · 含第一节课 SOP`;
+  }
+
+  let todoSummary = 'DDL 月历标记 · 优先级提醒与备注';
+  if (typeof todoState !== 'undefined' && Array.isArray(todoState.items)) {
+    const activeCnt = todoState.items.filter(i => !i.done).length;
+    todoSummary = activeCnt > 0 ? `当前有 ${activeCnt} 项待完成日程，点击查看 DDL 月历` : '当前待办已全部清零，随时记录新安排';
+  }
+
+  grid.innerHTML = `
+    <div class="home-module-card" style="--mod-accent:#6366F1;" onclick="selectCategory('all')">
+      <div class="home-module-icon"><i class="fa-solid fa-layer-group"></i></div>
+      <div class="home-module-body">
+        <div class="home-module-head">
+          <h4>全部知识笔记</h4>
+          <span class="home-module-pill">${notesCount} 篇</span>
+        </div>
+        <p>内置 ${catCount} 个专业成长维度分类、标签检索与家长沟通话术库</p>
+      </div>
+      <i class="fa-solid fa-chevron-right home-module-arrow"></i>
+    </div>
+
+    <div class="home-module-card home-private-block" style="--mod-accent:#10B981;" onclick="openPrepView()">
+      <div class="home-module-icon"><i class="fa-solid fa-chalkboard"></i></div>
+      <div class="home-module-body">
+        <div class="home-module-head">
+          <h4>授课准备</h4>
+          <span class="home-module-pill">3 合 1</span>
+        </div>
+        <p>${escapeHtml(trialSummary)}</p>
+      </div>
+      <i class="fa-solid fa-chevron-right home-module-arrow"></i>
+    </div>
+
+    <div class="home-module-card" style="--mod-accent:#F59E0B;" onclick="openTextbookGalleryModal()">
+      <div class="home-module-icon"><i class="fa-solid fa-book-open-reader"></i></div>
+      <div class="home-module-body">
+        <div class="home-module-head">
+          <h4>课本图文全景画册</h4>
+          <span class="home-module-pill">${galleryCount} 图</span>
+        </div>
+        <p>Bridge UP 课本配套高清图文拆解，支持全屏灯箱与家长演示</p>
+      </div>
+      <i class="fa-solid fa-chevron-right home-module-arrow"></i>
+    </div>
+
+    <div class="home-module-card home-private-block" style="--mod-accent:#F43F5E;" onclick="openTodoView()">
+      <div class="home-module-icon"><i class="fa-solid fa-calendar-check"></i></div>
+      <div class="home-module-body">
+        <div class="home-module-head">
+          <h4>To Do 日程备忘录</h4>
+          <span class="home-module-pill">月历 DDL</span>
+        </div>
+        <p>${escapeHtml(todoSummary)}</p>
+      </div>
+      <i class="fa-solid fa-chevron-right home-module-arrow"></i>
+    </div>
+  `;
+}
+
+// 置顶常用
 function getPinnedNotes() {
   return state.notes
     .filter(n => n.pinned)
@@ -67,7 +256,7 @@ function renderPinnedList() {
     list.innerHTML = `
       <div class="pinned-empty">
         <i class="fa-solid fa-thumbtack"></i>
-        <span>点击笔记卡片上的图钉，把常翻的话术、考级路径固定在这里</span>
+        <span>在「全部知识笔记」中点击图钉，把常翻的话术、考级路径固定在这里</span>
       </div>`;
     return;
   }
@@ -87,7 +276,7 @@ function renderPinnedList() {
   }).join('');
 }
 
-// 🎲 今日温故：同一天固定一篇，点击「换一篇」才更换
+// 今日温故：同一天固定一篇，点击「换一篇」才更换
 function hashString(str) {
   let h = 0;
   for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
@@ -147,39 +336,4 @@ function renderReviewCard() {
       <div class="review-title">${escapeHtml(note.title)}</div>
       <div class="review-snippet">${escapeHtml(toPlainText(note.content, 80))}</div>
     </div>`;
-}
-
-// ⚡ 快速记一笔：回车或点击按钮保存为草稿笔记
-function submitQuickCapture() {
-  const input = document.getElementById('quickCaptureInput');
-  if (!input) return;
-  const text = input.value.trim();
-  if (!text) return;
-
-  const categoryId = state.currentCategory !== 'all'
-    ? state.currentCategory
-    : (state.categories[0]?.id || 'general');
-  const title = text.length > 20 ? text.slice(0, 20) + '…' : text;
-
-  state.notes.unshift({
-    id: 'note-' + Date.now(),
-    categoryId,
-    title,
-    content: text,
-    tags: ['草稿'],
-    colorClass: '',
-    date: getLocalDateStr(),
-    updatedAt: new Date().toISOString()
-  });
-
-  input.value = '';
-  saveState();
-  renderNotes();
-  showToast('已存为草稿笔记，稍后可点开补充完善');
-}
-
-function handleQuickCaptureKey(event) {
-  if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
-  event.preventDefault();
-  submitQuickCapture();
 }

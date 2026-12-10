@@ -210,6 +210,11 @@ function renderNotes() {
         renderTodoListSection();
         return;
       }
+      if (typeof isHomeViewActive === 'function' && isHomeViewActive() && val.trim()) {
+        state.searchQuery = val;
+        selectCategory('all');
+        return;
+      }
       state.searchQuery = val;
       renderNotes();
     }

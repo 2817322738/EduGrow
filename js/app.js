@@ -148,17 +148,27 @@ function init() {
     initTodoData();
   }
 
-  // 5. 渲染视图（若刷新前在「授课准备」或「To Do 日程」页，则自动恢复停留在该页）
+  // 5. 渲染视图（默认进入独立「首页工作台」，或恢复刷新前所在页面）
   renderCategoriesNav();
   renderNotes();
   updateCategorySelectOptions();
   updateSyncStatusUI();
+
+  // 首次升级至独立欢迎首页工作台时，默认展示全新首页
+  if (!localStorage.getItem('edugrow_home_v1')) {
+    localStorage.setItem('edugrow_home_v1', '1');
+    localStorage.setItem('edugrow_active_view', 'home');
+  }
 
   const savedView = localStorage.getItem('edugrow_active_view');
   if (typeof openTodoView === 'function' && (window.location.hash === '#todo' || savedView === 'todo')) {
     openTodoView();
   } else if (typeof openPrepView === 'function' && (window.location.hash === '#prep' || savedView === 'prep')) {
     openPrepView();
+  } else if (window.location.hash === '#notes' || savedView === 'notes') {
+    selectCategory(state.currentCategory || 'all');
+  } else if (typeof openHomeView === 'function') {
+    openHomeView();
   }
 
   // 6. 绑定全局图片粘贴、拖拽与弹窗 Esc/遮罩关闭监听

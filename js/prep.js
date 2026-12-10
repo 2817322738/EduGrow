@@ -74,9 +74,11 @@ function isPrepViewActive() {
 
 // 视图切换：进入「授课准备」并记住当前页面（刷新不跳回全部笔记）
 function openPrepView() {
+  const homeView = document.getElementById('homeView');
   const notesView = document.getElementById('notesView');
   const prepView = document.getElementById('prepView');
   const todoView = document.getElementById('todoView');
+  if (homeView) homeView.style.display = 'none';
   if (notesView) notesView.style.display = 'none';
   if (todoView) todoView.style.display = 'none';
   if (prepView) prepView.style.display = 'flex';
@@ -107,16 +109,18 @@ function openPrepView() {
 
 // 切回笔记视图（供 selectCategory 调用）
 function showNotesView() {
+  const homeView = document.getElementById('homeView');
   const notesView = document.getElementById('notesView');
   const prepView = document.getElementById('prepView');
   const todoView = document.getElementById('todoView');
+  if (homeView) homeView.style.display = 'none';
   if (prepView) prepView.style.display = 'none';
   if (todoView) todoView.style.display = 'none';
   if (notesView) notesView.style.display = 'block';
 
   try {
     localStorage.setItem('edugrow_active_view', 'notes');
-    if ((window.location.hash === '#prep' || window.location.hash === '#todo') && window.history && window.history.replaceState) {
+    if (window.location.hash !== '#notes' && window.history && window.history.replaceState) {
       window.history.replaceState(null, '', '#notes');
     }
   } catch (e) {}
