@@ -211,6 +211,7 @@ function createDefaultTrialLessonState() {
     stages: createDefaultTrialTeacherStages()
   };
   return {
+    schemaVersion: 2,
     activeRole: 'teacher',
     activeSessionId: firstSession.id,
     sessions: [firstSession],
@@ -273,6 +274,7 @@ function normalizeTrialLessonState(raw) {
     : sessions[0].id;
 
   return {
+    schemaVersion: 2,
     activeRole: raw.activeRole === 'subject' ? 'subject' : 'teacher',
     activeSessionId,
     sessions,
@@ -288,14 +290,14 @@ function initTrialLessonData() {
   const saved = safeParseStorage(TRIAL_LESSON_STORAGE_KEY, null);
   trialLessonState = normalizeTrialLessonState(saved);
 
-  // 一次性自动补回此前因误点叉叉被删掉的默认 SOP 条目，并更新时间戳以便云端同步
-  if (!localStorage.getItem('edugrow_tl_restore_v1')) {
+  // 自动补回此前因误点叉叉或旧缓存手机回写而缺失的默认 SOP 条目，并更新时间戳同步云端
+  if (!localStorage.getItem('edugrow_tl_restore_v2')) {
     let restored = 0;
     trialLessonState.sessions.forEach(sess => {
       restored += restoreMissingDefaultItems(sess.stages, createDefaultTrialTeacherStages());
     });
     restored += restoreMissingDefaultItems(trialLessonState.subjectStages, createDefaultTrialSubjectStages());
-    localStorage.setItem('edugrow_tl_restore_v1', '1');
+    localStorage.setItem('edugrow_tl_restore_v2', '1');
     if (restored > 0 || (saved && saved.roles)) {
       trialLessonState.updatedAt = new Date().toISOString();
       localStorage.setItem(TRIAL_LESSON_STORAGE_KEY, JSON.stringify(trialLessonState));

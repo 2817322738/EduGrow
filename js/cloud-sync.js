@@ -151,11 +151,13 @@ const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
             }
           }
 
-          // 8. 同步体验课全流程 SOP（兼容旧版 roles 与新版 sessions，按 updatedAt 择优）
+          // 8. 同步体验课全流程 SOP（禁止旧版缓存设备的 roles 快照回写覆盖新版多场次 sessions）
           if (cloudPayload.trialLesson && typeof cloudPayload.trialLesson === 'object' && typeof trialLessonState !== 'undefined') {
+            const incomingHasSessions = Array.isArray(cloudPayload.trialLesson.sessions) && cloudPayload.trialLesson.sessions.length > 0;
+            const localHasSessions = Array.isArray(trialLessonState.sessions) && trialLessonState.sessions.length > 0;
             const cloudTlTime = cloudPayload.trialLesson.updatedAt || '';
             const localTlTime = trialLessonState.updatedAt || '';
-            if (!localTlTime || cloudTlTime >= localTlTime) {
+            if ((incomingHasSessions || !localHasSessions) && (!localTlTime || cloudTlTime >= localTlTime)) {
               trialLessonState = typeof normalizeTrialLessonState === 'function'
                 ? normalizeTrialLessonState(cloudPayload.trialLesson)
                 : cloudPayload.trialLesson;
@@ -293,19 +295,30 @@ const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
             }
 
             if (incoming.firstLesson && Array.isArray(incoming.firstLesson.stages) && typeof firstLessonState !== 'undefined') {
-              firstLessonState = incoming.firstLesson;
-              localStorage.setItem(FIRST_LESSON_STORAGE_KEY, JSON.stringify(firstLessonState));
-              if (typeof updateFirstLessonBadge === 'function') updateFirstLessonBadge();
-              if (typeof isFirstLessonTabActive === 'function' && isFirstLessonTabActive()) renderFirstLessonSOP();
+              const incomingFlTime = incoming.firstLesson.updatedAt || '';
+              const localFlTime = firstLessonState.updatedAt || '';
+              if (!localFlTime || incomingFlTime >= localFlTime) {
+                firstLessonState = incoming.firstLesson;
+                localStorage.setItem(FIRST_LESSON_STORAGE_KEY, JSON.stringify(firstLessonState));
+                if (typeof updateFirstLessonBadge === 'function') updateFirstLessonBadge();
+                if (typeof isFirstLessonTabActive === 'function' && isFirstLessonTabActive()) renderFirstLessonSOP();
+              }
             }
 
             if (incoming.trialLesson && typeof incoming.trialLesson === 'object' && typeof trialLessonState !== 'undefined') {
-              trialLessonState = typeof normalizeTrialLessonState === 'function'
-                ? normalizeTrialLessonState(incoming.trialLesson)
-                : incoming.trialLesson;
-              localStorage.setItem(TRIAL_LESSON_STORAGE_KEY, JSON.stringify(trialLessonState));
-              if (typeof updateTrialLessonBadge === 'function') updateTrialLessonBadge();
-              if (typeof isTrialLessonTabActive === 'function' && isTrialLessonTabActive()) renderTrialLessonSOP();
+              const incomingHasSessions = Array.isArray(incoming.trialLesson.sessions) && incoming.trialLesson.sessions.length > 0;
+              const localHasSessions = Array.isArray(trialLessonState.sessions) && trialLessonState.sessions.length > 0;
+              const incomingTlTime = incoming.trialLesson.updatedAt || '';
+              const localTlTime = trialLessonState.updatedAt || '';
+              // 拒绝旧版缓存端推上来的 legacy roles 快照，防止覆盖新版多场次与已补回的条目
+              if ((incomingHasSessions || !localHasSessions) && (!localTlTime || incomingTlTime >= localTlTime)) {
+                trialLessonState = typeof normalizeTrialLessonState === 'function'
+                  ? normalizeTrialLessonState(incoming.trialLesson)
+                  : incoming.trialLesson;
+                localStorage.setItem(TRIAL_LESSON_STORAGE_KEY, JSON.stringify(trialLessonState));
+                if (typeof updateTrialLessonBadge === 'function') updateTrialLessonBadge();
+                if (typeof isTrialLessonTabActive === 'function' && isTrialLessonTabActive()) renderTrialLessonSOP();
+              }
             }
 
             if (state.currentCategory !== 'all' && !state.categories.some(c => c.id === state.currentCategory)) {

@@ -162,9 +162,9 @@ function initFirstLessonData() {
   } else {
     firstLessonState = createDefaultFirstLessonState();
   }
-  if (!localStorage.getItem('edugrow_fl_restore_v1')) {
+  if (!localStorage.getItem('edugrow_fl_restore_v2')) {
     const restored = restoreMissingFirstLessonDefaults(firstLessonState.stages);
-    localStorage.setItem('edugrow_fl_restore_v1', '1');
+    localStorage.setItem('edugrow_fl_restore_v2', '1');
     if (restored > 0) {
       firstLessonState.updatedAt = new Date().toISOString();
       localStorage.setItem(FIRST_LESSON_STORAGE_KEY, JSON.stringify(firstLessonState));
