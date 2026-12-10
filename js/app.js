@@ -112,6 +112,9 @@ function init() {
   if (typeof initPrepData === 'function') {
     initPrepData();
   }
+  if (typeof initFirstLessonData === 'function') {
+    initFirstLessonData();
+  }
   if (typeof initFeedbackData === 'function') {
     initFeedbackData();
   }

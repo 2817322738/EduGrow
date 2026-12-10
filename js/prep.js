@@ -93,6 +93,12 @@ function openPrepView() {
   if (navPrep) navPrep.classList.add('active');
 
   renderPrepView();
+  if (typeof updateFirstLessonBadge === 'function') updateFirstLessonBadge();
+  try {
+    if (localStorage.getItem('edugrow_prep_subtab') === 'first-lesson' && typeof switchPrepSubTab === 'function') {
+      switchPrepSubTab('first-lesson');
+    }
+  } catch (e) {}
   if (typeof syncSearchBarContext === 'function') syncSearchBarContext('prep');
   toggleMobileSidebar(false);
 }

@@ -139,6 +139,18 @@ const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
             }
           }
 
+          // 7. 同步第一节课全流程 SOP（按 updatedAt 择优）
+          if (cloudPayload.firstLesson && Array.isArray(cloudPayload.firstLesson.stages) && typeof firstLessonState !== 'undefined') {
+            const cloudFlTime = cloudPayload.firstLesson.updatedAt || '';
+            const localFlTime = firstLessonState.updatedAt || '';
+            if (!localFlTime || cloudFlTime >= localFlTime) {
+              firstLessonState = cloudPayload.firstLesson;
+              localStorage.setItem(FIRST_LESSON_STORAGE_KEY, JSON.stringify(firstLessonState));
+              if (typeof updateFirstLessonBadge === 'function') updateFirstLessonBadge();
+              if (typeof isFirstLessonTabActive === 'function' && isFirstLessonTabActive()) renderFirstLessonSOP();
+            }
+          }
+
           if (state.currentCategory !== 'all' && !state.categories.some(c => c.id === state.currentCategory)) {
             state.currentCategory = 'all';
           }
@@ -172,6 +184,7 @@ const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
           categories: state.categories,
           gallery: typeof galleryState !== 'undefined' ? galleryState.items : [],
           prep: typeof prepState !== 'undefined' ? prepState : null,
+          firstLesson: typeof firstLessonState !== 'undefined' ? firstLessonState : null,
           feedback: typeof feedbackState !== 'undefined' ? feedbackState : null,
           todo: typeof todoState !== 'undefined' ? { items: todoState.items, updatedAt: todoState.updatedAt } : null,
           deletedNotes: getDeletedNoteIds(),
@@ -262,6 +275,13 @@ const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
             if (incoming.feedback && typeof incoming.feedback === 'object' && typeof feedbackState !== 'undefined') {
               feedbackState = { ...createDefaultFeedbackState(), ...incoming.feedback };
               localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(feedbackState));
+            }
+
+            if (incoming.firstLesson && Array.isArray(incoming.firstLesson.stages) && typeof firstLessonState !== 'undefined') {
+              firstLessonState = incoming.firstLesson;
+              localStorage.setItem(FIRST_LESSON_STORAGE_KEY, JSON.stringify(firstLessonState));
+              if (typeof updateFirstLessonBadge === 'function') updateFirstLessonBadge();
+              if (typeof isFirstLessonTabActive === 'function' && isFirstLessonTabActive()) renderFirstLessonSOP();
             }
 
             if (state.currentCategory !== 'all' && !state.categories.some(c => c.id === state.currentCategory)) {

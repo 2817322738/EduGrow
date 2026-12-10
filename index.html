@@ -40,10 +40,10 @@
   <!-- Supabase 云端数据库与实时同步 SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 模块化样式表引用 (纯静态无构建，带版本号防移动端缓存旧样式) -->
-  <link rel="stylesheet" href="css/theme.css?v=20261210l">
-  <link rel="stylesheet" href="css/layout.css?v=20261210l">
-  <link rel="stylesheet" href="css/components.css?v=20261210l">
-  <link rel="stylesheet" href="css/skins.css?v=20261210m">
+  <link rel="stylesheet" href="css/theme.css?v=20261210n">
+  <link rel="stylesheet" href="css/layout.css?v=20261210n">
+  <link rel="stylesheet" href="css/components.css?v=20261210n">
+  <link rel="stylesheet" href="css/skins.css?v=20261210n">
 </head>
 <body>
   <!-- 节日皮肤轻氛围层（雪花 / 金色星芒，纯视觉不阻挡点击） -->
@@ -237,34 +237,50 @@
 
       <!-- 授课准备主视图（与全部知识笔记平级） -->
       <section class="prep-view" id="prepView" style="display:none;">
-        <!-- ① 下次课置顶大卡片 -->
-        <div class="prep-next-card" id="prepNextClassCard"></div>
-
-        <!-- ② 课前核对清单（左） + ③ 个人备忘录（右） -->
-        <div class="prep-tools-row">
-          <div class="prep-panel-card" id="prepChecklistCard"></div>
-          <div class="prep-panel-card" id="prepMemoCard"></div>
+        <!-- 顶部子标签：日常授课准备 / 第一节课全流程 SOP -->
+        <div class="prep-subtabs">
+          <button type="button" class="prep-subtab-btn active" id="prepSubTabDaily" onclick="switchPrepSubTab('daily')">
+            <i class="fa-solid fa-chalkboard"></i> 日常授课准备
+          </button>
+          <button type="button" class="prep-subtab-btn" id="prepSubTabSop" onclick="switchPrepSubTab('first-lesson')">
+            <i class="fa-solid fa-list-check"></i> 第一节课全流程 SOP
+            <span class="prep-subtab-badge" id="prepSubTabSopCount">0/28</span>
+          </button>
         </div>
 
-        <!-- ④ 我的全部课表（支持寒/春/暑/秋筛选） -->
-        <div class="prep-courses-section">
-          <div class="prep-courses-header">
-            <div>
-              <h3><i class="fa-solid fa-calendar-days" style="color:var(--accent-primary);"></i> 我的季度课表</h3>
-              <p>同时支持春秋每周循环与寒暑假连上集训，换季一键暂停旧班即可</p>
-            </div>
-            <div class="prep-courses-header-btns">
-              <button type="button" class="btn-outline" onclick="openFeedbackModal()">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> 学情反馈生成
-              </button>
-              <button type="button" class="btn-primary" onclick="openCourseModal()">
-                <i class="fa-solid fa-plus"></i> 新增班级
-              </button>
-            </div>
+        <div id="prepDailyPane" class="prep-daily-pane">
+          <!-- ① 下次课置顶大卡片 -->
+          <div class="prep-next-card" id="prepNextClassCard"></div>
+
+          <!-- ② 课前核对清单（左） + ③ 个人备忘录（右） -->
+          <div class="prep-tools-row">
+            <div class="prep-panel-card" id="prepChecklistCard"></div>
+            <div class="prep-panel-card" id="prepMemoCard"></div>
           </div>
-          <div class="tag-filter-bar" id="prepTermFilterBar"></div>
-          <div class="prep-courses-grid" id="prepCoursesGrid"></div>
+
+          <!-- ④ 我的全部课表（支持寒/春/暑/秋筛选） -->
+          <div class="prep-courses-section">
+            <div class="prep-courses-header">
+              <div>
+                <h3><i class="fa-solid fa-calendar-days" style="color:var(--accent-primary);"></i> 我的季度课表</h3>
+                <p>同时支持春秋每周循环与寒暑假连上集训，换季一键暂停旧班即可</p>
+              </div>
+              <div class="prep-courses-header-btns">
+                <button type="button" class="btn-outline" onclick="openFeedbackModal()">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i> 学情反馈生成
+                </button>
+                <button type="button" class="btn-primary" onclick="openCourseModal()">
+                  <i class="fa-solid fa-plus"></i> 新增班级
+                </button>
+              </div>
+            </div>
+            <div class="tag-filter-bar" id="prepTermFilterBar"></div>
+            <div class="prep-courses-grid" id="prepCoursesGrid"></div>
+          </div>
         </div>
+
+        <!-- 第一节课全流程可勾选 SOP 面板 -->
+        <div id="prepFirstLessonPane" class="fl-pane" style="display:none;"></div>
       </section>
 
       <!-- To Do 日程备忘录主视图（与全部知识笔记平级） -->
@@ -913,24 +929,25 @@
   </div>
 
   <!-- 业务数据与默认配置 (与程序逻辑分离) -->
-  <script src="data/default-categories.js?v=20261210l"></script>
-  <script src="data/default-notes.js?v=20261210l"></script>
-  <script src="data/default-gallery.js?v=20261210l"></script>
-  <script src="data/skins.js?v=20261210m"></script></script>
+  <script src="data/default-categories.js?v=20261210n"></script>
+  <script src="data/default-notes.js?v=20261210n"></script>
+  <script src="data/default-gallery.js?v=20261210n"></script>
+  <script src="data/skins.js?v=20261210n"></script>
 
   <!-- 模块化核心逻辑引擎 -->
-  <script src="js/state.js?v=20261210l"></script>
-  <script src="js/skin-manager.js?v=20261210l"></script>
-  <script src="js/cloud-sync.js?v=20261210l"></script>
-  <script src="js/categories.js?v=20261210l"></script>
-  <script src="js/notes.js?v=20261210l"></script>
-  <script src="js/image-handler.js?v=20261210l"></script>
-  <script src="js/gallery.js?v=20261210l"></script>
-  <script src="js/dashboard.js?v=20261210l"></script>
-  <script src="js/prep.js?v=20261210l"></script>
-  <script src="js/feedback.js?v=20261210l"></script>
-  <script src="js/todo.js?v=20261210l"></script>
-  <script src="js/app.js?v=20261210l"></script>
+  <script src="js/state.js?v=20261210n"></script>
+  <script src="js/skin-manager.js?v=20261210n"></script>
+  <script src="js/cloud-sync.js?v=20261210n"></script>
+  <script src="js/categories.js?v=20261210n"></script>
+  <script src="js/notes.js?v=20261210n"></script>
+  <script src="js/image-handler.js?v=20261210n"></script>
+  <script src="js/gallery.js?v=20261210n"></script>
+  <script src="js/dashboard.js?v=20261210n"></script>
+  <script src="js/prep.js?v=20261210n"></script>
+  <script src="js/first-lesson.js?v=20261210n"></script>
+  <script src="js/feedback.js?v=20261210n"></script>
+  <script src="js/todo.js?v=20261210n"></script>
+  <script src="js/app.js?v=20261210n"></script>
 
 </body>
 </html>

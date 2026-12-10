@@ -2509,6 +2509,229 @@
       font-size: 0.9rem;
     }
 
+    /* ==========================================
+       授课准备子标签 & 第一节课全流程 SOP 样式
+       ========================================== */
+    .prep-subtabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      align-self: flex-start;
+      box-shadow: var(--shadow-soft);
+    }
+    .prep-subtab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+    }
+    .prep-subtab-btn:hover {
+      color: var(--text-main);
+    }
+    .prep-subtab-btn.active {
+      background: var(--accent-gradient);
+      color: var(--accent-btn-text);
+      box-shadow: 0 4px 12px var(--accent-shadow);
+    }
+    .prep-subtab-badge {
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .prep-subtab-btn.active .prep-subtab-badge {
+      background: rgba(128, 128, 128, 0.24);
+      color: var(--accent-btn-text);
+    }
+
+    .prep-daily-pane,
+    .fl-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .fl-hero-card {
+      background: var(--hero-bg);
+      border: 1px solid var(--hero-border);
+      border-radius: var(--radius-xl);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .fl-hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .fl-hero-top h3 {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .fl-hero-top p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .fl-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .fl-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .fl-progress-bar {
+      flex: 1;
+      height: 8px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      overflow: hidden;
+    }
+    .fl-progress-fill {
+      height: 100%;
+      border-radius: 10px;
+      background: var(--accent-gradient);
+      transition: width 0.25s ease;
+    }
+    .fl-progress-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .fl-stages-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .fl-stage-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--accent-primary);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .fl-stage-card.is-complete {
+      border-top-color: #10B981;
+    }
+    .fl-stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .fl-stage-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .fl-stage-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      flex-shrink: 0;
+    }
+    .fl-stage-head h4 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .fl-stage-progress {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      background: var(--bg-input);
+      padding: 2px 8px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .fl-stage-progress.done {
+      background: rgba(16, 185, 129, 0.16);
+      color: #10B981;
+    }
+    .fl-stage-items {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .fl-scripts-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .fl-script-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--accent-primary);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .fl-script-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .fl-script-body {
+      font-size: 0.82rem;
+      color: var(--text-main);
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .fl-ref-link {
+      display: flex;
+    }
+    .fl-ref-link .btn-outline {
+      text-decoration: none;
+    }
+    .fl-stage-add {
+      margin-top: auto;
+    }
+
     /* 👁️ 家长演示模式（隐藏个人日程与编辑按钮） */
     .btn-presentation-toggle.active {
       background: rgba(16, 185, 129, 0.16);
@@ -2541,6 +2764,9 @@
 
     /* 平板端自适应 <= 1080px */
     @media (max-width: 1080px) {
+      .fl-stages-grid {
+        grid-template-columns: 1fr;
+      }
       .fb-layout {
         grid-template-columns: 1fr;
       }
@@ -2572,6 +2798,38 @@
         gap: 14px;
         margin-bottom: 16px;
       }
+      /* 第一节课 SOP 移动端适配 */
+      .prep-subtabs {
+        width: 100%;
+      }
+      .prep-subtab-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 8px 8px;
+        font-size: 0.8rem;
+        min-height: 40px;
+      }
+      .fl-hero-card {
+        padding: 16px 14px;
+        border-radius: var(--radius-lg);
+      }
+      .fl-hero-actions {
+        width: 100%;
+      }
+      .fl-hero-actions .btn-outline {
+        flex: 1;
+        justify-content: center;
+        min-height: 38px;
+      }
+      .fl-progress-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+      .fl-stage-card {
+        padding: 15px 14px;
+      }
+
       /* 学情反馈生成器移动端适配 */
       .prep-courses-header-btns {
         width: 100%;
