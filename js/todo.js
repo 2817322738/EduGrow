@@ -538,7 +538,7 @@ function toggleTodoDone(itemId) {
   item.done = !item.done;
   item.updatedAt = new Date().toISOString();
   saveTodoState();
-  showToast(item.done ? '已完成该事项 🎉' : '已恢复为进行中');
+  showToast(item.done ? '已完成该事项' : '已恢复为进行中');
 }
 
 function deleteTodoItem(itemId) {

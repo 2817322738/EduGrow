@@ -271,7 +271,7 @@ const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
             saveState(true); // 本地保存，避免死循环推流
             renderCategoriesNav();
             renderNotes();
-            showToast('⚡ 检测到其他设备更新，已实时刷新！');
+            showToast('检测到其他设备更新，已实时刷新！');
           }
         })
         .subscribe();
@@ -375,7 +375,7 @@ const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
           bar.style.background = 'rgba(239, 68, 68, 0.15)';
           bar.style.color = '#EF4444';
           bar.style.border = '1px solid #EF4444';
-          bar.innerHTML = '<strong>❌ SDK 未就绪：</strong> Supabase 客户端库尚未加载成功，请检查网络连接后刷新页面重试。';
+          bar.innerHTML = '<strong><i class="fa-solid fa-circle-xmark"></i> SDK 未就绪：</strong> Supabase 客户端库尚未加载成功，请检查网络连接后刷新页面重试。';
           return;
         }
         const testClient = window.supabase.createClient(url, key);
@@ -390,9 +390,9 @@ const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
           bar.style.color = '#EF4444';
           bar.style.border = '1px solid #EF4444';
           if (error.code === '42P01' || error.message.includes('relation "public.edugrow_sync" does not exist')) {
-            bar.innerHTML = '<strong>❌ 错误：数据表尚未创建！</strong><br>请在 Supabase 后台的 SQL Editor 中粘贴运行 <code>supabase_setup.sql</code> 脚本。';
+            bar.innerHTML = '<strong><i class="fa-solid fa-circle-xmark"></i> 错误：数据表尚未创建！</strong><br>请在 Supabase 后台的 SQL Editor 中粘贴运行 <code>supabase_setup.sql</code> 脚本。';
           } else {
-            bar.innerHTML = `<strong>❌ 连接报错 (${error.code || 'ERR'}):</strong> ${escapeHtml(error.message)}`;
+            bar.innerHTML = `<strong><i class="fa-solid fa-circle-xmark"></i> 连接报错 (${error.code || 'ERR'}):</strong> ${escapeHtml(error.message)}`;
           }
           return;
         }
@@ -400,12 +400,12 @@ const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
         bar.style.background = 'rgba(16, 185, 129, 0.15)';
         bar.style.color = '#10B981';
         bar.style.border = '1px solid #10B981';
-        bar.innerHTML = '<strong>✅ 连通性测试通过！</strong><br>数据库表正常，权限已放通。点击右侧“连接并立即同步”即可！';
+        bar.innerHTML = '<strong><i class="fa-solid fa-circle-check"></i> 连通性测试通过！</strong><br>数据库表正常，权限已放通。点击右侧“连接并立即同步”即可！';
       } catch (err) {
         bar.style.background = 'rgba(239, 68, 68, 0.15)';
         bar.style.color = '#EF4444';
         bar.style.border = '1px solid #EF4444';
-        bar.innerHTML = `<strong>❌ 网络或密钥错误：</strong> ${escapeHtml(err.message || '请检查 URL 是否拼写正确')}`;
+        bar.innerHTML = `<strong><i class="fa-solid fa-circle-xmark"></i> 网络或密钥错误：</strong> ${escapeHtml(err.message || '请检查 URL 是否拼写正确')}`;
       }
     }
 

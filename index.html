@@ -40,9 +40,9 @@
   <!-- Supabase 云端数据库与实时同步 SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 模块化样式表引用 (纯静态无构建，带版本号防移动端缓存旧样式) -->
-  <link rel="stylesheet" href="css/theme.css?v=20261210j">
-  <link rel="stylesheet" href="css/layout.css?v=20261210j">
-  <link rel="stylesheet" href="css/components.css?v=20261210j">
+  <link rel="stylesheet" href="css/theme.css?v=20261210k">
+  <link rel="stylesheet" href="css/layout.css?v=20261210k">
+  <link rel="stylesheet" href="css/components.css?v=20261210k">
 </head>
 <body>
   <!-- 节日皮肤轻氛围层（雪花 / 金色星芒，纯视觉不阻挡点击） -->
@@ -165,27 +165,27 @@
             </button>
             <button type="button" class="skin-opt" data-skin="christmas" onclick="selectSkin('christmas')">
               <span class="skin-swatch" style="background:linear-gradient(135deg,#15803D,#DC2626,#F59E0B);"></span>
-              <span>🎄 圣诞冬韵</span>
+              <span>圣诞冬韵</span>
             </button>
             <button type="button" class="skin-opt" data-skin="spring" onclick="selectSkin('spring')">
               <span class="skin-swatch" style="background:linear-gradient(135deg,#DC2626,#E11D48,#F59E0B);"></span>
-              <span>🏮 新春雅韵</span>
+              <span>新春雅韵</span>
             </button>
             <button type="button" class="skin-opt" data-skin="sakura" onclick="selectSkin('sakura')">
               <span class="skin-swatch" style="background:linear-gradient(135deg,#EC4899,#F9A8D4);"></span>
-              <span>🌸 樱花春日</span>
+              <span>樱花春日</span>
             </button>
             <button type="button" class="skin-opt" data-skin="ocean" onclick="selectSkin('ocean')">
               <span class="skin-swatch" style="background:linear-gradient(135deg,#0284C7,#14B8A6);"></span>
-              <span>🌊 夏日海洋</span>
+              <span>夏日海洋</span>
             </button>
             <button type="button" class="skin-opt" data-skin="midautumn" onclick="selectSkin('midautumn')">
               <span class="skin-swatch" style="background:linear-gradient(135deg,#1E1B4B,#F59E0B);"></span>
-              <span>🌕 中秋桂月</span>
+              <span>中秋桂月</span>
             </button>
             <button type="button" class="skin-opt" data-skin="mono" onclick="selectSkin('mono')">
               <span class="skin-swatch" style="background:linear-gradient(135deg,#18181B 50%,#F4F4F5 50%);"></span>
-              <span>◼️ 极简黑白</span>
+              <span>极简黑白</span>
             </button>
           </div>
         </div>
@@ -211,12 +211,15 @@
       <!-- 首页仪表盘：问候 + 快速记一笔 + 置顶常用 + 今日温故 -->
       <section class="home-dashboard" id="homeDashboard">
         <div class="hero-card">
+          <div class="hero-decor-slot" id="heroDecorSlot" aria-hidden="true"></div>
           <div class="hero-greeting">
-            <h2 id="heroGreeting">你好，老师 👋</h2>
+            <h2 id="heroGreeting">你好，老师</h2>
             <p id="heroDate"></p>
           </div>
           <div class="quick-capture">
-            <i class="fa-solid fa-bolt"></i>
+            <svg class="ui-line-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
             <input type="text" id="quickCaptureInput" maxlength="500" placeholder="快速记一笔，回车保存为草稿…" onkeydown="handleQuickCaptureKey(event)">
             <button type="button" class="quick-capture-btn" onclick="submitQuickCapture()" title="保存为草稿" aria-label="保存为草稿">↵</button>
           </div>
@@ -224,7 +227,13 @@
         <div class="dashboard-row">
           <div class="pinned-section">
             <div class="section-head">
-              <h3><span>📌</span> 置顶常用</h3>
+              <h3>
+                <svg class="ui-line-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="17" x2="12" y2="22"/>
+                  <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/>
+                </svg>
+                置顶常用
+              </h3>
               <span class="section-hint" id="pinnedCountHint">0 / 6</span>
             </div>
             <div class="pinned-list" id="pinnedList"></div>
@@ -374,7 +383,7 @@
             <button type="button" class="toolbar-btn" onclick="insertMarkdown('`', '`')" title="行内代码"><i class="fa-solid fa-code"></i></button>
           </div>
 
-          <textarea class="form-control editor-textarea with-toolbar" id="noteContentInput" placeholder="记录课程要点、实操反思、改进计划...&#10;💡 小提示：你可以直接在此按 Ctrl+V 粘贴剪贴板截图，或将图片文件直接拖拽至输入框上传！" oninput="updateMarkdownPreview()"></textarea>
+          <textarea class="form-control editor-textarea with-toolbar" id="noteContentInput" placeholder="记录课程要点、实操反思、改进计划...&#10;小提示：你可以直接在此按 Ctrl+V 粘贴剪贴板截图，或将图片文件直接拖拽至输入框上传。" oninput="updateMarkdownPreview()"></textarea>
           <div class="markdown-preview-pane" id="notePreviewPane" style="display:none;"></div>
         </div>
       </div>
@@ -429,17 +438,17 @@
         <div class="form-group">
           <label>板块图标</label>
           <select class="form-control" id="newCategoryIcon">
-            <option value="fa-book-open">📖 阅读/教研 (fa-book-open)</option>
-            <option value="fa-book-bookmark">📚 教材/课本 (fa-book-bookmark)</option>
-            <option value="fa-comments">💬 沟通/家校 (fa-comments)</option>
-            <option value="fa-chalkboard-user">🧑‍🏫 课堂/讲台 (fa-chalkboard-user)</option>
-            <option value="fa-lightbulb">💡 教学灵感 (fa-lightbulb)</option>
-            <option value="fa-chart-line">📈 进阶突破 (fa-chart-line)</option>
-            <option value="fa-star">⭐ 核心赋能 (fa-star)</option>
-            <option value="fa-file-lines">📝 听评课记录 (fa-file-lines)</option>
-            <option value="fa-graduation-cap">🎓 专业成长 (fa-graduation-cap)</option>
-            <option value="fa-bookmark">🔖 精华知识 (fa-bookmark)</option>
-            <option value="fa-compass">🧭 教学指引 (fa-compass)</option>
+            <option value="fa-book-open">阅读 / 教研 (fa-book-open)</option>
+            <option value="fa-book-bookmark">教材 / 课本 (fa-book-bookmark)</option>
+            <option value="fa-comments">沟通 / 家校 (fa-comments)</option>
+            <option value="fa-chalkboard-user">课堂 / 讲台 (fa-chalkboard-user)</option>
+            <option value="fa-lightbulb">教学灵感 (fa-lightbulb)</option>
+            <option value="fa-chart-line">进阶突破 (fa-chart-line)</option>
+            <option value="fa-star">核心赋能 (fa-star)</option>
+            <option value="fa-file-lines">听评课记录 (fa-file-lines)</option>
+            <option value="fa-graduation-cap">专业成长 (fa-graduation-cap)</option>
+            <option value="fa-bookmark">精华知识 (fa-bookmark)</option>
+            <option value="fa-compass">教学指引 (fa-compass)</option>
           </select>
         </div>
       </div>
@@ -502,7 +511,7 @@
         </div>
 
         <div style="background:var(--bg-input); padding:12px; border-radius:var(--radius-md); font-size:0.78rem; color:var(--text-dim); line-height:1.6;">
-          <div style="font-weight:600; color:var(--text-muted); margin-bottom:4px;">💡 核心排查与准备步骤：</div>
+          <div style="font-weight:600; color:var(--text-muted); margin-bottom:4px;"><i class="fa-regular fa-lightbulb" style="color:var(--accent-primary);"></i> 核心排查与准备步骤：</div>
           1. 确保在 Supabase 的 <strong>SQL Editor</strong> 中运行了建表语句（项目内的 <code>supabase_setup.sql</code>）。<br>
           2. <strong>Project URL</strong> 填你的 Supabase 项目地址（如 <code>https://xxx.supabase.co</code>）。<br>
           3. <strong>Key</strong> 填 Supabase 后台的 Publishable / Anon 公钥。<br>
@@ -592,7 +601,7 @@
               </button>
               <input type="file" id="galleryImgFileInput" accept="image/*" style="display:none;" onchange="handleGalleryImgSelect(event)">
               <span style="font-size:0.72rem; color:var(--text-dim); line-height:1.4;">
-                💡 也可以先截图，然后把光标放到下方文字框按 <b>Ctrl+V</b> 自动提取作为配图！
+                小提示：也可以先截图，然后把光标放到下方文字框按 <b>Ctrl+V</b> 自动提取作为配图。
               </span>
             </div>
           </div>
@@ -782,9 +791,9 @@
         <div class="form-group">
           <label>优先级</label>
           <select class="form-control" id="todoPrioritySelect">
-            <option value="high">🔴 高优先级（最重要 / 优先处理）</option>
-            <option value="medium" selected>🟡 中优先级（正常推进）</option>
-            <option value="low">🔵 低优先级（有空处理）</option>
+            <option value="high">高优先级（最重要 / 优先处理）</option>
+            <option value="medium" selected>中优先级（正常推进）</option>
+            <option value="low">低优先级（有空处理）</option>
           </select>
         </div>
 
@@ -865,7 +874,7 @@
               </div>
 
               <div class="form-group">
-                <label>✨ 课堂亮点（多选，可自定义增删）</label>
+                <label><i class="fa-solid fa-star" style="color:var(--accent-primary);"></i> 课堂亮点（多选，可自定义增删）</label>
                 <div class="fb-chips-wrap" id="fbPraiseChips"></div>
                 <div class="fb-inline-row">
                   <input type="text" class="form-control" id="fbNewPraiseInput" placeholder="添加自定义亮点标签…" onkeydown="handleFeedbackTagKey(event, 'praise')">
@@ -874,7 +883,7 @@
               </div>
 
               <div class="form-group">
-                <label>💡 温和建议（可选，不选则不出现）</label>
+                <label><i class="fa-regular fa-lightbulb" style="color:var(--accent-primary);"></i> 温和建议（可选，不选则不出现）</label>
                 <div class="fb-chips-wrap" id="fbSuggestChips"></div>
                 <div class="fb-inline-row">
                   <input type="text" class="form-control" id="fbNewSuggestInput" placeholder="添加自定义建议标签…" onkeydown="handleFeedbackTagKey(event, 'suggest')">
@@ -891,12 +900,12 @@
             <!-- 班级群总结专属字段 -->
             <div id="fbGroupFields" class="fb-fields-group" style="display:none;">
               <div class="form-group">
-                <label>🎯 今日核心知识点（同进度班会自动记忆复用）</label>
+                <label><i class="fa-solid fa-bullseye" style="color:var(--accent-primary);"></i> 今日核心知识点（同进度班会自动记忆复用）</label>
                 <textarea class="form-control" id="fbKeyPointsInput" rows="3" placeholder="例如：&#10;- 核心词汇：football, basketball, swimming, badminton&#10;- 核心句型：I like... / I don't like..." oninput="updateFeedbackPreview()"></textarea>
               </div>
 
               <div class="form-group">
-                <label>📝 课后巩固作业（点选常用项，可自定义增删）</label>
+                <label><i class="fa-solid fa-list-check" style="color:var(--accent-primary);"></i> 课后巩固作业（点选常用项，可自定义增删）</label>
                 <div class="fb-chips-wrap" id="fbHomeworkChips"></div>
                 <div class="fb-inline-row">
                   <input type="text" class="form-control" id="fbNewHomeworkInput" placeholder="添加常用作业项…" onkeydown="handleFeedbackTagKey(event, 'homework')">
@@ -906,7 +915,7 @@
               </div>
 
               <div class="form-group">
-                <label>⏰ 温馨提醒</label>
+                <label><i class="fa-regular fa-clock" style="color:var(--accent-primary);"></i> 温馨提醒</label>
                 <input type="text" class="form-control" id="fbReminderInput" placeholder="下次上课时间与携带提醒" oninput="updateFeedbackPreview()">
               </div>
             </div>
@@ -933,22 +942,22 @@
   </div>
 
   <!-- 业务数据与默认配置 (与程序逻辑分离) -->
-  <script src="data/default-categories.js?v=20261210i"></script>
-  <script src="data/default-notes.js?v=20261210i"></script>
-  <script src="data/default-gallery.js?v=20261210i"></script>
+  <script src="data/default-categories.js?v=20261210k"></script>
+  <script src="data/default-notes.js?v=20261210k"></script>
+  <script src="data/default-gallery.js?v=20261210k"></script>
 
   <!-- 模块化核心逻辑引擎 -->
-  <script src="js/state.js?v=20261210i"></script>
-  <script src="js/cloud-sync.js?v=20261210i"></script>
-  <script src="js/categories.js?v=20261210i"></script>
-  <script src="js/notes.js?v=20261210i"></script>
-  <script src="js/image-handler.js?v=20261210i"></script>
-  <script src="js/gallery.js?v=20261210i"></script>
-  <script src="js/dashboard.js?v=20261210i"></script>
-  <script src="js/prep.js?v=20261210i"></script>
-  <script src="js/feedback.js?v=20261210i"></script>
-  <script src="js/todo.js?v=20261210i"></script>
-  <script src="js/app.js?v=20261210i"></script>
+  <script src="js/state.js?v=20261210k"></script>
+  <script src="js/cloud-sync.js?v=20261210k"></script>
+  <script src="js/categories.js?v=20261210k"></script>
+  <script src="js/notes.js?v=20261210k"></script>
+  <script src="js/image-handler.js?v=20261210k"></script>
+  <script src="js/gallery.js?v=20261210k"></script>
+  <script src="js/dashboard.js?v=20261210k"></script>
+  <script src="js/prep.js?v=20261210k"></script>
+  <script src="js/feedback.js?v=20261210k"></script>
+  <script src="js/todo.js?v=20261210k"></script>
+  <script src="js/app.js?v=20261210k"></script>
 
 </body>
 </html>

@@ -44,16 +44,7 @@ function renderHeroGreeting() {
   const weekday = '日一二三四五六'[now.getDay()];
   const greetEl = document.getElementById('heroGreeting');
   const dateEl = document.getElementById('heroDate');
-  const suffixMap = {
-    christmas: ' 🎄',
-    spring: ' 🏮',
-    sakura: ' 🌸',
-    ocean: ' 🌊',
-    midautumn: ' 🌕',
-    mono: ''
-  };
-  const skinSuffix = Object.prototype.hasOwnProperty.call(suffixMap, state.skin) ? suffixMap[state.skin] : ' 👋';
-  if (greetEl) greetEl.innerText = `${greet}，老师${skinSuffix}`;
+  if (greetEl) greetEl.innerText = `${greet}，老师`;
   if (dateEl) dateEl.innerText = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 星期${weekday}`;
 }
 
@@ -134,7 +125,13 @@ function renderReviewCard() {
 
   const head = `
     <div class="section-head">
-      <h3><span>🎲</span> 今日温故</h3>
+      <h3>
+        <svg class="ui-line-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+        </svg>
+        今日温故
+      </h3>
       ${note ? `<button class="btn-review-shuffle" onclick="shuffleReview(event)"><i class="fa-solid fa-rotate"></i> 换一篇</button>` : ''}
     </div>`;
 

@@ -162,14 +162,14 @@ let galleryState = {
         // 选项 1: 最前面（首栏）
         const optStart = document.createElement('option');
         optStart.value = 'start';
-        optStart.innerText = '📌 插入到最前面（作为第 1 栏）';
+        optStart.innerText = '插入到最前面（作为第 1 栏）';
         posSelect.appendChild(optStart);
 
         // 选项 2: 现有各个栏目之后
         galleryState.items.forEach((it, idx) => {
           const opt = document.createElement('option');
           opt.value = 'after_' + it.id;
-          opt.innerText = `⬇️ 插入到第 ${idx + 1} 栏「${(it.title || '').slice(0, 16)}...」之后`;
+          opt.innerText = `插入到第 ${idx + 1} 栏「${(it.title || '').slice(0, 16)}...」之后`;
           if (targetAfterId === it.id) {
             opt.selected = true;
           }
@@ -179,7 +179,7 @@ let galleryState = {
         // 选项 3: 默认末尾
         const optEnd = document.createElement('option');
         optEnd.value = 'end';
-        optEnd.innerText = '📋 插入到最后面（作为末尾栏）';
+        optEnd.innerText = '插入到最后面（作为末尾栏）';
         if (!targetAfterId) {
           optEnd.selected = true;
         }

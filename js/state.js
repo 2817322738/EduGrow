@@ -95,12 +95,12 @@ function selectSkin(skin) {
   if (pop) pop.classList.remove('show');
   const names = {
     default: '默认靛紫',
-    christmas: '🎄 圣诞冬韵',
-    spring: '🏮 新春雅韵',
-    sakura: '🌸 樱花春日',
-    ocean: '🌊 夏日海洋',
-    midautumn: '🌕 中秋桂月',
-    mono: '◼️ 极简黑白'
+    christmas: '圣诞冬韵',
+    spring: '新春雅韵',
+    sakura: '樱花春日',
+    ocean: '夏日海洋',
+    midautumn: '中秋桂月',
+    mono: '极简黑白'
   };
   showToast(`已切换皮肤：${names[skin] || '默认靛紫'}`);
 }
@@ -117,9 +117,116 @@ function applySkin(skin) {
 
   renderSkinAtmosphere(valid);
   renderSidebarFestiveDecor(valid);
+  renderHeroBannerDecor(valid);
   if (typeof renderHeroGreeting === 'function') {
     renderHeroGreeting();
   }
+}
+
+// 欢迎栏右上角：各主题低透明度专属矢量线稿（pointer-events: none 不遮挡点击）
+function renderHeroBannerDecor(skin) {
+  const slot = document.getElementById('heroDecorSlot');
+  if (!slot) return;
+
+  if (skin === 'christmas') {
+    slot.innerHTML = `
+      <svg class="banner-decor-svg" width="220" height="140" viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute; top:0; right:0; pointer-events:none; opacity:0.38;">
+        <g stroke="#6E857B" stroke-width="1.4" stroke-linecap="round">
+          <path d="M52 24V52M38 38H66M42 28L62 48M62 28L42 48"/>
+          <path d="M49 27L52 30L55 27M49 49L52 46L55 49M41 35L44 38L41 41M63 35L60 38L63 41"/>
+        </g>
+        <g stroke="#6E857B" stroke-width="1.2" stroke-linecap="round" opacity="0.75">
+          <path d="M104 64V84M94 74H114M97 67L111 81M111 67L97 81"/>
+        </g>
+        <g stroke="#3F6251" stroke-width="1.5" stroke-linecap="round">
+          <path d="M220 18C185 32 155 44 118 52"/>
+          <path d="M198 27L186 10M192 29L208 42M180 34L168 15M174 36L190 52M160 41L148 22M154 43L170 59M140 47L130 30M134 48L148 64"/>
+          <path d="M220 68C192 78 170 86 142 92"/>
+          <path d="M202 74L192 58M196 76L210 90M182 81L172 64M176 83L190 98M162 87L154 72M156 89L168 103"/>
+        </g>
+      </svg>`;
+    return;
+  }
+
+  if (skin === 'spring') {
+    slot.innerHTML = `
+      <svg class="banner-decor-svg" width="220" height="140" viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute; top:0; right:0; pointer-events:none; opacity:0.32;">
+        <g stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M172 0V20"/>
+          <rect x="165" y="20" width="14" height="4" rx="1"/>
+          <ellipse cx="172" cy="40" rx="17" ry="16"/>
+          <ellipse cx="172" cy="40" rx="8" ry="16" opacity="0.65"/>
+          <rect x="166" y="56" width="12" height="3.5" rx="1"/>
+          <path d="M172 60V76M168 62V72M176 62V72"/>
+          <path d="M108 86C108 80 113 76 119 77C122 71 131 71 135 77C141 76 146 80 146 86C146 90 142 93 137 93H116C111 93 108 90 108 86Z" opacity="0.7"/>
+          <path d="M58 34L62 42L70 46L62 50L58 58L54 50L46 46L54 42L58 34Z" opacity="0.55"/>
+        </g>
+      </svg>`;
+    return;
+  }
+
+  if (skin === 'sakura') {
+    slot.innerHTML = `
+      <svg class="banner-decor-svg" width="220" height="140" viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute; top:0; right:0; pointer-events:none; opacity:0.34;">
+        <g stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M220 22C184 34 152 46 112 64"/>
+          <path d="M178 36C166 24 156 16 142 10"/>
+          <circle cx="144" cy="48" r="7" opacity="0.8"/>
+          <circle cx="154" cy="54" r="6" opacity="0.7"/>
+          <circle cx="136" cy="56" r="6" opacity="0.7"/>
+          <circle cx="145" cy="54" r="2.2"/>
+          <circle cx="186" cy="24" r="5.5" opacity="0.75"/>
+          <circle cx="194" cy="30" r="5" opacity="0.65"/>
+          <path d="M88 32C94 28 100 32 96 38C92 42 84 36 88 32Z" opacity="0.6"/>
+          <path d="M120 92C125 88 131 92 127 97C123 101 116 96 120 92Z" opacity="0.55"/>
+        </g>
+      </svg>`;
+    return;
+  }
+
+  if (skin === 'ocean') {
+    slot.innerHTML = `
+      <svg class="banner-decor-svg" width="220" height="140" viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute; top:0; right:0; pointer-events:none; opacity:0.32;">
+        <g stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+          <path d="M84 82C104 72 124 92 144 82C164 72 184 92 204 82C212 78 216 79 220 81"/>
+          <path d="M98 98C118 88 138 108 158 98C178 88 198 108 220 97" opacity="0.75"/>
+          <circle cx="174" cy="34" r="14" opacity="0.7"/>
+          <path d="M174 12V16M174 52V56M152 34H156M192 34H196M158 18L161 21M187 47L190 50M190 18L187 21M161 47L158 50" opacity="0.6"/>
+          <circle cx="122" cy="48" r="4" opacity="0.5"/>
+          <circle cx="136" cy="34" r="2.5" opacity="0.45"/>
+        </g>
+      </svg>`;
+    return;
+  }
+
+  if (skin === 'midautumn') {
+    slot.innerHTML = `
+      <svg class="banner-decor-svg" width="220" height="140" viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute; top:0; right:0; pointer-events:none; opacity:0.34;">
+        <g stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+          <circle cx="164" cy="46" r="24"/>
+          <circle cx="164" cy="46" r="32" stroke-dasharray="3 5" opacity="0.55"/>
+          <path d="M112 78C112 73 117 69 122 70C125 65 133 65 136 70C141 69 146 73 146 78C146 82 143 85 138 85H119C115 85 112 82 112 78Z" opacity="0.7"/>
+          <path d="M74 30L76.5 36L82.5 38.5L76.5 41L74 47L71.5 41L65.5 38.5L71.5 36L74 30Z" opacity="0.6"/>
+          <circle cx="104" cy="24" r="2" opacity="0.6"/>
+        </g>
+      </svg>`;
+    return;
+  }
+
+  if (skin === 'mono') {
+    slot.innerHTML = `
+      <svg class="banner-decor-svg" width="220" height="140" viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute; top:0; right:0; pointer-events:none; opacity:0.22;">
+        <g stroke="currentColor" stroke-width="1.2">
+          <circle cx="176" cy="44" r="34"/>
+          <circle cx="176" cy="44" r="20"/>
+          <line x1="120" y1="44" x2="220" y2="44"/>
+          <line x1="176" y1="0" x2="176" y2="100"/>
+        </g>
+      </svg>`;
+    return;
+  }
+
+  slot.innerHTML = '';
 }
 
 function renderSidebarFestiveDecor(skin) {
@@ -130,37 +237,22 @@ function renderSidebarFestiveDecor(skin) {
     box.style.display = 'block';
     box.innerHTML = `
       <div class="decor-xmas-card">
-        <svg class="decor-xmas-tree" viewBox="0 0 110 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- 雪地 -->
-          <ellipse cx="55" cy="112" rx="44" ry="7" fill="rgba(255,255,255,0.22)"/>
-          <!-- 树干 -->
-          <rect x="48" y="94" width="14" height="16" rx="3" fill="#78350F"/>
-          <!-- 三层松树 -->
-          <path d="M55 44L17 96H93L55 44Z" fill="#15803D"/>
-          <path d="M55 28L24 72H86L55 28Z" fill="#16A34A"/>
-          <path d="M55 14L33 48H77L55 14Z" fill="#22C55E"/>
-          <!-- 顶部星星 -->
-          <path class="decor-twinkle" d="M55 2L58.2 9.2L66 10L60 15.2L61.8 23L55 19L48.2 23L50 15.2L44 10L51.8 9.2L55 2Z" fill="#FBBF24"/>
-          <!-- 彩灯装饰球 -->
-          <circle class="decor-twinkle" cx="46" cy="40" r="3.4" fill="#EF4444"/>
-          <circle class="decor-twinkle d2" cx="64" cy="44" r="3.2" fill="#FDE047"/>
-          <circle class="decor-twinkle d3" cx="38" cy="64" r="3.6" fill="#38BDF8"/>
-          <circle class="decor-twinkle" cx="58" cy="62" r="3.6" fill="#EF4444"/>
-          <circle class="decor-twinkle d2" cx="72" cy="68" r="3.2" fill="#FBBF24"/>
-          <circle class="decor-twinkle d3" cx="32" cy="86" r="3.8" fill="#FDE047"/>
-          <circle class="decor-twinkle" cx="52" cy="84" r="3.8" fill="#F43F5E"/>
-          <circle class="decor-twinkle d2" cx="76" cy="88" r="3.6" fill="#38BDF8"/>
-          <!-- 礼物盒 -->
-          <rect x="20" y="98" width="16" height="13" rx="2.5" fill="#DC2626"/>
-          <rect x="26.5" y="98" width="3" height="13" fill="#FDE047"/>
-          <rect x="20" y="103" width="16" height="2.8" fill="#FDE047"/>
-          <rect x="75" y="100" width="14" height="11" rx="2.5" fill="#F59E0B"/>
-          <rect x="80.8" y="100" width="2.6" height="11" fill="#FEF3C7"/>
+        <svg class="decor-xmas-tree" width="56" height="64" viewBox="0 0 56 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path class="decor-twinkle" d="M28 4L30.2 9.4L36 10L31.6 13.8L32.8 19.5L28 16.5L23.2 19.5L24.4 13.8L20 10L25.8 9.4L28 4Z" fill="#D4A853"/>
+          <path d="M28 15L15 31H41L28 15Z" fill="#2E5A44"/>
+          <path d="M28 24L11 43H45L28 24Z" fill="#234836"/>
+          <path d="M28 34L8 54H48L28 34Z" fill="#1B3A2B"/>
+          <rect x="25" y="54" width="6" height="6" rx="1.5" fill="#7A5638"/>
+          <circle class="decor-twinkle" cx="24" cy="27" r="1.6" fill="#E6C27A"/>
+          <circle class="decor-twinkle d2" cx="33" cy="36" r="1.8" fill="#C94A4A"/>
+          <circle class="decor-twinkle d3" cx="21" cy="44" r="1.8" fill="#E6C27A"/>
+          <circle cx="35" cy="49" r="1.6" fill="#F8FAFC"/>
+          <circle cx="11" cy="21" r="1.2" fill="#D4A853" opacity="0.6"/>
+          <circle cx="45" cy="25" r="1.2" fill="#D4A853" opacity="0.6"/>
         </svg>
         <div class="decor-xmas-text">
           <div class="decor-xmas-title">Merry Christmas</div>
           <div class="decor-xmas-sub">冬日暖光 · 教研生辉</div>
-          <div class="decor-xmas-icons">🎅 🦌 🎁 ❄️</div>
         </div>
       </div>`;
     return;
@@ -205,33 +297,27 @@ function renderSidebarFestiveDecor(skin) {
     box.style.display = 'block';
     box.innerHTML = `
       <div class="decor-sakura-card">
-        <svg class="decor-sakura-svg" viewBox="0 0 110 92" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- 樱花枝干 -->
-          <path d="M6 76C26 60 48 44 98 22" stroke="#9D4B63" stroke-width="4" stroke-linecap="round"/>
-          <path d="M40 53C50 40 60 32 72 16" stroke="#9D4B63" stroke-width="2.6" stroke-linecap="round"/>
-          <!-- 樱花朵 -->
+        <svg class="decor-sakura-svg" width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 52C20 42 36 30 56 18" stroke="#9D4B63" stroke-width="2" stroke-linecap="round"/>
+          <path d="M28 36C34 26 40 20 46 12" stroke="#9D4B63" stroke-width="1.6" stroke-linecap="round"/>
           <g class="decor-float">
-            <circle cx="34" cy="50" r="6" fill="#F9A8D4"/><circle cx="43" cy="54" r="6" fill="#F472B6"/>
-            <circle cx="39" cy="63" r="6" fill="#FBCFE8"/><circle cx="30" cy="60" r="6" fill="#F472B6"/>
-            <circle cx="36.5" cy="56.5" r="3" fill="#FDE047"/>
+            <circle cx="24" cy="34" r="4.5" fill="#F9A8D4"/>
+            <circle cx="31" cy="37" r="4.5" fill="#F472B6"/>
+            <circle cx="28" cy="44" r="4.5" fill="#FBCFE8"/>
+            <circle cx="21" cy="41" r="4.5" fill="#F472B6"/>
+            <circle cx="26" cy="39" r="2.2" fill="#FDE047"/>
           </g>
           <g class="decor-float d2">
-            <circle cx="68" cy="24" r="5.5" fill="#FBCFE8"/><circle cx="76" cy="28" r="5.5" fill="#F472B6"/>
-            <circle cx="72" cy="36" r="5.5" fill="#F9A8D4"/><circle cx="64" cy="32" r="5.5" fill="#EC4899"/>
-            <circle cx="70" cy="30" r="2.6" fill="#FDE047"/>
+            <circle cx="44" cy="18" r="4" fill="#FBCFE8"/>
+            <circle cx="50" cy="21" r="4" fill="#F472B6"/>
+            <circle cx="47" cy="27" r="4" fill="#F9A8D4"/>
+            <circle cx="41" cy="24" r="4" fill="#EC4899"/>
+            <circle cx="45.5" cy="22.5" r="1.9" fill="#FDE047"/>
           </g>
-          <g class="decor-float d3">
-            <circle cx="88" cy="48" r="4.5" fill="#FBCFE8"/><circle cx="94" cy="52" r="4.5" fill="#F9A8D4"/>
-            <circle cx="90" cy="57" r="4.5" fill="#F472B6"/><circle cx="90.5" cy="52.5" r="2" fill="#FDE047"/>
-          </g>
-          <!-- 飘落花瓣 -->
-          <ellipse cx="22" cy="28" rx="4.5" ry="2.4" transform="rotate(-25 22 28)" fill="#F9A8D4" opacity="0.85"/>
-          <ellipse cx="62" cy="72" rx="4" ry="2.2" transform="rotate(20 62 72)" fill="#F472B6" opacity="0.75"/>
         </svg>
         <div class="decor-xmas-text">
           <div class="decor-sakura-title">樱花春日</div>
           <div class="decor-xmas-sub">春风化雨 · 满径芬芳</div>
-          <div class="decor-xmas-icons">🌸 🌷 🍃 ✨</div>
         </div>
       </div>`;
     return;
@@ -241,24 +327,19 @@ function renderSidebarFestiveDecor(skin) {
     box.style.display = 'block';
     box.innerHTML = `
       <div class="decor-ocean-card">
-        <svg class="decor-ocean-svg" viewBox="0 0 110 92" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- 夏日暖阳 -->
-          <circle cx="84" cy="22" r="11" fill="#FBBF24" opacity="0.9"/>
-          <circle cx="84" cy="22" r="16" fill="#FBBF24" opacity="0.22"/>
-          <!-- 小帆船 -->
+        <svg class="decor-ocean-svg" width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="48" cy="15" r="6" fill="#FBBF24" opacity="0.88"/>
           <g class="decor-boat">
-            <path d="M46 22L46 56L26 56L46 22Z" fill="#F8FAFC"/>
-            <path d="M50 28L50 56L66 56L50 28Z" fill="#7DD3FC"/>
-            <path d="M22 59H72L65 69H29L22 59Z" fill="#0284C7"/>
+            <path d="M28 14L28 38L15 38L28 14Z" fill="#E0F2FE"/>
+            <path d="M31 19L31 38L42 38L31 19Z" fill="#7DD3FC"/>
+            <path d="M12 40H46L41 47H17L12 40Z" fill="#0284C7"/>
           </g>
-          <!-- 双层海浪 -->
-          <path d="M4 72C18 65 32 79 48 72C64 65 78 79 94 72C100 69 105 70 108 72V88H4V72Z" fill="#06B6D4" opacity="0.65"/>
-          <path d="M4 79C20 73 34 85 52 79C70 73 84 85 108 79V90H4V79Z" fill="#0284C7" opacity="0.85"/>
+          <path d="M4 50C14 45 24 55 34 50C44 45 52 55 60 50" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+          <path d="M8 56C18 52 28 60 38 56C48 52 54 58 60 56" stroke="#06B6D4" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
         </svg>
         <div class="decor-xmas-text">
           <div class="decor-ocean-title">夏日海洋</div>
           <div class="decor-xmas-sub">扬帆学海 · 乘风破浪</div>
-          <div class="decor-xmas-icons">⛵ 🌊 🐚 ☀️</div>
         </div>
       </div>`;
     return;
@@ -268,24 +349,17 @@ function renderSidebarFestiveDecor(skin) {
     box.style.display = 'block';
     box.innerHTML = `
       <div class="decor-moon-card">
-        <svg class="decor-moon-svg" viewBox="0 0 110 92" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- 满月与月晕 -->
-          <circle cx="52" cy="40" r="28" fill="#FBBF24" opacity="0.18"/>
-          <circle cx="52" cy="40" r="21" fill="#FDE68A"/>
-          <!-- 玉兔剪影 -->
-          <path d="M48 48C45 48 43 45.5 44 42.5C44.8 40 47.5 39 50 39.5C49 35 49.5 30 51.5 29C53 28.5 53.5 33 52.8 38C54.5 33.5 56.5 30.5 58 31.5C59 32.5 57.5 36.5 55.5 40C58.5 41 60.5 44 59.5 47C58.8 49.2 55 50 51 50C49.5 50 48.5 49 48 48Z" fill="#B45309" opacity="0.72"/>
-          <!-- 祥云 -->
-          <path d="M12 66C12 62 16 59 20 60C22 56 28 56 31 60C35 59 39 62 39 66C39 69 36 71 33 71H17C14 71 12 69 12 66Z" fill="#F59E0B" opacity="0.45"/>
-          <path d="M68 62C68 59 71 57 75 57.5C77 54.5 82 54.5 84 57.5C87 57 91 59.5 91 62.5C91 65 89 67 86 67H72C69.5 67 68 65 68 62Z" fill="#FDE68A" opacity="0.5"/>
-          <!-- 桂花点缀 -->
-          <circle class="decor-twinkle" cx="22" cy="24" r="2.2" fill="#FBBF24"/>
-          <circle class="decor-twinkle d2" cx="88" cy="28" r="2.6" fill="#FDE68A"/>
-          <circle class="decor-twinkle d3" cx="94" cy="44" r="1.8" fill="#FBBF24"/>
+        <svg class="decor-moon-svg" width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="28" r="18" fill="#FBBF24" opacity="0.16"/>
+          <circle cx="32" cy="28" r="13" fill="#FDE68A"/>
+          <path d="M29 33C27 33 26 31.4 26.8 29.6C27.4 28 29.2 27.4 30.8 27.8C30.2 25 30.6 22 32 21.4C33 21 33.4 23.8 32.8 27C34 24.2 35.4 22.4 36.4 23C37 23.6 36 26.2 34.8 28.4C36.6 29 38 31 37.2 32.8C36.8 34.2 34.2 34.6 31.6 34.6C30.4 34.6 29.6 34 29 33Z" fill="#B45309" opacity="0.75"/>
+          <path d="M10 47C10 44.5 12.5 42.5 15.2 43C16.8 40.5 20.8 40.5 22.6 43C25.2 42.5 27.8 44.5 27.8 47C27.8 49 26 50.5 23.8 50.5H13.5C11.5 50.5 10 49 10 47Z" fill="#F59E0B" opacity="0.48"/>
+          <circle class="decor-twinkle" cx="14" cy="18" r="1.5" fill="#FBBF24"/>
+          <circle class="decor-twinkle d2" cx="52" cy="22" r="1.8" fill="#FDE68A"/>
         </svg>
         <div class="decor-xmas-text">
           <div class="decor-moon-title">中秋桂月</div>
           <div class="decor-xmas-sub">丹桂飘香 · 花好月圆</div>
-          <div class="decor-xmas-icons">🌕 🐇 🥮 ✨</div>
         </div>
       </div>`;
     return;
@@ -571,7 +645,7 @@ function getLocalDateStr(d = new Date()) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-// Markdown 转纯文本摘要（去除图片、表格竖线、标记符号与多余空白）
+// Markdown 转纯文本摘要（去除图片、表格竖线、标记符号、装饰性 Emoji 与多余空白）
 function toPlainText(md, maxLen = 110) {
   return String(md || '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
@@ -580,6 +654,7 @@ function toPlainText(md, maxLen = 110) {
     .replace(/^\s*-{3,}\s*$/gm, '')
     .replace(/^\s*(?:[-*+]|\d+\.)\s+/gm, '')
     .replace(/[#*`>|_~]/g, '')
+    .replace(/[\u2600-\u27BF\uFE0F\u200D]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, maxLen);

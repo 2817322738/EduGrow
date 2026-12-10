@@ -8,6 +8,8 @@
     }
 
     .hero-card {
+      position: relative;
+      overflow: hidden;
       background: var(--hero-bg);
       border: 1px solid var(--hero-border);
       border-radius: var(--radius-xl);
@@ -18,6 +20,26 @@
       gap: 20px;
       box-shadow: var(--shadow-soft);
       backdrop-filter: blur(12px);
+    }
+
+    .hero-decor-slot {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      color: var(--accent-primary);
+      z-index: 0;
+    }
+
+    .hero-greeting,
+    .quick-capture {
+      position: relative;
+      z-index: 1;
+    }
+
+    .ui-line-icon {
+      color: var(--accent-primary);
+      flex-shrink: 0;
+      vertical-align: -2px;
     }
 
     .hero-greeting h2 {
@@ -2660,26 +2682,26 @@
       flex-shrink: 0;
     }
 
-    /* 圣诞树挂件卡片 */
+    /* 圣诞树挂件卡片（极简北欧风） */
     .decor-xmas-card {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
+      gap: 12px;
+      padding: 10px 14px;
       border-radius: var(--radius-md);
-      background: linear-gradient(135deg, rgba(21, 128, 61, 0.22) 0%, rgba(185, 28, 28, 0.18) 100%);
-      border: 1px solid rgba(251, 191, 36, 0.28);
+      background: linear-gradient(135deg, rgba(27, 58, 43, 0.28) 0%, rgba(212, 168, 83, 0.1) 100%);
+      border: 1px solid rgba(212, 168, 83, 0.26);
       box-shadow: var(--shadow-soft);
     }
     :root[data-theme="light"] .decor-xmas-card {
-      background: linear-gradient(135deg, #ECFDF5 0%, #FEF2F2 100%);
-      border-color: #FDE68A;
+      background: linear-gradient(135deg, #FBF8F1 0%, #F4F7F4 100%);
+      border-color: #E5DEC9;
     }
     .decor-xmas-tree {
-      width: 68px;
-      height: 74px;
+      width: 56px;
+      height: 64px;
       flex-shrink: 0;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.2));
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.16));
     }
     .decor-xmas-text {
       display: flex;
