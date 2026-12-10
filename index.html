@@ -40,9 +40,10 @@
   <!-- Supabase 云端数据库与实时同步 SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 模块化样式表引用 (纯静态无构建，带版本号防移动端缓存旧样式) -->
-  <link rel="stylesheet" href="css/theme.css?v=20261210k">
-  <link rel="stylesheet" href="css/layout.css?v=20261210k">
-  <link rel="stylesheet" href="css/components.css?v=20261210k">
+  <link rel="stylesheet" href="css/theme.css?v=20261210l">
+  <link rel="stylesheet" href="css/layout.css?v=20261210l">
+  <link rel="stylesheet" href="css/components.css?v=20261210l">
+  <link rel="stylesheet" href="css/skins.css?v=20261210l">
 </head>
 <body>
   <!-- 节日皮肤轻氛围层（雪花 / 金色星芒，纯视觉不阻挡点击） -->
@@ -152,42 +153,12 @@
           <i class="fa-solid fa-cloud" id="cloudIcon"></i>
         </button>
 
-        <!-- 节日皮肤切换按钮 -->
+        <!-- 节日皮肤切换按钮（菜单由 data/skins.js + js/skin-manager.js 自动生成） -->
         <div class="skin-switcher-wrap">
-          <button class="btn-theme-toggle" id="btnSkinToggle" onclick="toggleSkinMenu(event)" title="切换节日皮肤">
+          <button class="btn-theme-toggle" id="btnSkinToggle" onclick="toggleSkinMenu(event)" title="切换界面皮肤">
             <i class="fa-solid fa-palette" id="skinIcon"></i>
           </button>
-          <div class="skin-popover" id="skinPopover">
-            <div class="skin-popover-title">选择界面皮肤</div>
-            <button type="button" class="skin-opt active" data-skin="default" onclick="selectSkin('default')">
-              <span class="skin-swatch" style="background:linear-gradient(135deg,#6366F1,#EC4899);"></span>
-              <span>默认靛紫</span>
-            </button>
-            <button type="button" class="skin-opt" data-skin="christmas" onclick="selectSkin('christmas')">
-              <span class="skin-swatch" style="background:linear-gradient(135deg,#15803D,#DC2626,#F59E0B);"></span>
-              <span>圣诞冬韵</span>
-            </button>
-            <button type="button" class="skin-opt" data-skin="spring" onclick="selectSkin('spring')">
-              <span class="skin-swatch" style="background:linear-gradient(135deg,#DC2626,#E11D48,#F59E0B);"></span>
-              <span>新春雅韵</span>
-            </button>
-            <button type="button" class="skin-opt" data-skin="sakura" onclick="selectSkin('sakura')">
-              <span class="skin-swatch" style="background:linear-gradient(135deg,#EC4899,#F9A8D4);"></span>
-              <span>樱花春日</span>
-            </button>
-            <button type="button" class="skin-opt" data-skin="ocean" onclick="selectSkin('ocean')">
-              <span class="skin-swatch" style="background:linear-gradient(135deg,#0284C7,#14B8A6);"></span>
-              <span>夏日海洋</span>
-            </button>
-            <button type="button" class="skin-opt" data-skin="midautumn" onclick="selectSkin('midautumn')">
-              <span class="skin-swatch" style="background:linear-gradient(135deg,#1E1B4B,#F59E0B);"></span>
-              <span>中秋桂月</span>
-            </button>
-            <button type="button" class="skin-opt" data-skin="mono" onclick="selectSkin('mono')">
-              <span class="skin-swatch" style="background:linear-gradient(135deg,#18181B 50%,#F4F4F5 50%);"></span>
-              <span>极简黑白</span>
-            </button>
-          </div>
+          <div class="skin-popover" id="skinPopover"></div>
         </div>
 
         <!-- 亮暗主题切换按钮 -->
@@ -942,22 +913,24 @@
   </div>
 
   <!-- 业务数据与默认配置 (与程序逻辑分离) -->
-  <script src="data/default-categories.js?v=20261210k"></script>
-  <script src="data/default-notes.js?v=20261210k"></script>
-  <script src="data/default-gallery.js?v=20261210k"></script>
+  <script src="data/default-categories.js?v=20261210l"></script>
+  <script src="data/default-notes.js?v=20261210l"></script>
+  <script src="data/default-gallery.js?v=20261210l"></script>
+  <script src="data/skins.js?v=20261210l"></script>
 
   <!-- 模块化核心逻辑引擎 -->
-  <script src="js/state.js?v=20261210k"></script>
-  <script src="js/cloud-sync.js?v=20261210k"></script>
-  <script src="js/categories.js?v=20261210k"></script>
-  <script src="js/notes.js?v=20261210k"></script>
-  <script src="js/image-handler.js?v=20261210k"></script>
-  <script src="js/gallery.js?v=20261210k"></script>
-  <script src="js/dashboard.js?v=20261210k"></script>
-  <script src="js/prep.js?v=20261210k"></script>
-  <script src="js/feedback.js?v=20261210k"></script>
-  <script src="js/todo.js?v=20261210k"></script>
-  <script src="js/app.js?v=20261210k"></script>
+  <script src="js/state.js?v=20261210l"></script>
+  <script src="js/skin-manager.js?v=20261210l"></script>
+  <script src="js/cloud-sync.js?v=20261210l"></script>
+  <script src="js/categories.js?v=20261210l"></script>
+  <script src="js/notes.js?v=20261210l"></script>
+  <script src="js/image-handler.js?v=20261210l"></script>
+  <script src="js/gallery.js?v=20261210l"></script>
+  <script src="js/dashboard.js?v=20261210l"></script>
+  <script src="js/prep.js?v=20261210l"></script>
+  <script src="js/feedback.js?v=20261210l"></script>
+  <script src="js/todo.js?v=20261210l"></script>
+  <script src="js/app.js?v=20261210l"></script>
 
 </body>
 </html>

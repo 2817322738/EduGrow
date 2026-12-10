@@ -26,23 +26,30 @@
 ├── supabase_setup.sql      # Supabase 云数据库初始化与 RLS 权限放通脚本
 │
 ├── css/                    # 样式模块（解耦后）
-│   ├── theme.css           # 亮暗色变量、CSS Tokens、色系定义
+│   ├── theme.css           # 默认亮暗色基础变量与全局 Tokens
+│   ├── skins.css           # 独立皮肤样式表（各节日/主题深亮色变量、氛围动画与侧栏装饰）
 │   ├── layout.css          # 侧边栏、顶栏、主工作区、抽屉与自适应响应式布局
-│   └── components.css      # 笔记卡片(含7种温和底色)、弹窗、工具栏、画册排版、灯箱
+│   └── components.css      # 笔记卡片、弹窗、工具栏、画册、授课准备、To Do 与学情反馈组件
 │
 ├── js/                     # 业务与逻辑模块（解耦后）
 │   ├── app.js              # 应用初始化生命周期与全局事件调度
-│   ├── state.js            # 响应式状态管理（state、galleryState、读写持久化）
+│   ├── state.js            # 响应式状态管理（state、读写持久化、演示模式、通用工具）
+│   ├── skin-manager.js     # 独立皮肤切换引擎（根据 data/skins.js 自动渲染菜单与装饰）
 │   ├── cloud-sync.js       # Supabase 连接、拉取、推送与 Realtime 广播监听
-│   ├── notes.js            # 笔记增删改查、标签过滤、搜索、颜色切换与删除黑名单
+│   ├── notes.js            # 笔记增删改查、置顶、标签过滤、智能搜索与颜色切换
 │   ├── categories.js       # 板块管理、增删改查、排序与关联笔记安全迁移
 │   ├── gallery.js          # 课本图文全景画册渲染、一栏一栏管理与全屏灯箱交互
+│   ├── dashboard.js        # 首页仪表盘（问候语、快速记一笔、置顶常用、今日温故）
+│   ├── prep.js             # 授课准备模块（双模式季度课表、下次课倒计时、清单与备忘录）
+│   ├── feedback.js         # 课后学情反馈生成器（1对1私聊 + 班级群总结 + 自定义标签库）
+│   ├── todo.js             # To Do 日程待办模块（DDL 月历、最优先提醒、链接与备注）
 │   └── image-handler.js    # Canvas 前端智能压缩、剪贴板 Ctrl+V 捕获与拖拽上传
 │
 ├── data/                   # 预置业务数据与配置参数（解耦后）
 │   ├── default-notes.js    # 预置教学微笔记数据（口播稿、绘本教学等）
 │   ├── default-gallery.js  # 课本全景图文画册默认栏目配置
-│   └── default-categories.js # 初始板块配置
+│   ├── default-categories.js # 初始板块配置
+│   └── skins.js            # 独立皮肤配置表（新增/下线皮肤只改此文件 + css/skins.css）
 │
 └── 课本介绍/               # 静态资源与图片素材
     ├── optimized/          # 前端高保真轻量 WebP 图片（单图 60~120KB，禁止直接内嵌几十万字符 Base64）
