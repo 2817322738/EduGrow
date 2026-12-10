@@ -566,99 +566,37 @@
 }
 
 .decor-spring-card {
-  padding: 10px 12px 12px;
-  border-radius: var(--radius-md);
-  background: linear-gradient(155deg, rgba(153, 27, 27, 0.28) 0%, rgba(120, 53, 15, 0.18) 100%);
-  border: 1px solid rgba(251, 191, 36, 0.34);
-  box-shadow: var(--shadow-soft);
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(153, 27, 27, 0.24) 0%, rgba(212, 168, 83, 0.1) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  box-shadow: var(--shadow-soft);
 }
 :root[data-theme="light"] .decor-spring-card {
-  background: linear-gradient(155deg, #FFF1F2 0%, #FEF3C7 100%);
-  border-color: #FCD34D;
+  background: linear-gradient(135deg, #FFF5F5 0%, #FFFBEB 100%);
+  border-color: #FDE68A;
 }
-.decor-spring-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+.decor-spring-svg {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.16));
 }
 .decor-lantern {
-  width: 24px;
-  height: 32px;
-  flex-shrink: 0;
-  transform-origin: top center;
+  transform-origin: 32px 6px;
 }
-.decor-lantern.sway-l { animation: lanternSway 3.4s ease-in-out infinite; }
-.decor-lantern.sway-r { animation: lanternSway 3.4s ease-in-out infinite reverse; }
+.decor-lantern.sway-l { animation: lanternSway 3.6s ease-in-out infinite; }
 @keyframes lanternSway {
-  0%, 100% { transform: rotate(-6deg); }
-  50% { transform: rotate(6deg); }
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
 }
-.decor-hengpi {
-  background: linear-gradient(180deg, #DC2626 0%, #991B1B 100%);
-  color: #FDE68A;
-  border: 1px solid rgba(251, 191, 36, 0.7);
-  border-radius: 5px;
-  padding: 3px 14px;
-  font-size: 0.78rem;
+.decor-spring-title {
+  font-size: 0.84rem;
   font-weight: 800;
-  letter-spacing: 0.24em;
-  text-indent: 0.24em;
-  box-shadow: 0 3px 8px rgba(153, 27, 27, 0.32);
-}
-.decor-spring-body {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0 4px;
-}
-.decor-couplet {
-  writing-mode: vertical-rl;
-  background: linear-gradient(180deg, #DC2626 0%, #991B1B 100%);
-  color: #FDE68A;
-  border: 1px solid rgba(251, 191, 36, 0.65);
-  border-radius: 5px;
-  padding: 7px 5px;
-  font-size: 0.73rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  line-height: 1.1;
-  box-shadow: 0 3px 8px rgba(153, 27, 27, 0.28);
-}
-.decor-fu-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-.decor-fu {
-  width: 44px;
-  height: 44px;
-  background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);
-  border: 1.5px solid #FBBF24;
-  border-radius: 6px;
-  transform: rotate(45deg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.35);
-}
-.decor-fu span {
-  transform: rotate(-45deg);
-  color: #FDE68A;
-  font-size: 1.15rem;
-  font-weight: 800;
-  line-height: 1;
-}
-.decor-spring-wish {
-  font-size: 0.72rem;
-  font-weight: 700;
   color: var(--accent-primary);
-  letter-spacing: 0.1em;
 }
 
 .decor-sakura-card,

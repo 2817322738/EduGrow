@@ -76,32 +76,24 @@ const SKIN_REGISTRY = [
       </svg>`,
     sidebarHtml: `
       <div class="decor-spring-card">
-        <div class="decor-spring-top">
-          <svg class="decor-lantern sway-l" viewBox="0 0 28 38" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <line x1="14" y1="0" x2="14" y2="6" stroke="#FBBF24" stroke-width="2"/>
-            <rect x="10" y="5" width="8" height="3" rx="1" fill="#F59E0B"/>
-            <ellipse cx="14" cy="17" rx="11" ry="10" fill="#DC2626"/>
-            <ellipse cx="14" cy="17" rx="5.5" ry="10" stroke="#FBBF24" stroke-width="1" opacity="0.65"/>
-            <rect x="10" y="26" width="8" height="3" rx="1" fill="#F59E0B"/>
-            <line x1="14" y1="29" x2="14" y2="37" stroke="#FBBF24" stroke-width="2"/>
-          </svg>
-          <div class="decor-hengpi">桃李芬芳</div>
-          <svg class="decor-lantern sway-r" viewBox="0 0 28 38" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <line x1="14" y1="0" x2="14" y2="6" stroke="#FBBF24" stroke-width="2"/>
-            <rect x="10" y="5" width="8" height="3" rx="1" fill="#F59E0B"/>
-            <ellipse cx="14" cy="17" rx="11" ry="10" fill="#DC2626"/>
-            <ellipse cx="14" cy="17" rx="5.5" ry="10" stroke="#FBBF24" stroke-width="1" opacity="0.65"/>
-            <rect x="10" y="26" width="8" height="3" rx="1" fill="#F59E0B"/>
-            <line x1="14" y1="29" x2="14" y2="37" stroke="#FBBF24" stroke-width="2"/>
-          </svg>
-        </div>
-        <div class="decor-spring-body">
-          <div class="decor-couplet">三尺讲台育桃李</div>
-          <div class="decor-fu-wrap">
-            <div class="decor-fu"><span>福</span></div>
-            <div class="decor-spring-wish">新春大吉</div>
-          </div>
-          <div class="decor-couplet">四季耕耘满园春</div>
+        <svg class="decor-spring-svg" width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g class="decor-lantern sway-l">
+            <line x1="32" y1="4" x2="32" y2="11" stroke="#D4A853" stroke-width="1.8" stroke-linecap="round"/>
+            <rect x="25" y="10" width="14" height="4" rx="1.5" fill="#D4A853"/>
+            <ellipse cx="32" cy="28" rx="16" ry="14" fill="#B91C1C"/>
+            <ellipse cx="32" cy="28" rx="8.5" ry="14" stroke="#E6C27A" stroke-width="1.2" opacity="0.7"/>
+            <line x1="32" y1="14" x2="32" y2="42" stroke="#E6C27A" stroke-width="1" opacity="0.55"/>
+            <rect x="26" y="41" width="12" height="3.5" rx="1.2" fill="#D4A853"/>
+            <line x1="32" y1="45" x2="32" y2="57" stroke="#D4A853" stroke-width="1.8" stroke-linecap="round"/>
+            <line x1="28.5" y1="46" x2="27" y2="54" stroke="#D4A853" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+            <line x1="35.5" y1="46" x2="37" y2="54" stroke="#D4A853" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+          </g>
+          <circle cx="11" cy="20" r="1.4" fill="#E6C27A" opacity="0.65"/>
+          <circle cx="53" cy="24" r="1.4" fill="#E6C27A" opacity="0.65"/>
+        </svg>
+        <div class="decor-xmas-text">
+          <div class="decor-spring-title">新春大吉</div>
+          <div class="decor-xmas-sub">桃李芬芳 · 岁启新章</div>
         </div>
       </div>`
   },
