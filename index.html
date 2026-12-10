@@ -44,7 +44,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 模块化样式表引用 (纯静态无构建，带版本号防移动端缓存旧样式) -->
   <link rel="stylesheet" href="css/theme.css?v=20261210n">
-  <link rel="stylesheet" href="css/layout.css?v=20261210n">
+  <link rel="stylesheet" href="css/layout.css?v=20261210t">
   <link rel="stylesheet" href="css/components.css?v=20261210r">
   <link rel="stylesheet" href="css/skins.css?v=20261210n">
 </head>
@@ -118,14 +118,27 @@
     <div class="sidebar-festive-decor" id="sidebarFestiveDecor" aria-hidden="true"></div>
 
     <div class="sidebar-footer">
-      <div class="sync-status-indicator" onclick="openSyncModal()" title="点击配置或查看云同步状态">
-        <div class="sync-dot offline" id="syncDot"></div>
-        <span id="syncStatusText">本地离线存储</span>
+      <div class="sidebar-footer-row">
+        <div class="sync-status-indicator" onclick="openSyncModal()" title="点击配置或查看云同步状态">
+          <div class="sync-dot offline" id="syncDot"></div>
+          <span id="syncStatusText">本地离线存储</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-icon" onclick="exportData()" title="导出数据备份"><i class="fa-solid fa-download"></i></button>
+          <button class="btn-icon" onclick="importDataClick()" title="导入备份数据"><i class="fa-solid fa-upload"></i></button>
+          <input type="file" id="importFileInput" style="display:none;" accept=".json" onchange="handleImportFile(event)">
+        </div>
       </div>
-      <div style="display:flex; gap:8px;">
-        <button class="btn-icon" onclick="exportData()" title="导出数据备份"><i class="fa-solid fa-download"></i></button>
-        <button class="btn-icon" onclick="importDataClick()" title="导入备份数据"><i class="fa-solid fa-upload"></i></button>
-        <input type="file" id="importFileInput" style="display:none;" accept=".json" onchange="handleImportFile(event)">
+      <div class="sidebar-version-bar">
+        <span class="app-version-tag" id="appVersionTag" title="当前页面版本号（核对手机与电脑是否一致）">v12.10-t</span>
+        <div class="sidebar-version-actions">
+          <button type="button" class="btn-footer-mini" id="btnManualSync" onclick="manualSyncNow()" title="立即与云端双向同步">
+            <i class="fa-solid fa-arrows-rotate"></i> 立即同步
+          </button>
+          <button type="button" class="btn-footer-mini" onclick="forceRefreshApp()" title="绕过手机缓存强制拉取最新网页">
+            <i class="fa-solid fa-bolt"></i> 刷新最新版
+          </button>
+        </div>
       </div>
     </div>
   </aside>
@@ -947,7 +960,7 @@
   <!-- 模块化核心逻辑引擎 -->
   <script src="js/state.js?v=20261210n"></script>
   <script src="js/skin-manager.js?v=20261210n"></script>
-  <script src="js/cloud-sync.js?v=20261210s"></script></script>
+  <script src="js/cloud-sync.js?v=20261210t"></script></script>
   <script src="js/categories.js?v=20261210n"></script>
   <script src="js/notes.js?v=20261210n"></script>
   <script src="js/image-handler.js?v=20261210n"></script>
@@ -958,7 +971,7 @@
   <script src="js/trial-lesson.js?v=20261210s"></script>
   <script src="js/feedback.js?v=20261210n"></script>
   <script src="js/todo.js?v=20261210n"></script>
-  <script src="js/app.js?v=20261210q"></script>
+  <script src="js/app.js?v=20261210t"></script>
 
 </body>
 </html>

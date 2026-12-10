@@ -475,3 +475,40 @@ const SYNC_CLIENT_ID = 'client-' + Math.random().toString(36).slice(2, 10);
       closeSyncModal();
       showToast('已断开云同步，恢复本地存储模式');
     }
+
+    // 手动触发一次云端双向同步（拉取最新云端数据并合并推送）
+    async function manualSyncNow() {
+      if (!state.cloud.enabled || !state.cloud.url || !state.cloud.key) {
+        openSyncModal();
+        showToast('请先连接 Supabase 云同步');
+        return;
+      }
+      const btn = document.getElementById('btnManualSync');
+      if (btn) btn.classList.add('is-spinning');
+      try {
+        await initSupabaseSync();
+        showToast('已完成云端双向同步');
+      } catch (e) {
+        showToast('云端同步失败，请检查网络连接');
+      } finally {
+        if (btn) btn.classList.remove('is-spinning');
+      }
+    }
+
+    // 强制绕过手机/浏览器缓存加载最新页面（保留当前视图 hash）
+    async function forceRefreshApp() {
+      showToast('正在拉取最新版页面…');
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+      } catch (e) {}
+      const url = new URL(window.location.href);
+      url.searchParams.set('_v', String(Date.now()));
+      window.location.replace(url.toString());
+    }

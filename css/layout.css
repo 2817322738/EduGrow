@@ -283,13 +283,78 @@
     }
 
     .sidebar-footer {
-      padding: 14px 18px;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
       border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .sidebar-footer-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.78rem;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .sidebar-version-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .app-version-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
       color: var(--text-dim);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .sidebar-version-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-footer-mini {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      min-height: 28px;
+      transition: all 0.16s ease;
+    }
+
+    .btn-footer-mini:hover {
+      border-color: var(--border-accent);
+      color: var(--text-main);
+    }
+
+    .btn-footer-mini.is-spinning i {
+      animation: spin360 0.8s linear infinite;
+    }
+
+    @keyframes spin360 {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
     .sync-status-indicator {
