@@ -469,6 +469,9 @@ function updateMarkdownPreview() {
       };
 
       document.getElementById('detailModal').classList.add('active');
+      if (typeof pushViewHistory === 'function' && typeof getCurrentActiveViewName === 'function') {
+        pushViewHistory(getCurrentActiveViewName(), 'detail');
+      }
     }
 
     function closeDetailModal() {

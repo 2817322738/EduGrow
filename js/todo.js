@@ -80,8 +80,8 @@ function openTodoView() {
 
   try {
     localStorage.setItem('edugrow_active_view', 'todo');
-    if (window.location.hash !== '#todo' && window.history && window.history.replaceState) {
-      window.history.replaceState(null, '', '#todo');
+    if (typeof pushViewHistory === 'function') {
+      pushViewHistory('todo');
     }
   } catch (e) {}
 

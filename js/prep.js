@@ -85,8 +85,8 @@ function openPrepView() {
 
   try {
     localStorage.setItem('edugrow_active_view', 'prep');
-    if (window.location.hash !== '#prep' && window.history && window.history.replaceState) {
-      window.history.replaceState(null, '', '#prep');
+    if (typeof pushViewHistory === 'function') {
+      pushViewHistory('prep');
     }
   } catch (e) {}
 
@@ -120,8 +120,8 @@ function showNotesView() {
 
   try {
     localStorage.setItem('edugrow_active_view', 'notes');
-    if (window.location.hash !== '#notes' && window.history && window.history.replaceState) {
-      window.history.replaceState(null, '', '#notes');
+    if (typeof pushViewHistory === 'function') {
+      pushViewHistory('notes');
     }
   } catch (e) {}
   if (typeof syncSearchBarContext === 'function') syncSearchBarContext('notes');

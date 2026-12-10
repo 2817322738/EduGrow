@@ -148,7 +148,7 @@ function init() {
     initTodoData();
   }
 
-  // 5. 渲染视图（默认进入独立「首页工作台」，或恢复刷新前所在页面）
+  // 5. 渲染视图（默认进入独立「首页工作台」，并初始化手机端返回栈，确保按返回键回到首页工作台而非直接退出）
   renderCategoriesNav();
   renderNotes();
   updateCategorySelectOptions();
@@ -160,16 +160,26 @@ function init() {
     localStorage.setItem('edugrow_active_view', 'home');
   }
 
+  // 先压入 #home 作为历史栈底层，即使从子页刷新后点返回也能回到首页工作台
+  try {
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({ view: 'home' }, '', '#home');
+    }
+  } catch (e) {}
+
+  const rawHash = (window.location.hash || '').replace('#', '').split('-')[0];
   const savedView = localStorage.getItem('edugrow_active_view');
-  if (typeof openTodoView === 'function' && (window.location.hash === '#todo' || savedView === 'todo')) {
+  if (typeof openTodoView === 'function' && (rawHash === 'todo' || savedView === 'todo')) {
     openTodoView();
-  } else if (typeof openPrepView === 'function' && (window.location.hash === '#prep' || savedView === 'prep')) {
+  } else if (typeof openPrepView === 'function' && (rawHash === 'prep' || savedView === 'prep')) {
     openPrepView();
-  } else if (window.location.hash === '#notes' || savedView === 'notes') {
+  } else if (rawHash === 'notes' || savedView === 'notes') {
     selectCategory(state.currentCategory || 'all');
   } else if (typeof openHomeView === 'function') {
     openHomeView();
   }
+
+  setupMobileBackNavigation();
 
   // 6. 绑定全局图片粘贴、拖拽与弹窗 Esc/遮罩关闭监听
   setupPasteAndDropListeners();
@@ -183,6 +193,78 @@ function init() {
       applyPresentationMode(true, false);
     }
   } catch (e) {}
+}
+
+// ==========================================
+// 手机端返回上一页 / 浏览器历史栈导航（返回到首页工作台或关闭弹窗，不直接退出）
+// ==========================================
+let isHandlingPopState = false;
+
+function getCurrentActiveViewName() {
+  if (typeof isTodoViewActive === 'function' && isTodoViewActive()) return 'todo';
+  if (typeof isPrepViewActive === 'function' && isPrepViewActive()) return 'prep';
+  if (typeof isHomeViewActive === 'function' && isHomeViewActive()) return 'home';
+  return 'notes';
+}
+
+function pushViewHistory(view, modalName) {
+  if (isHandlingPopState) return;
+  try {
+    if (!window.history || !window.history.pushState) return;
+    const targetHash = modalName ? `#${view}-${modalName}` : `#${view}`;
+    if (window.location.hash === targetHash) return;
+    window.history.pushState({ view, modal: modalName || '' }, '', targetHash);
+  } catch (e) {}
+}
+
+function closeOpenModalsForBack() {
+  const modalIds = [
+    'appLightboxModal',
+    'detailModal',
+    'textbookGalleryModal',
+    'feedbackModal',
+    'noteModal',
+    'courseModal',
+    'todoModal',
+    'categoryModal',
+    'manageCategoriesModal',
+    'syncModal'
+  ];
+  let closedAny = false;
+  modalIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.classList.contains('active')) {
+      el.classList.remove('active');
+      closedAny = true;
+    }
+  });
+  return closedAny;
+}
+
+function setupMobileBackNavigation() {
+  window.addEventListener('popstate', (event) => {
+    isHandlingPopState = true;
+    try {
+      const targetModal = event.state && event.state.modal;
+      if (!targetModal) {
+        closeOpenModalsForBack();
+      }
+      const rawHash = (window.location.hash || '').replace('#', '').split('-')[0];
+      const targetView = (event.state && event.state.view) || rawHash || 'home';
+
+      if (targetView === 'todo' && typeof openTodoView === 'function') {
+        openTodoView();
+      } else if (targetView === 'prep' && typeof openPrepView === 'function') {
+        openPrepView();
+      } else if (targetView === 'notes' && typeof selectCategory === 'function') {
+        selectCategory(state.currentCategory || 'all');
+      } else if (typeof openHomeView === 'function') {
+        openHomeView();
+      }
+    } finally {
+      isHandlingPopState = false;
+    }
+  });
 }
 
 // 页面加载完毕后启动

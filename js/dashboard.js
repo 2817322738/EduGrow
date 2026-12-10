@@ -33,8 +33,8 @@ function openHomeView() {
 
   try {
     localStorage.setItem('edugrow_active_view', 'home');
-    if (window.location.hash !== '#home' && window.history && window.history.replaceState) {
-      window.history.replaceState(null, '', '#home');
+    if (typeof pushViewHistory === 'function') {
+      pushViewHistory('home');
     }
   } catch (e) {}
 

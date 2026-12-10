@@ -57,6 +57,9 @@ let galleryState = {
     function openTextbookGalleryModal() {
       renderGalleryItems();
       document.getElementById('textbookGalleryModal').classList.add('active');
+      if (typeof pushViewHistory === 'function' && typeof getCurrentActiveViewName === 'function') {
+        pushViewHistory(getCurrentActiveViewName(), 'gallery');
+      }
       toggleMobileSidebar(false);
     }
 
