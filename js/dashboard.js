@@ -75,44 +75,54 @@ function renderHeroGreeting() {
   if (dateEl) dateEl.innerText = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 星期${weekday}`;
 }
 
-// 今日最优先联动聚焦：左侧「授课 / 体验课进度」+ 右侧「最紧迫 To Do」
+// 今日核心聚焦双看板：左侧「下次上什么课 / 体验课提醒」+ 右侧「最紧迫 To Do 提醒」
 function renderHomeFocusRow() {
   const row = document.getElementById('homeFocusRow');
   if (!row) return;
 
-  // 1. 授课 / 体验课聚焦卡
-  let prepTitle = '暂未排课，点击去配置课表或体验课 SOP';
-  let prepMeta = '体验课多场次打勾清单已就绪';
-  let prepBadge = '授课准备';
+  // 1. 下次上什么课 / 体验课焦点卡
+  let prepKicker = '下次上什么课';
+  let prepTitle = '暂未排课 · 点击配置课表或进入体验课 SOP';
+  let prepMeta = '体验课多场次打勾清单与话术已就绪';
+  let prepBadge = '去排课 / SOP';
+  let prepCta = '打开体验课 SOP';
+  let prepToneClass = 'tone-class';
   let prepAction = "openPrepView(); if (typeof switchPrepSubTab === 'function') switchPrepSubTab('trial-lesson');";
 
-  if (typeof getNextUpcomingClass === 'function') {
-    const nextClass = getNextUpcomingClass();
-    if (nextClass && nextClass.course) {
-      const c = nextClass.course;
-      prepTitle = `${c.title || '下次课程'} · ${c.campus || ''}${c.room ? ' ' + c.room : ''}`;
-      prepMeta = `${nextClass.timeLabel || ''} · 点击查看课前清单与链接`;
-      prepBadge = nextClass.countdownText || '即将上课';
-      prepAction = "openPrepView(); if (typeof switchPrepSubTab === 'function') switchPrepSubTab('daily');";
-    } else if (typeof getActiveTrialSession === 'function' && typeof getStagesProgress === 'function') {
-      const sess = getActiveTrialSession();
-      const prog = getStagesProgress(sess.stages);
-      prepTitle = `体验课 SOP · ${sess.name}`;
-      prepMeta = `当前完成 ${prog.done} / ${prog.total} 项（${prog.pct}%），点击继续逐项打勾`;
-      prepBadge = `已完成 ${prog.pct}%`;
-    }
+  const nextClass = (typeof getNextUpcomingClass === 'function') ? getNextUpcomingClass() : null;
+  if (nextClass && nextClass.course) {
+    const c = nextClass.course;
+    prepKicker = '下次授课提醒';
+    prepTitle = `${c.title || '下次课程'}${c.campus || c.room ? ` · ${[c.campus, c.room].filter(Boolean).join(' ')}` : ''}`;
+    prepMeta = `${nextClass.timeLabel || '按课表时间上课'}${c.topic ? ` · ${c.topic}` : ''}`;
+    prepBadge = nextClass.countdownText || '即将上课';
+    prepCta = '查看课前清单';
+    prepAction = "openPrepView(); if (typeof switchPrepSubTab === 'function') switchPrepSubTab('daily');";
+  } else if (typeof getActiveTrialSession === 'function' && typeof getStagesProgress === 'function') {
+    const sess = getActiveTrialSession();
+    const prog = getStagesProgress(sess.stages);
+    const totalSessions = (typeof trialLessonState !== 'undefined' && Array.isArray(trialLessonState.sessions))
+      ? trialLessonState.sessions.length
+      : 1;
+    prepKicker = totalSessions > 1 ? `体验课提醒（共 ${totalSessions} 节）` : '体验课实战提醒';
+    prepTitle = sess.name || '体验课场次 1';
+    prepMeta = `SOP 已完成 ${prog.done} / ${prog.total} 项（${prog.pct}%）${sess.info ? ` · ${sess.info}` : ''}`;
+    prepBadge = prog.done === prog.total && prog.total > 0 ? '全部就绪' : `待完成 ${prog.total - prog.done} 项`;
+    prepCta = '继续打勾准备';
   }
 
-  // 2. To Do 最紧迫待办聚焦卡
-  let todoTitle = '暂无待办事项，保持轻松节奏';
-  let todoMeta = '点击进入 To Do 日程添加 DDL 与优先级';
+  // 2. 最紧迫 To Do 焦点卡
+  let todoTitle = '暂无待办事项，当前节奏很稳';
+  let todoMeta = '点击进入 To Do 日程添加 DDL、优先级与备注';
   let todoBadge = '全部清空';
-  let todoUrgentClass = '';
+  let todoCta = '添加待办';
+  let todoToneClass = 'tone-todo';
 
   if (typeof todoState !== 'undefined' && Array.isArray(todoState.items)) {
     const activeItems = todoState.items.filter(i => !i.done);
     if (activeItems.length > 0) {
       const pWeight = { high: 0, medium: 1, low: 2 };
+      const pLabel = { high: '高优先', medium: '中优先', low: '低优先' };
       const sorted = [...activeItems].sort((a, b) => {
         const da = a.ddl || '9999-12-31';
         const db = b.ddl || '9999-12-31';
@@ -121,43 +131,59 @@ function renderHomeFocusRow() {
       });
       const top = sorted[0];
       todoTitle = top.title || '待办任务';
-      todoMeta = top.note ? top.note.slice(0, 42) : `还有 ${activeItems.length} 项待完成任务，点击查看月历`;
+      const restText = activeItems.length > 1 ? `（共 ${activeItems.length} 项未完成）` : '';
+      todoMeta = `${pLabel[top.priority] || '待办'}${top.ddl ? ` · DDL ${top.ddl}` : ''}${top.note ? ` · ${top.note.slice(0, 32)}` : ''} ${restText}`.trim();
+      todoCta = '立即去处理';
+
       if (top.ddl && typeof getDayDiffFromToday === 'function') {
         const diff = getDayDiffFromToday(top.ddl);
         if (diff < 0) {
           todoBadge = `已逾期 ${Math.abs(diff)} 天`;
-          todoUrgentClass = 'is-urgent';
+          todoToneClass = 'tone-todo is-urgent';
         } else if (diff === 0) {
           todoBadge = '今天截止';
-          todoUrgentClass = 'is-urgent';
+          todoToneClass = 'tone-todo is-urgent';
         } else if (diff === 1) {
           todoBadge = '明天截止';
-          todoUrgentClass = 'is-soon';
+          todoToneClass = 'tone-todo is-soon';
         } else {
           todoBadge = `剩 ${diff} 天`;
         }
       } else {
         todoBadge = top.priority === 'high' ? '高优先级' : `待办 ${activeItems.length} 项`;
+        if (top.priority === 'high') todoToneClass = 'tone-todo is-soon';
       }
     }
   }
 
   row.innerHTML = `
-    <div class="home-focus-card" onclick="${prepAction}">
+    <div class="home-focus-card ${prepToneClass}" onclick="${prepAction}">
       <div class="home-focus-top">
-        <span class="home-focus-kicker"><i class="fa-solid fa-chalkboard-user"></i> 下次授课与 SOP</span>
+        <span class="home-focus-kicker">
+          <span class="home-focus-icon"><i class="fa-solid fa-chalkboard-user"></i></span>
+          ${escapeHtml(prepKicker)}
+        </span>
         <span class="home-focus-badge">${escapeHtml(prepBadge)}</span>
       </div>
       <div class="home-focus-title">${escapeHtml(prepTitle)}</div>
-      <div class="home-focus-meta">${escapeHtml(prepMeta)}</div>
+      <div class="home-focus-bottom">
+        <div class="home-focus-meta">${escapeHtml(prepMeta)}</div>
+        <span class="home-focus-cta">${escapeHtml(prepCta)} <i class="fa-solid fa-arrow-right"></i></span>
+      </div>
     </div>
-    <div class="home-focus-card ${todoUrgentClass}" onclick="openTodoView()">
+    <div class="home-focus-card ${todoToneClass}" onclick="openTodoView()">
       <div class="home-focus-top">
-        <span class="home-focus-kicker"><i class="fa-solid fa-bell"></i> 接下来最先做</span>
+        <span class="home-focus-kicker">
+          <span class="home-focus-icon"><i class="fa-solid fa-bell"></i></span>
+          接下来最先做（To Do）
+        </span>
         <span class="home-focus-badge">${escapeHtml(todoBadge)}</span>
       </div>
       <div class="home-focus-title">${escapeHtml(todoTitle)}</div>
-      <div class="home-focus-meta">${escapeHtml(todoMeta)}</div>
+      <div class="home-focus-bottom">
+        <div class="home-focus-meta">${escapeHtml(todoMeta)}</div>
+        <span class="home-focus-cta">${escapeHtml(todoCta)} <i class="fa-solid fa-arrow-right"></i></span>
+      </div>
     </div>
   `;
 }

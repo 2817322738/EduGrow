@@ -285,6 +285,7 @@ function normalizeTrialLessonState(raw) {
 
 let trialLessonState = createDefaultTrialLessonState();
 let trialLessonEditMode = false;
+let editingTrialScriptKey = null;
 
 function initTrialLessonData() {
   const saved = safeParseStorage(TRIAL_LESSON_STORAGE_KEY, null);
@@ -512,16 +513,40 @@ function renderTrialLessonSOP() {
 
     const scriptsHtml = (stage.scripts && stage.scripts.length > 0)
       ? `<div class="fl-scripts-box">
-          ${stage.scripts.map((sc, idx) => `
-            <div class="fl-script-card">
+          ${stage.scripts.map((sc, idx) => {
+            const scriptKey = `${role}::${stage.id}::${idx}`;
+            const isEditingScript = editingTrialScriptKey === scriptKey;
+            const rows = Math.min(14, Math.max(3, String(sc.text || '').split('\n').length + 1));
+            return `
+            <div class="fl-script-card ${isEditingScript ? 'is-script-editing' : ''}">
               <div class="fl-script-head">
-                <span><i class="fa-regular fa-comment-dots"></i> ${escapeHtml(sc.label)}</span>
-                <button type="button" class="btn-text-link" onclick="copyTrialLessonScript('${role}', '${stage.id}', ${idx})">
-                  <i class="fa-regular fa-copy"></i> 复制话术
-                </button>
+                <span class="fl-script-label"><i class="fa-regular fa-comment-dots"></i> ${escapeHtml(sc.label)}</span>
+                <div class="fl-script-actions">
+                  ${isEditingScript ? `
+                    <button type="button" class="fl-script-btn" onclick="restoreDefaultTrialScript('${role}', '${stage.id}', ${idx})" title="恢复为默认话术模板">
+                      <i class="fa-solid fa-rotate-left"></i> 恢复默认
+                    </button>
+                    <button type="button" class="fl-script-btn" onclick="cancelEditTrialScript()">
+                      取消
+                    </button>
+                    <button type="button" class="fl-script-btn is-primary" onclick="saveTrialScriptEdit('${role}', '${stage.id}', ${idx})">
+                      <i class="fa-solid fa-check"></i> 保存
+                    </button>
+                  ` : `
+                    <button type="button" class="fl-script-btn" onclick="startEditTrialScript('${role}', '${stage.id}', ${idx})" title="编辑此条模板话术">
+                      <i class="fa-regular fa-pen-to-square"></i> 编辑
+                    </button>
+                    <button type="button" class="fl-script-btn is-copy" onclick="copyTrialLessonScript('${role}', '${stage.id}', ${idx})">
+                      <i class="fa-regular fa-copy"></i> 复制话术
+                    </button>
+                  `}
+                </div>
               </div>
-              <div class="fl-script-body">${escapeHtml(sc.text).replace(/\n/g, '<br>')}</div>
-            </div>`).join('')}
+              ${isEditingScript
+                ? `<textarea class="fl-script-textarea" id="tlScriptEditor_${role}_${stage.id}_${idx}" rows="${rows}" placeholder="输入自定义话术内容…">${escapeHtml(sc.text)}</textarea>`
+                : `<div class="fl-script-body">${escapeHtml(sc.text).replace(/\n/g, '<br>')}</div>`}
+            </div>`;
+          }).join('')}
         </div>`
       : '';
 
@@ -699,4 +724,53 @@ async function copyTrialLessonScript(role, stageId, scriptIdx) {
   } catch (e) {
     showToast('复制失败，请手动选中复制');
   }
+}
+
+function startEditTrialScript(role, stageId, scriptIdx) {
+  editingTrialScriptKey = `${role}::${stageId}::${scriptIdx}`;
+  renderTrialLessonSOP();
+  const ta = document.getElementById(`tlScriptEditor_${role}_${stageId}_${scriptIdx}`);
+  if (ta) {
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+  }
+}
+
+function cancelEditTrialScript() {
+  editingTrialScriptKey = null;
+  renderTrialLessonSOP();
+}
+
+function saveTrialScriptEdit(role, stageId, scriptIdx) {
+  const ta = document.getElementById(`tlScriptEditor_${role}_${stageId}_${scriptIdx}`);
+  if (!ta) return;
+  const newText = ta.value.trim();
+  if (!newText) {
+    showToast('话术内容不能为空');
+    return;
+  }
+  const stage = getTrialStagesByRole(role).find(s => s.id === stageId);
+  const sc = stage && stage.scripts && stage.scripts[scriptIdx];
+  if (!sc) return;
+  sc.text = newText;
+  editingTrialScriptKey = null;
+  saveTrialLessonState();
+  showToast(`已保存「${sc.label}」`);
+}
+
+function restoreDefaultTrialScript(role, stageId, scriptIdx) {
+  const defaultStages = role === 'subject' ? createDefaultTrialSubjectStages() : createDefaultTrialTeacherStages();
+  const defStage = defaultStages.find(s => s.id === stageId);
+  const defSc = defStage && defStage.scripts && defStage.scripts[scriptIdx];
+  if (!defSc) {
+    showToast('未找到默认模板');
+    return;
+  }
+  const stage = getTrialStagesByRole(role).find(s => s.id === stageId);
+  const sc = stage && stage.scripts && stage.scripts[scriptIdx];
+  if (!sc) return;
+  sc.text = defSc.text;
+  editingTrialScriptKey = null;
+  saveTrialLessonState();
+  showToast(`已恢复「${sc.label}」默认模板`);
 }

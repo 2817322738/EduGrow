@@ -132,6 +132,7 @@ function createDefaultFirstLessonState() {
 
 let firstLessonState = createDefaultFirstLessonState();
 let firstLessonEditMode = false;
+let editingFirstScriptKey = null;
 
 function restoreMissingFirstLessonDefaults(stages) {
   const defaults = createDefaultFirstLessonState().stages;
@@ -301,16 +302,40 @@ function renderFirstLessonSOP() {
 
     const scriptsHtml = (stage.scripts && stage.scripts.length > 0)
       ? `<div class="fl-scripts-box">
-          ${stage.scripts.map((sc, idx) => `
-            <div class="fl-script-card">
+          ${stage.scripts.map((sc, idx) => {
+            const scriptKey = `${stage.id}::${idx}`;
+            const isEditingScript = editingFirstScriptKey === scriptKey;
+            const rows = Math.min(12, Math.max(3, String(sc.text || '').split('\n').length + 1));
+            return `
+            <div class="fl-script-card ${isEditingScript ? 'is-script-editing' : ''}">
               <div class="fl-script-head">
-                <span><i class="fa-regular fa-comment-dots"></i> ${escapeHtml(sc.label)}</span>
-                <button type="button" class="btn-text-link" onclick="copyFirstLessonScript('${stage.id}', ${idx})">
-                  <i class="fa-regular fa-copy"></i> 复制话术
-                </button>
+                <span class="fl-script-label"><i class="fa-regular fa-comment-dots"></i> ${escapeHtml(sc.label)}</span>
+                <div class="fl-script-actions">
+                  ${isEditingScript ? `
+                    <button type="button" class="fl-script-btn" onclick="restoreDefaultFirstScript('${stage.id}', ${idx})" title="恢复为默认话术模板">
+                      <i class="fa-solid fa-rotate-left"></i> 恢复默认
+                    </button>
+                    <button type="button" class="fl-script-btn" onclick="cancelEditFirstScript()">
+                      取消
+                    </button>
+                    <button type="button" class="fl-script-btn is-primary" onclick="saveFirstScriptEdit('${stage.id}', ${idx})">
+                      <i class="fa-solid fa-check"></i> 保存
+                    </button>
+                  ` : `
+                    <button type="button" class="fl-script-btn" onclick="startEditFirstScript('${stage.id}', ${idx})" title="编辑此条模板话术">
+                      <i class="fa-regular fa-pen-to-square"></i> 编辑
+                    </button>
+                    <button type="button" class="fl-script-btn is-copy" onclick="copyFirstLessonScript('${stage.id}', ${idx})">
+                      <i class="fa-regular fa-copy"></i> 复制话术
+                    </button>
+                  `}
+                </div>
               </div>
-              <div class="fl-script-body">${escapeHtml(sc.text).replace(/\n/g, '<br>')}</div>
-            </div>`).join('')}
+              ${isEditingScript
+                ? `<textarea class="fl-script-textarea" id="flScriptEditor_${stage.id}_${idx}" rows="${rows}" placeholder="输入自定义话术内容…">${escapeHtml(sc.text)}</textarea>`
+                : `<div class="fl-script-body">${escapeHtml(sc.text).replace(/\n/g, '<br>')}</div>`}
+            </div>`;
+          }).join('')}
         </div>`
       : '';
 
@@ -440,4 +465,52 @@ async function copyFirstLessonScript(stageId, scriptIdx) {
   } catch (e) {
     showToast('复制失败，请手动选中复制');
   }
+}
+
+function startEditFirstScript(stageId, scriptIdx) {
+  editingFirstScriptKey = `${stageId}::${scriptIdx}`;
+  renderFirstLessonSOP();
+  const ta = document.getElementById(`flScriptEditor_${stageId}_${scriptIdx}`);
+  if (ta) {
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+  }
+}
+
+function cancelEditFirstScript() {
+  editingFirstScriptKey = null;
+  renderFirstLessonSOP();
+}
+
+function saveFirstScriptEdit(stageId, scriptIdx) {
+  const ta = document.getElementById(`flScriptEditor_${stageId}_${scriptIdx}`);
+  if (!ta) return;
+  const newText = ta.value.trim();
+  if (!newText) {
+    showToast('话术内容不能为空');
+    return;
+  }
+  const stage = (firstLessonState.stages || []).find(s => s.id === stageId);
+  const sc = stage && stage.scripts && stage.scripts[scriptIdx];
+  if (!sc) return;
+  sc.text = newText;
+  editingFirstScriptKey = null;
+  saveFirstLessonState();
+  showToast(`已保存「${sc.label}」`);
+}
+
+function restoreDefaultFirstScript(stageId, scriptIdx) {
+  const defStage = createDefaultFirstLessonState().stages.find(s => s.id === stageId);
+  const defSc = defStage && defStage.scripts && defStage.scripts[scriptIdx];
+  if (!defSc) {
+    showToast('未找到默认模板');
+    return;
+  }
+  const stage = (firstLessonState.stages || []).find(s => s.id === stageId);
+  const sc = stage && stage.scripts && stage.scripts[scriptIdx];
+  if (!sc) return;
+  sc.text = defSc.text;
+  editingFirstScriptKey = null;
+  saveFirstLessonState();
+  showToast(`已恢复「${sc.label}」默认模板`);
 }

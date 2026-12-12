@@ -3643,97 +3643,227 @@
   box-shadow: var(--shadow-soft);
 }
 
-/* 今日最优先联动聚焦双卡 */
+/* 今日核心提醒双焦点看板（主视觉第一优先级：下次上什么课 + 最紧迫 To Do） */
 .home-focus-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 
 .home-focus-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-left: 3px solid var(--accent-primary);
-  border-radius: var(--radius-lg);
-  padding: 16px 18px;
+  --focus-accent: var(--accent-primary);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--focus-accent) 13%, var(--bg-card)) 0%,
+    var(--bg-card) 72%
+  );
+  border: 1.5px solid color-mix(in srgb, var(--focus-accent) 36%, var(--border-subtle));
+  border-left: 4px solid var(--focus-accent);
+  border-radius: var(--radius-xl);
+  padding: 20px 22px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  gap: 11px;
+  box-shadow: 0 10px 28px -14px color-mix(in srgb, var(--focus-accent) 45%, transparent);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.home-focus-card.tone-class {
+  --focus-accent: #10B981;
+}
+
+.home-focus-card.tone-todo {
+  --focus-accent: #6366F1;
+}
+
+.home-focus-card.is-soon {
+  --focus-accent: #F59E0B;
+}
+
+.home-focus-card.is-urgent {
+  --focus-accent: #F43F5E;
 }
 
 .home-focus-card:hover {
   transform: translateY(-2px);
-  border-color: var(--border-accent);
-  box-shadow: var(--shadow-soft);
-}
-
-.home-focus-card.is-urgent {
-  border-left-color: #F43F5E;
-}
-
-.home-focus-card.is-soon {
-  border-left-color: #F59E0B;
+  border-color: var(--focus-accent);
+  box-shadow: 0 14px 32px -14px color-mix(in srgb, var(--focus-accent) 60%, transparent);
 }
 
 .home-focus-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 
 .home-focus-kicker {
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-main);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
-.home-focus-kicker i {
-  color: var(--accent-primary);
+.home-focus-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--focus-accent) 18%, transparent);
+  color: var(--focus-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  flex-shrink: 0;
 }
 
 .home-focus-badge {
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 2px 9px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 4px 12px;
   border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-primary);
+  background: var(--focus-accent);
+  color: #FFFFFF;
   white-space: nowrap;
-}
-
-.home-focus-card.is-urgent .home-focus-badge {
-  background: rgba(244, 63, 94, 0.14);
-  color: #F43F5E;
-}
-
-.home-focus-card.is-soon .home-focus-badge {
-  background: rgba(245, 158, 11, 0.15);
-  color: #F59E0B;
+  letter-spacing: 0.01em;
+  box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--focus-accent) 65%, transparent);
 }
 
 .home-focus-title {
-  font-size: 0.98rem;
+  font-size: 1.14rem;
   font-weight: 800;
   color: var(--text-main);
-  line-height: 1.4;
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  word-break: break-word;
+}
+
+.home-focus-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px dashed color-mix(in srgb, var(--focus-accent) 26%, var(--border-subtle));
 }
 
 .home-focus-meta {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
   line-height: 1.45;
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.home-focus-cta {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--focus-accent);
+  background: color-mix(in srgb, var(--focus-accent) 14%, transparent);
+  padding: 5px 11px;
+  border-radius: 999px;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
+}
+
+.home-focus-card:hover .home-focus-cta {
+  transform: translateX(2px);
+}
+
+/* SOP 话术卡片内联编辑按钮与输入框（自动适配深浅色与 7 套皮肤） */
+.fl-script-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fl-script-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.fl-script-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.73rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  min-height: 26px;
+  transition: all 0.16s ease;
+}
+
+.fl-script-btn:hover {
+  color: var(--text-main);
+  border-color: var(--border-accent);
+  background: var(--accent-soft);
+}
+
+.fl-script-btn.is-copy {
+  color: var(--accent-primary);
+  border-color: color-mix(in srgb, var(--accent-primary) 32%, var(--border-subtle));
+  background: var(--accent-soft);
+}
+
+.fl-script-btn.is-copy:hover {
+  border-color: var(--accent-primary);
+}
+
+.fl-script-btn.is-primary {
+  background: var(--accent-gradient);
+  border-color: transparent;
+  color: var(--accent-btn-text);
+}
+
+.fl-script-card.is-script-editing {
+  border-color: var(--border-accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.fl-script-textarea {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-accent);
+  color: var(--text-main);
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-family: inherit;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  resize: vertical;
+  outline: none;
+  min-height: 76px;
+}
+
+.fl-script-textarea:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px var(--accent-soft);
 }
 
 /* 四大核心模块快捷入口 2×2 卡片 */
@@ -3947,7 +4077,31 @@ body.presentation-mode .notes-cat-header-actions {
     gap: 10px;
   }
   .home-focus-card {
-    padding: 14px 15px;
+    padding: 16px 15px;
+    border-radius: var(--radius-lg);
+    gap: 9px;
+  }
+  .home-focus-title {
+    font-size: 1.04rem;
+  }
+  .home-focus-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .home-focus-cta {
+    align-self: flex-end;
+  }
+  .fl-script-head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .fl-script-actions {
+    margin-left: auto;
+  }
+  .fl-script-btn {
+    min-height: 30px;
+    padding: 5px 10px;
   }
   .home-module-card {
     padding: 15px 14px;
