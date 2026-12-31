@@ -1,0 +1,30 @@
+html[data-presentation="on"] :is(.home-private-block,#prepView,#todoView,.guide27,.internal27){display:none!important}
+.quick27,.guide27{color:var(--text-main);font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.quick27{border-top:1px solid var(--border-subtle);padding:14px 0 0;margin-top:14px}
+.row27,.guide27 header{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.row27 strong{margin-right:auto}
+.row27 a{font-size:13px;color:var(--accent-primary);text-decoration:underline;text-underline-offset:3px}
+.row27 .btn-outline,.guide27 button{min-height:34px;font-size:13px;padding:6px 12px}
+.next27{display:block;font:inherit;width:100%;border:1px solid var(--border-accent);border-radius:12px;text-align:left;padding:10px 13px;color:var(--text-main);background:var(--accent-soft);margin-top:12px}
+button.next27{cursor:pointer}
+.guide27{background:var(--bg-modal);border:1px solid var(--border-subtle);border-radius:20px;padding:0 22px 24px;width:min(660px,94vw);max-height:86dvh;margin:auto;box-shadow:var(--card-shadow);overscroll-behavior:contain}
+.guide27::backdrop{background:rgba(6,14,30,.56)}
+.guide27 header{position:sticky;top:0;background:var(--bg-modal);justify-content:space-between;font-size:17px;padding:16px 0 12px}
+.guide27 header strong{flex:1}
+.guide27 :is(input,textarea,select){font:inherit;font-size:16px;background:var(--bg-modal);color:inherit;border:1px solid var(--border-accent);border-radius:10px;padding:9px;width:100%;box-sizing:border-box;margin-bottom:12px}
+.guide27 select{width:auto;flex:1}
+.guide27 details{border-top:1px solid var(--border-subtle);padding:12px 0}
+.guide27 summary{font-weight:600;cursor:pointer;font-size:15px}
+.guide27 details[open] summary{color:var(--accent-primary);margin-bottom:10px}
+.guide27 small,.quick27 p{color:var(--text-muted)}
+.guide27 p,.quick27 p,.guide27>.row27{margin:8px 0 12px}
+@media(max-width:768px){
+  .guide27{padding:0 15px max(18px,env(safe-area-inset-bottom))}
+  .quick27 .row27{gap:7px}
+  .quick27 .row27 strong{width:100%}
+  .quick27 .btn-outline{min-height:40px;padding:6px 9px}
+  #prepTrialLessonPane :is(.fl-stage-card,.fl-hero-card,.fl-script-card,.fl-script-body){min-width:0;overflow-wrap:anywhere}
+  #prepTrialLessonPane .fl-script-head{flex-wrap:wrap}
+}
+
+.guide27 form label{display:block;min-width:0}.guide27 form input{display:block;background:var(--bg-input);margin-top:4px;min-width:0}.guide27 form button{width:100%}

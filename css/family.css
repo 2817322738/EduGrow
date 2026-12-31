@@ -1,0 +1,82 @@
+/* Consultation desk */
+.family-desk,.family-desk *,.faq-entry{box-sizing:border-box}
+.family-desk{background:var(--bg-modal);color:var(--text-main);border:1px solid var(--border-accent);width:min(1000px,94vw);height:min(760px,90dvh);max-width:none;max-height:none;margin:auto;padding:0;border-radius:22px;box-shadow:var(--card-shadow);overflow:hidden;line-height:1.65;font-size:15px;text-align:left}
+.family-desk[open]{display:flex;flex-direction:column}
+.family-desk::backdrop{background:rgb(7 13 28 / .62);backdrop-filter:blur(3px)}
+body:has(dialog[open]) .view-container{overflow:hidden}
+.family-desk :is(button,select,input,textarea),.faq-entry{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.family-desk :is(button,select,input){min-height:42px;padding:6px 10px;border-radius:11px}
+.family-desk button:focus-visible,.faq-entry:focus-visible{outline:2px solid var(--accent-primary);outline-offset:-2px}
+.family-desk header,.faq-kicker,.faq-filters,.faq-ops,.faq-entry,.family-desk .faq-item,.faq-find{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.family-desk header{padding:12px 20px 12px 26px;font-size:18px;flex:none;border-bottom:1px solid var(--border-subtle)}
+.family-desk header i.fa-comments,.family-desk h3 i,.faq-entry>i:first-child{color:var(--accent-primary);margin-right:6px}
+.family-desk header button{width:44px}
+.faq-split{flex:1;min-height:0;display:grid;grid-template-columns:37% 1fr;grid-template-rows:minmax(0,1fr)}
+.faq-browse{background:var(--bg-sidebar);display:flex;flex-direction:column;min-width:0;padding:20px 0 0;border-right:1px solid var(--border-subtle)}
+.family-desk .faq-find{border-radius:13px;padding:0 12px;gap:8px;color:var(--text-muted);border:1px solid var(--border-accent);background:var(--bg-input);margin:0 18px}
+.family-desk .faq-find:focus-within{border-color:var(--accent-primary)}
+.family-desk .faq-find input{flex:1;padding:8px 0;min-width:0;cursor:text;outline:0;color:var(--text-main);font-size:16px}
+.family-desk .faqs-clear{padding:0;min-width:32px}
+.family-desk .faq-filters{margin:12px 18px 0;gap:8px}
+.faq-filters select{flex:1;min-width:0;background:var(--bg-modal);border:1px solid var(--border-subtle)}
+.faq-filters button,.faq-kicker button,.faq-ops button,.faqs-zero button,.family-desk .faq-prev{background:var(--bg-input);color:var(--text-main);font-size:14px;border:1px solid var(--border-subtle)}
+.family-desk button[aria-pressed=true],.family-desk button[aria-current=true]{background:var(--accent-soft);color:var(--accent-primary)}
+.family-desk .faqs-total{padding:14px 20px 10px;color:var(--text-muted);font-size:13px}
+.faqs-list,.family-desk article{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.faqs-list{flex:1;min-height:0;padding:0 12px 28px}
+.family-desk .faq-item{font-size:15px;line-height:1.55;text-align:left;width:100%;padding:14px 10px;border-bottom:1px solid var(--border-subtle);border-radius:0}
+.family-desk .faq-item[aria-current=true]{border-radius:11px}
+.family-desk .faq-item i{font-size:11px;color:var(--text-muted)}
+.family-desk .faq-item .fa-star{color:#e1a436}
+.family-desk .faqs-list h3{color:var(--accent-primary);margin:18px 10px 0;font-size:13px}
+.family-desk .faqs-list h3:first-child{margin-top:0}
+.faqs-zero{margin:24px 10px;color:var(--text-muted)}
+.faqs-zero button{display:block;margin:18px auto}
+.family-desk article{padding:24px 32px 36px;min-width:0;overflow-wrap:anywhere}
+.family-desk h2{font-size:23px;line-height:1.48;font-weight:700;margin:14px 0 24px;outline:none}
+.family-desk h3{font-size:15px;line-height:1.6;margin:0 0 8px}
+.family-desk p{margin:0;font-size:16px;line-height:1.85;user-select:text}
+.faq-kicker{color:var(--text-muted);font-size:14px}
+.family-desk .faq-to-list{display:none}
+.faq-wx{padding:18px;margin:22px 0 16px;background:var(--accent-soft);border-radius:16px}
+.family-desk .faq-wx h3 i{color:#16af79}
+.family-desk .faq-wx textarea{font-size:16px;width:100%;background:var(--bg-modal);padding:12px;cursor:text;border:1px solid var(--border-accent);border-radius:12px;resize:vertical}
+.faq-ops{justify-content:flex-end;margin-top:16px;gap:8px}
+.faq-ops button{padding-inline:16px;min-height:44px}
+.family-desk .faq-copy{background:var(--accent-gradient);color:var(--accent-btn-text,#fff);font-weight:600}
+.family-desk [role="status"]:not(:empty){color:var(--text-main);font-size:13px;margin:8px 0 0}
+.family-desk details{margin:16px 0 22px;padding:0 0 8px;border-bottom:1px solid var(--border-subtle)}
+.family-desk summary{cursor:pointer;font-weight:600;font-size:14px;line-height:44px}
+.family-desk summary span{float:right;font-size:12px;color:var(--text-muted);font-weight:400}
+.family-desk details p{font-size:14px;color:var(--text-muted)}
+.family-desk details a{display:block;font-size:14px;text-decoration:none;padding:9px 0;color:var(--accent-primary)}
+.family-desk details small{margin-left:8px;color:var(--text-muted)}
+.family-desk .faq-prev{margin-top:14px}
+.faq-entry{width:100%;text-align:left;min-width:0;justify-content:flex-start;border:1px solid var(--border-accent);background:var(--accent-soft);border-radius:14px;padding:14px 16px;color:var(--text-main);gap:10px}
+.faq-entry span{flex:1;min-width:0}
+.faq-entry b,.faq-entry small{display:block}
+.faq-entry b{font-size:16px}
+.faq-entry small{font-size:13px;font-weight:400;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+.faq-entry>i:first-child{font-size:21px}
+.faq-entry>i:last-child{font-size:12px;color:var(--text-muted)}
+#familyMatches{margin:0 0 16px}
+@media(hover:hover){.family-desk button:hover,.faq-entry:hover{background-color:var(--accent-soft)}}
+@media(max-width:768px){
+  .family-desk{width:100%;height:100vh;height:100dvh;border-radius:0;border:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  .family-desk header{font-size:17px;padding:6px 10px 6px 18px}
+  .faq-split{display:flex;flex-direction:column}
+  .faq-browse,.family-desk article{flex:1;min-height:0;border:none}
+  .family-desk:not(.faq-reading) article,.family-desk.faq-reading .faq-browse{display:none}
+  .family-desk .faq-to-list{display:inline-block;padding:0 8px;background:none;border:none}
+  .family-desk article{padding:12px 18px max(32px,env(safe-area-inset-bottom))}
+  .family-desk h2{font-size:21px;margin:12px 0 20px}
+  .family-desk .faq-item{font-size:16px;padding:16px 8px}
+  .family-desk .faqs-list{padding-bottom:max(32px,env(safe-area-inset-bottom))}
+  .family-desk .faqs-list [aria-current=true]{background:none;color:var(--text-main);border-radius:0}
+  .family-desk .faq-kicker{gap:4px;font-size:13px}
+  .family-desk .faq-wx{padding:15px}
+  .family-desk .faq-ops{flex-wrap:wrap}
+  .family-desk .faq-ops button{padding:8px 11px;font-size:14px}
+  .family-desk .faq-copy{flex:1}
+}
+@media(max-width:355px){.faq-kicker span,.family-desk summary span{display:none}}

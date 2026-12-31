@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -14,39 +14,18 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
   <title>EduGrow | 教师专业能力成长笔记</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <!-- Markdown 渲染引擎（多 CDN 容错：jsDelivr → cdnjs → unpkg；全部失败时自动降级为纯文本） -->
-  <script>
-    (function () {
-      var cdns = [
-        'https://cdn.jsdelivr.net/npm/marked/marked.min.js',
-        'https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js',
-        'https://unpkg.com/marked/marked.min.js'
-      ];
-      var idx = 0;
-      function next() {
-        if (window.marked || idx >= cdns.length) return;
-        var s = document.createElement('script');
-        s.src = cdns[idx++];
-        s.async = false;
-        s.onload = function () { if (!window.marked) next(); };
-        s.onerror = next;
-        document.head.appendChild(s);
-      }
-      next();
-    })();
-  </script>
-  <!-- Supabase 云端数据库与实时同步 SDK -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- 模块化样式表引用 (纯静态无构建，带版本号防移动端缓存旧样式) -->
-  <link rel="stylesheet" href="css/theme.css?v=20261210n">
-  <link rel="stylesheet" href="css/layout.css?v=20261210w">
-  <link rel="stylesheet" href="css/components.css?v=20261212a">
-  <link rel="stylesheet" href="css/skins.css?v=20261210n">
+  <link rel="stylesheet" href="vendor/icons/css/all.min.css">
+  <script src="vendor/marked/marked.min.js"></script>
+  <script src="vendor/supabase/dist/umd/supabase.js"></script>
+  <link rel="stylesheet" href="css/theme.css?v=primary2701a">
+  <link rel="stylesheet" href="css/layout.css?v=primary2701a">
+  <link rel="stylesheet" href="css/components.css?v=primary2701a">
+  <link rel="stylesheet" href="css/skins.css?v=primary2701a">
+  <link rel="stylesheet" href="css/site27.css?v=primary2701a">
+  <link rel="stylesheet" href="css/family.css?v=primary2701a">
+  <link rel="stylesheet" href="css/mobile.css?v=primary2701a">
+  <link rel="stylesheet" href="css/field-notes.css?v=primary2701a">
+<link rel="stylesheet" href="css/primary.css?v=primary2701a">
 </head>
 <body>
   <!-- 节日皮肤轻氛围层（雪花 / 金色星芒，纯视觉不阻挡点击） -->
@@ -77,6 +56,10 @@
       <li class="nav-item active" id="navItemHome" onclick="openHomeView()">
         <i class="fa-solid fa-house"></i>
         <span style="font-weight:600;">首页工作台</span>
+      </li>
+      <li class="nav-item internal27" id="navPrimary" role="button" tabindex="0" onclick="PrimaryHub.open()" onkeydown="if(event.key==='Enter')this.click()"><i class="fa-solid fa-graduation-cap"></i><span style="font-weight:600">幼升小项目</span></li>
+      <li class="nav-item internal27" id="navFamily" role="button" tabindex="0" onclick="FamilyDesk.open()" onkeydown="if(event.key==='Enter')this.click()">
+        <i class="fa-regular fa-comments"></i><span>家长咨询知识库</span>
       </li>
       <li class="nav-item" id="navItemAll" data-category="all" onclick="selectCategory('all')">
         <i class="fa-solid fa-layer-group"></i>
@@ -150,22 +133,24 @@
           <i class="fa-solid fa-eye" id="presentationIcon"></i>
         </button>
 
+        <button class="btn-theme-toggle only-phone" id="moreTools" onclick="toggleTools()" aria-expanded="false" aria-controls="mobileTools" aria-label="更多工具"><i class="fa-solid fa-ellipsis"></i></button>
+        <div id="mobileTools">
         <!-- 云端实时同步状态/设置按钮 -->
         <button class="btn-cloud-toggle" id="btnCloudToggle" onclick="openSyncModal()" title="云同步设置">
-          <i class="fa-solid fa-cloud" id="cloudIcon"></i>
+          <i class="fa-solid fa-cloud" id="cloudIcon"></i><span class="only-phone">云同步</span>
         </button>
 
         <!-- 节日皮肤切换按钮（菜单由 data/skins.js + js/skin-manager.js 自动生成） -->
         <div class="skin-switcher-wrap">
           <button class="btn-theme-toggle" id="btnSkinToggle" onclick="toggleSkinMenu(event)" title="切换界面皮肤">
-            <i class="fa-solid fa-palette" id="skinIcon"></i>
+            <i class="fa-solid fa-palette" id="skinIcon"></i><span class="only-phone">切换皮肤</span>
           </button>
           <div class="skin-popover" id="skinPopover"></div>
         </div>
 
         <!-- 亮暗主题切换按钮 -->
         <button class="btn-theme-toggle" id="btnThemeToggle" onclick="toggleTheme()" title="切换亮/暗主题">
-          <i class="fa-solid fa-sun" id="themeIcon"></i>
+          <i class="fa-solid fa-sun" id="themeIcon"></i><span class="only-phone">亮暗主题</span>
         </button>
 
         <button class="btn-outline" onclick="resetFilters()">
@@ -176,11 +161,13 @@
           <i class="fa-solid fa-pen-to-square"></i>
           <span>新建笔记</span>
         </button>
+        </div>
       </div>
     </header>
 
     <div class="view-container">
       <!-- 独立欢迎首页（教师工作台：不堆砌笔记列表） -->
+      <section id="primaryView" style="display:none" class="internal27"></section>
       <section class="home-view" id="homeView">
         <div class="hero-card home-hero-card">
           <div class="hero-decor-slot" id="heroDecorSlot" aria-hidden="true"></div>
@@ -188,11 +175,13 @@
             <h2 id="heroGreeting">你好，老师</h2>
             <p id="heroDate"></p>
           </div>
+          <button class="faq-entry internal27" onclick="FamilyDesk.open()"><i class="fa-regular fa-comments"></i><span><b>家长咨询知识库</b><small>查分班、拼读、调课等问题的微信回复</small></span><i class="fa-solid fa-chevron-right"></i></button>
           <div class="home-quick-actions">
             <button type="button" class="home-action-chip home-private-block" onclick="openPrepView(); if (typeof switchPrepSubTab === 'function') switchPrepSubTab('trial-lesson');">
               <i class="fa-solid fa-star-half-stroke"></i>
               <span>体验课 SOP</span>
             </button>
+            <button type="button" class="home-action-chip home-private-block" onclick="open27()"><i class="fa-solid fa-magnifying-glass"></i><span>27 寒春速查</span></button>
             <button type="button" class="home-action-chip home-private-block" onclick="openFeedbackModal()">
               <i class="fa-solid fa-wand-magic-sparkles"></i>
               <span>学情反馈生成</span>
@@ -208,6 +197,11 @@
           </div>
         </div>
 
+        <nav id="fieldTools" aria-label="随课资料">
+          <button class="internal27" onclick="FamilyDesk.open('','','赋能课笔记')"><i class="fa-solid fa-bookmark"></i>赋能课笔记</button>
+          <button onclick="openKet()"><i class="fa-solid fa-table"></i>KET 评分</button>
+          <a href="https://guoji-suyang.app.workbuddy.host/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-book-open"></i>课程介绍 ↗</a>
+        </nav>
         <!-- 今日最优先联动聚焦（下次课/体验课 SOP + 最紧迫 To Do） -->
         <div class="home-focus-row home-private-block" id="homeFocusRow"></div>
 
@@ -243,7 +237,7 @@
           <h2 id="currentCategoryTitle"><i class="fa-solid fa-layer-group" style="color:var(--accent-primary);"></i> 全部知识笔记</h2>
           <p id="currentCategoryDesc">系统化梳理教育教学经验、赋能课收获与专业技能实践</p>
         </div>
-        <div class="notes-cat-header-actions">
+        <button class="only-phone btn-outline internal27" aria-expanded="false" onclick="togglePhoneSection(this)">管理</button><div class="notes-cat-header-actions internal27">
           <button type="button" class="btn-outline btn-xs" onclick="openManageCategoriesModal()" title="管理与删除板块">
             <i class="fa-solid fa-gear"></i> 管理板块
           </button>
@@ -253,7 +247,9 @@
         </div>
       </div>
 
-      <!-- 专业成长维度分类切换栏（从侧边栏迁入） -->
+      <div id="familyMatches" class="internal27" hidden></div>
+        <select class="only-phone" id="phoneCategories" aria-label="选择笔记分类" onchange="selectCategory(this.value)"></select>
+        <!-- 专业成长维度分类切换栏（从侧边栏迁入） -->
       <div class="notes-category-bar" id="notesCategoryBar" role="tablist" aria-label="专业成长维度分类"></div>
 
       <!-- 快捷标签过滤 -->
@@ -971,26 +967,36 @@
   </div>
 
   <!-- 业务数据与默认配置 (与程序逻辑分离) -->
-  <script src="data/default-categories.js?v=20261210n"></script>
-  <script src="data/default-notes.js?v=20261210q"></script>
-  <script src="data/default-gallery.js?v=20261210n"></script>
-  <script src="data/skins.js?v=20261210n"></script>
+  <script src="data/default-categories.js?v=primary2701a"></script>
+  <script src="data/default-notes.js?v=primary2701a"></script>
+  <script src="data/default-gallery.js?v=primary2701a"></script>
+  <script src="data/skins.js?v=primary2701a"></script>
 
   <!-- 模块化核心逻辑引擎 -->
-  <script src="js/state.js?v=20261210n"></script>
-  <script src="js/skin-manager.js?v=20261210n"></script>
-  <script src="js/cloud-sync.js?v=20261210t"></script></script>
-  <script src="js/categories.js?v=20261210u"></script>
-  <script src="js/notes.js?v=20261210v"></script>
-  <script src="js/image-handler.js?v=20261210n"></script>
-  <script src="js/gallery.js?v=20261210v"></script>
-  <script src="js/dashboard.js?v=20261212a"></script>
-  <script src="js/prep.js?v=20261210v"></script>
-  <script src="js/first-lesson.js?v=20261212a"></script>
-  <script src="js/trial-lesson.js?v=20261212a"></script>
-  <script src="js/feedback.js?v=20261210n"></script>
-  <script src="js/todo.js?v=20261210v"></script>
-  <script src="js/app.js?v=20261210v"></script>
+  <script src="js/state.js?v=primary2701a"></script>
+  <script src="js/skin-manager.js?v=primary2701a"></script>
+  <script src="js/cloud-sync.js?v=primary2701a"></script>
+  <script src="js/categories.js?v=primary2701a"></script>
+  <script src="js/notes.js?v=primary2701a"></script>
+  <script src="js/image-handler.js?v=primary2701a"></script>
+  <script src="js/gallery.js?v=primary2701a"></script>
+  <script src="js/dashboard.js?v=primary2701a"></script>
+  <script src="js/prep.js?v=primary2701a"></script>
+  <script src="js/first-lesson.js?v=primary2701a"></script>
+  <script src="js/teacher-pack.js?v=primary2701a"></script>
+  <script src="data/trial27.js?v=primary2701a"></script>
+  <script src="js/ui27.js?v=primary2701a"></script>
+  <script src="js/trial-lesson.js?v=primary2701a"></script>
+  <script src="js/feedback.js?v=primary2701a"></script>
+  <script src="js/todo.js?v=primary2701a"></script>
+  <script src="data/family.js?v=primary2701a"></script>
+  <script src="data/schools.js?v=primary2701a"></script>
+  <script src="data/primary.js?v=primary2701a"></script>
+  <script src="js/primary.js?v=primary2701a"></script>
+  <script src="js/ket.js?v=primary2701a"></script>
+  <script src="js/family.js?v=primary2701a"></script>
+  <script src="js/mobile.js?v=primary2701a"></script>
+  <script src="js/app.js?v=primary2701a"></script>
 
 </body>
 </html>

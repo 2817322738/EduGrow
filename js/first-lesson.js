@@ -396,6 +396,7 @@ function renderFirstLessonSOP() {
     </div>
     <div class="fl-stages-grid">${stagesHtml}</div>
   `;
+  tidySOP(container,firstLessonEditMode);
 }
 
 function toggleFirstLessonItem(stageId, itemId) {

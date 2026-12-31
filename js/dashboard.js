@@ -27,6 +27,7 @@ function openHomeView() {
   const prepView = document.getElementById('prepView');
   const todoView = document.getElementById('todoView');
   if (homeView) homeView.style.display = 'flex';
+  document.getElementById('primaryView').style.display='none';
   if (notesView) notesView.style.display = 'none';
   if (prepView) prepView.style.display = 'none';
   if (todoView) todoView.style.display = 'none';
@@ -106,7 +107,7 @@ function renderHomeFocusRow() {
       : 1;
     prepKicker = totalSessions > 1 ? `体验课提醒（共 ${totalSessions} 节）` : '体验课实战提醒';
     prepTitle = sess.name || '体验课场次 1';
-    prepMeta = `SOP 已完成 ${prog.done} / ${prog.total} 项（${prog.pct}%）${sess.info ? ` · ${sess.info}` : ''}`;
+    prepMeta = `${sess.trialVersion===27 ? "下一项" : "旧版待核"} · ${next27(sess.stages)}`;
     prepBadge = prog.done === prog.total && prog.total > 0 ? '全部就绪' : `待完成 ${prog.total - prog.done} 项`;
     prepCta = '继续打勾准备';
   }
@@ -171,7 +172,7 @@ function renderHomeFocusRow() {
         <span class="home-focus-cta">${escapeHtml(prepCta)} <i class="fa-solid fa-arrow-right"></i></span>
       </div>
     </div>
-    <div class="home-focus-card ${todoToneClass}" onclick="openTodoView()">
+    <div class="home-focus-card ${todoToneClass} ${todoBadge==="全部清空"?"empty-todo":""}" onclick="openTodoView()">
       <div class="home-focus-top">
         <span class="home-focus-kicker">
           <span class="home-focus-icon"><i class="fa-solid fa-bell"></i></span>
@@ -266,7 +267,7 @@ function renderHomeModulesGrid() {
 // 置顶常用
 function getPinnedNotes() {
   return state.notes
-    .filter(n => n.pinned)
+    .filter(n => n.pinned && n.id!=='note-trial-lesson-sop')
     .sort((a, b) => String(a.pinnedAt || '').localeCompare(String(b.pinnedAt || '')));
 }
 
@@ -310,14 +311,15 @@ function hashString(str) {
 }
 
 function getTodayReviewNote() {
-  if (state.notes.length === 0) return null;
+  const pool27=state.notes.filter(n=>n.id!=='note-trial-lesson-sop');
+  if(!pool27.length)return null;
   const today = getLocalDateStr();
   const saved = safeParseStorage('edugrow_review', null);
   if (saved && saved.date === today) {
-    const found = state.notes.find(n => n.id === saved.id);
+    const found = pool27.find(n => n.id === saved.id);
     if (found) return found;
   }
-  const sorted = [...state.notes].sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  const sorted = pool27.sort((a, b) => String(a.id).localeCompare(String(b.id)));
   const pick = sorted[hashString(today) % sorted.length];
   localStorage.setItem('edugrow_review', JSON.stringify({ date: today, id: pick.id }));
   return pick;
@@ -327,7 +329,8 @@ function shuffleReview(event) {
   if (event) event.stopPropagation();
   if (state.notes.length === 0) return;
   const current = getTodayReviewNote();
-  const pool = state.notes.filter(n => !current || n.id !== current.id);
+  if(!current)return;
+  const pool = state.notes.filter(n => n.id!=='note-trial-lesson-sop' && n.id !== current.id);
   const pick = pool.length ? pool[Math.floor(Math.random() * pool.length)] : current;
   localStorage.setItem('edugrow_review', JSON.stringify({ date: getLocalDateStr(), id: pick.id }));
   renderReviewCard();

@@ -40,7 +40,7 @@ function renderNotes() {
         renderDashboard();
       }
 
-      let filtered = state.notes;
+      let filtered = presenting27()?state.notes.filter(n=>n.id!=='note-trial-lesson-sop'):state.notes;
       if (state.currentCategory !== 'all') {
         filtered = filtered.filter(n => n.categoryId === state.currentCategory);
       }
@@ -57,6 +57,7 @@ function renderNotes() {
       }
 
       renderTagsBar(filtered);
+      mobileCategories();
 
       if (filtered.length === 0) {
         empty.style.display = 'block';
@@ -65,7 +66,7 @@ function renderNotes() {
         filtered.forEach(note => {
           const cat = state.categories.find(c => c.id === note.categoryId) || { name: '通用' };
           const card = document.createElement('div');
-          card.className = `note-card ${note.colorClass || ''}${note.pinned ? ' is-pinned' : ''}`;
+          card.className = `note-card ${note.id==='note-trial-lesson-sop'?'internal27':''} ${note.colorClass || ''}${note.pinned ? ' is-pinned' : ''}`;
           card.onclick = (e) => {
             if (e.target.closest('.card-actions')) return;
             openDetailModal(note.id);
@@ -115,6 +116,7 @@ function renderNotes() {
           grid.appendChild(card);
         });
       }
+      FamilyDesk.suggest();
     }
 
     function renderTagsBar(currentNotes) {
@@ -172,6 +174,7 @@ function renderNotes() {
     }
 
     function resetFilters() {
+      if(PrimaryHub.active()){PrimaryHub.select(0);return;}
       const searchEl = document.getElementById('searchInput');
       if (typeof isPrepViewActive === 'function' && isPrepViewActive()) {
         prepState.searchQuery = '';
@@ -199,6 +202,7 @@ function renderNotes() {
     }
 
     function handleSearch() {
+      if(PrimaryHub.active()){PrimaryHub.render();return;}
       const val = document.getElementById('searchInput').value;
       if (typeof isPrepViewActive === 'function' && isPrepViewActive()) {
         prepState.searchQuery = val;
@@ -406,6 +410,7 @@ function updateMarkdownPreview() {
     }
 
     function openDetailModal(noteId) {
+      if(noteId==='note-trial-lesson-sop' && presenting27()) return;
       const note = state.notes.find(n => n.id === noteId);
       if (!note) return;
 
@@ -418,7 +423,17 @@ function updateMarkdownPreview() {
       tagsDiv.innerHTML = (note.tags || []).map(t => `<span class="card-tag">#${escapeHtml(t)}</span>`).join('');
 
       const detailPane = document.getElementById('detailContentPane');
+      document.getElementById('detailModal').classList.toggle('internal27',noteId==='note-trial-lesson-sop');
       detailPane.innerHTML = renderMD(note.content);
+      if(noteId==='note-trial-lesson-sop'){
+        const box=document.createElement('div');
+        box.className='quick27';
+        const old=note.content.includes('26春')||!note.content.includes('27 寒春');
+        if(old)box.textContent='已保存的文字可能来自旧版，请核对后再使用。';
+        const btn=document.createElement('button');
+        btn.className='btn-primary';btn.textContent='打开 27 寒春现场问答';btn.onclick=()=>open27();
+        box.appendChild(btn);detailPane.prepend(box);
+      }
       bindMarkdownImagesLightbox(detailPane);
 
       const copyBtn = document.getElementById('btnCopyDetailText');

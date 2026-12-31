@@ -72,7 +72,9 @@ function applyPresentationMode(enabled, notify = false) {
   }
 
   if (enabled) {
-    const inPrivateView =
+    document.querySelectorAll('dialog.guide27,dialog.family-desk').forEach(d=>d.close());
+    if(typeof closeDetailModal==='function' && document.getElementById('detailModal')?.classList.contains('active'))closeDetailModal();
+    const inPrivateView = PrimaryHub.active() ||
       (typeof isPrepViewActive === 'function' && isPrepViewActive()) ||
       (typeof isTodoViewActive === 'function' && isTodoViewActive());
     if (inPrivateView && typeof selectCategory === 'function') {
@@ -80,6 +82,7 @@ function applyPresentationMode(enabled, notify = false) {
     }
   }
 
+  if(notify && typeof renderNotes==='function')renderNotes();
   if (notify) {
     showToast(enabled ? '已开启家长演示模式（隐藏个人日程与编辑按钮）' : '已退出演示模式，恢复完整编辑视图');
   }

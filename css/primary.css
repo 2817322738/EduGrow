@@ -1,0 +1,36 @@
+#primaryView{color:var(--text-main);max-width:1320px;margin:0 auto;padding-bottom:max(30px,env(safe-area-inset-bottom))}
+#primaryView .header-title-box h2 i,#primaryView small,#primaryView a{color:var(--accent-primary)}
+.hub-tabs,.hub-actions,.hub-line{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.hub-tabs{padding-bottom:16px;border-bottom:1px solid var(--border-subtle)}
+.hub-select{display:none}
+.hub-line{justify-content:space-between;margin-top:24px}
+.hub-line h3{font-size:17px}
+.hub-line [aria-pressed=true]{color:var(--accent-primary);border-color:var(--accent-primary)}
+.hub-context{font-size:14px;color:var(--text-muted);line-height:1.75;margin:12px 0 18px}
+.hub-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.hub-cards .home-module-card,.hub-school{font-family:inherit;color:var(--text-main);text-align:left;min-width:0;font-size:15px;line-height:1.6}
+.hub-cards .home-module-body{display:flex;flex-direction:column;gap:6px}
+.hub-cards .home-module-body span,.hub-school p{color:var(--text-muted);font-size:14px}
+.hub-cards .home-module-body b{font-size:16px;font-weight:600}
+.hub-school{border-radius:var(--radius-lg,16px);border:1px solid var(--border-subtle);padding:14px 18px;background:var(--bg-card);align-self:start}
+.hub-school summary{cursor:pointer}
+.hub-school span,.hub-school small{display:block;margin:4px 0 0 18px}
+.hub-school p{margin:8px 0}
+.hub-school a{font-size:13px}
+@media(max-width:768px){
+  #primaryView .header-banner{align-items:flex-start;text-align:left;margin-bottom:15px}
+  .hub-tabs{display:none}
+  .hub-select{display:block}
+  .hub-select select{width:100%;border-radius:13px;height:46px;background:var(--bg-modal);border:1px solid var(--border-accent);color:var(--text-main);font:inherit;font-size:16px;padding:0 12px}
+  .hub-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .hub-actions button{font-size:14px;font-weight:500;padding:8px 4px;min-height:46px}
+  .hub-cards{gap:12px;grid-template-columns:1fr}
+  .hub-cards .home-module-card{padding:15px 14px;gap:10px}
+  .hub-cards .home-module-icon{width:32px;height:32px;font-size:15px}
+  .hub-cards .home-module-body b{font-weight:500}
+  .hub-line .btn-outline{min-height:42px}
+  .hub-school{padding:14px}
+}
+
+#teachPack{min-height:42px;white-space:nowrap}
+@media(max-width:768px){#primaryView .header-banner{flex-direction:row;align-items:flex-start;flex-wrap:wrap;gap:10px}#teachPack{padding:7px 10px;font-size:13px}}

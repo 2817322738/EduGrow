@@ -3,9 +3,9 @@
 //      2) 学科端统筹运营（周四/周五/开课中）
 //      3) 整体「编辑清单」模式（常态隐藏删除按钮防误触，编辑态可改文案/增删项/恢复默认）
 const TRIAL_LESSON_STORAGE_KEY = 'edugrow_trial_lesson_sop';
-const TRIAL_SHIMO_URL = 'https://yach-doc-shimo.zhiyinlou.com/sheets/8Nk6Myy2VYcNMeqL/MODOC';
+const TRIAL_SHIMO_URL = link27('form');
 
-function createDefaultTrialTeacherStages() {
+function legacyTeacher27() {
   return [
     {
       id: 'tl-t1',
@@ -132,7 +132,7 @@ function createDefaultTrialTeacherStages() {
   ];
 }
 
-function createDefaultTrialSubjectStages() {
+function legacySubject27() {
   return [
     {
       id: 'tl-s1',
@@ -196,7 +196,7 @@ function createDefaultTrialSubjectStages() {
 
 function createTrialSession(name, info, stagesOverride) {
   return {
-    id: 'tl-sess-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+    trialVersion:27, id: 'tl-sess-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
     name: name || '体验课场次 1',
     info: info || '后天体验课 · 可点右侧重命名',
     stages: stagesOverride || createDefaultTrialTeacherStages()
@@ -204,14 +204,14 @@ function createTrialSession(name, info, stagesOverride) {
 }
 
 function createDefaultTrialLessonState() {
-  const firstSession = {
+  const firstSession = { trialVersion:27,
     id: 'tl-sess-default-1',
     name: '体验课场次 1',
-    info: '可改名为具体时间/校区，如：周六18:30 建滔108',
+    info: '可改为实际安排，例如周六 10:00 中怡大班',
     stages: createDefaultTrialTeacherStages()
   };
   return {
-    schemaVersion: 2,
+    schemaVersion: 2, subjectVersion:27,
     activeRole: 'teacher',
     activeSessionId: firstSession.id,
     sessions: [firstSession],
@@ -275,7 +275,7 @@ function normalizeTrialLessonState(raw) {
 
   return {
     schemaVersion: 2,
-    activeRole: raw.activeRole === 'subject' ? 'subject' : 'teacher',
+    subjectVersion:raw.subjectVersion||0, activeRole: raw.activeRole === 'subject' ? 'subject' : 'teacher',
     activeSessionId,
     sessions,
     subjectStages,
@@ -291,19 +291,6 @@ function initTrialLessonData() {
   const saved = safeParseStorage(TRIAL_LESSON_STORAGE_KEY, null);
   trialLessonState = normalizeTrialLessonState(saved);
 
-  // 自动补回此前因误点叉叉或旧缓存手机回写而缺失的默认 SOP 条目，并更新时间戳同步云端
-  if (!localStorage.getItem('edugrow_tl_restore_v2')) {
-    let restored = 0;
-    trialLessonState.sessions.forEach(sess => {
-      restored += restoreMissingDefaultItems(sess.stages, createDefaultTrialTeacherStages());
-    });
-    restored += restoreMissingDefaultItems(trialLessonState.subjectStages, createDefaultTrialSubjectStages());
-    localStorage.setItem('edugrow_tl_restore_v2', '1');
-    if (restored > 0 || (saved && saved.roles)) {
-      trialLessonState.updatedAt = new Date().toISOString();
-      localStorage.setItem(TRIAL_LESSON_STORAGE_KEY, JSON.stringify(trialLessonState));
-    }
-  }
 }
 
 function getActiveTrialSession() {
@@ -370,7 +357,7 @@ function switchTrialSession(sessionId) {
 function addTrialSession() {
   const nextNum = trialLessonState.sessions.length + 1;
   const defaultName = `体验课场次 ${nextNum}`;
-  const inputName = prompt('请输入新体验课班次名称（例如：周六上午 建滔108、周日18:30 星汇203）：', defaultName);
+  const inputName = prompt('请输入新体验课班次名称（例如：周六 10:00 中怡大班）：', defaultName);
   if (inputName === null) return;
   const name = inputName.trim() || defaultName;
   const inputInfo = prompt('可选：填写备注（时间 / 校区 / 年级 / 教室），留空可稍后修改：', '') || '';
@@ -421,7 +408,9 @@ function toggleTrialEditMode() {
   }
 }
 
+function currentTrial27(role){return (role==='subject'?trialLessonState.subjectVersion:getActiveTrialSession().trialVersion)===27}
 function restoreTrialDefaultItems() {
+  if(!currentTrial27(trialLessonState.activeRole))return showToast('请先升级旧版清单');
   const isTeacher = trialLessonState.activeRole !== 'subject';
   let restored = 0;
   if (isTeacher) {
@@ -484,9 +473,11 @@ function renderTrialLessonSOP() {
             </button>`;
         }).join('')}
       </div>
-      ${activeSess.info ? `<div class="tl-session-info"><i class="fa-regular fa-clock"></i> ${escapeHtml(activeSess.info)}</div>` : ''}
+      ${isTeacher && activeSess.trialVersion===27 ? schedule27(activeSess) : ""}
+      ${activeSess.info && !activeSess.info.startsWith("可改为实际安排") ? `<div class="tl-session-info"><i class="fa-regular fa-clock"></i> ${escapeHtml(activeSess.info)}</div>` : ''}
     </div>` : '';
 
+  const current27 = (isTeacher ? activeSess.trialVersion : trialLessonState.subjectVersion)===27;
   const stagesHtml = stages.map((stage, sIdx) => {
     const stageTotal = stage.items.length;
     const stageDone = stage.items.filter(i => i.checked).length;
@@ -537,7 +528,7 @@ function renderTrialLessonSOP() {
                       <i class="fa-regular fa-pen-to-square"></i> 编辑
                     </button>
                     <button type="button" class="fl-script-btn is-copy" onclick="copyTrialLessonScript('${role}', '${stage.id}', ${idx})">
-                      <i class="fa-regular fa-copy"></i> 复制话术
+                      <i class="fa-regular fa-copy"></i> 预览复制
                     </button>
                   `}
                 </div>
@@ -550,10 +541,13 @@ function renderTrialLessonSOP() {
         </div>`
       : '';
 
-    const refLinkHtml = stage.refLink
+    const key27=stage.refLink?.type27;
+    const ref27url=key27?link27(key27):stage.refLink?.url;
+    const ref27label=key27?guide27?.refs[key27]?.[0]:stage.refLink?.label;
+    const refLinkHtml = ref27url && ref27label
       ? `<div class="fl-ref-link">
-          <a class="btn-outline" href="${escapeHtml(stage.refLink.url)}" target="_blank" rel="noopener noreferrer">
-            <i class="fa-solid fa-arrow-up-right-from-square"></i> ${escapeHtml(stage.refLink.label)}
+          <a class="btn-outline" href="${escapeHtml(ref27url)}" target="_blank" rel="noopener noreferrer">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> ${escapeHtml(ref27label)}
           </a>
         </div>`
       : '';
@@ -592,14 +586,12 @@ function renderTrialLessonSOP() {
             体验课全流程 SOP 清单
           </h3>
           <p>${isTeacher
-            ? '【教师端 · 当前新人实战】支持同时建多个体验课班次独立打勾；常态隐藏删除按钮防误触，点「编辑清单」可整体增改'
-            : '【学科端 · 后续统筹运营】覆盖周四排班确认、周五上架与日程同步、渠道/顾问宣传及开课中跟进群统筹'
+            ? '按场次保存进度。点下一项定位待办，发送前可预览和填写话术。'
+            : '学科端按周共用清单，覆盖排班、上架、宣传、名单和复盘。'
           }</p>
         </div>
         <div class="fl-hero-actions">
-          <a class="btn-outline" href="${TRIAL_SHIMO_URL}" target="_blank" rel="noopener noreferrer">
-            <i class="fa-solid fa-table"></i> 体验课跟进表
-          </a>
+          ${TRIAL_SHIMO_URL?'<a class="btn-outline" href="'+TRIAL_SHIMO_URL+'" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-table"></i> 体验课跟进表</a>':'<button type="button" class="btn-outline" onclick="teacherShelf.manage()">导入教师资料</button>'}
           <button type="button" class="${trialLessonEditMode ? 'btn-primary' : 'btn-outline'}" onclick="toggleTrialEditMode()">
             <i class="fa-solid ${trialLessonEditMode ? 'fa-check' : 'fa-pen-to-square'}"></i> ${trialLessonEditMode ? '完成编辑' : '编辑清单'}
           </button>
@@ -616,17 +608,18 @@ function renderTrialLessonSOP() {
       <div class="tl-role-tabs" role="tablist" aria-label="体验课角色视角">
         <button type="button" class="tl-role-btn ${isTeacher ? 'active' : ''}" onclick="switchTrialLessonRole('teacher')">
           <i class="fa-solid fa-chalkboard-user"></i>
-          <span>教师端（新人实战 · 立即执行）</span>
+          <span>教师端 · 按场次</span>
           <span class="tl-role-badge">${teacherProg.done}/${teacherProg.total}</span>
         </button>
         <button type="button" class="tl-role-btn ${!isTeacher ? 'active' : ''}" onclick="switchTrialLessonRole('subject')">
           <i class="fa-solid fa-sitemap"></i>
-          <span>学科端（进阶统筹 · 后续承接）</span>
+          <span>学科端 · 按周</span>
           <span class="tl-role-badge">${subjectProg.done}/${subjectProg.total}</span>
         </button>
       </div>
 
       ${sessionsBarHtml}
+      ${bar27(stages,current27,isTeacher)}
 
       <div class="fl-progress-row">
         <div class="fl-progress-bar"><div class="fl-progress-fill" style="width:${curProg.pct}%;"></div></div>
@@ -635,6 +628,7 @@ function renderTrialLessonSOP() {
     </div>
     <div class="fl-stages-grid">${stagesHtml}</div>
   `;
+  tidySOP(container,trialLessonEditMode);
 }
 
 function getTrialStagesByRole(role) {
@@ -709,21 +703,7 @@ async function copyTrialLessonScript(role, stageId, scriptIdx) {
   const stage = getTrialStagesByRole(role).find(s => s.id === stageId);
   const sc = stage && stage.scripts && stage.scripts[scriptIdx];
   if (!sc) return;
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(sc.text);
-    } else {
-      const ta = document.createElement('textarea');
-      ta.value = sc.text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
-    showToast(`已复制「${sc.label}」，可直接去微信粘贴`);
-  } catch (e) {
-    showToast('复制失败，请手动选中复制');
-  }
+  preview27(sc,!currentTrial27(role),role==='teacher');
 }
 
 function startEditTrialScript(role, stageId, scriptIdx) {
@@ -759,6 +739,7 @@ function saveTrialScriptEdit(role, stageId, scriptIdx) {
 }
 
 function restoreDefaultTrialScript(role, stageId, scriptIdx) {
+  if(!currentTrial27(role))return showToast('请先升级旧版清单');
   const defaultStages = role === 'subject' ? createDefaultTrialSubjectStages() : createDefaultTrialTeacherStages();
   const defStage = defaultStages.find(s => s.id === stageId);
   const defSc = defStage && defStage.scripts && defStage.scripts[scriptIdx];

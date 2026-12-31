@@ -1,0 +1,41 @@
+html[data-presentation="on"] dialog.ketdesk[open]{display:block!important}
+.ketdesk h3{font-size:17px;margin:14px 0 6px}
+.ketdesk h3:first-of-type{margin-top:0}
+.ketdesk output:not(:empty){display:block;font-weight:700;margin:0 0 8px;color:var(--accent-primary)}
+.ketdesk table{border-collapse:collapse;width:100%;text-align:center;font-size:14px;margin:6px 0 16px}
+.ketdesk th,.ketdesk td{border:1px solid var(--border-subtle);padding:7px 4px}
+.ketdesk thead,.ketdesk .ket-active{background:var(--accent-soft);color:var(--text-main)}
+.ketdesk .ket-active{font-weight:800;outline:2px solid var(--accent-primary)}
+.ketdesk table:last-of-type tr>:nth-child(3){background:var(--bg-input-focus)}
+.ketdesk img{display:block;width:100%;height:auto;margin:12px auto}
+.ketdesk summary{cursor:pointer;padding:10px 0}
+.ketdesk .row27 a{display:inline-flex;min-height:44px;align-items:center}
+#fieldTools,.family-desk .faq-fast{display:flex;gap:8px;align-items:center}
+#fieldTools{flex-wrap:wrap}
+#fieldTools>*{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;min-height:46px;border:1px solid var(--border-subtle);font:inherit;font-size:15px;border-radius:13px;color:var(--text-main);background:var(--bg-card);text-decoration:none;padding:10px 15px}
+#fieldTools i{color:var(--accent-primary)}
+#fieldTools>*:hover,.faq-fast button:hover{background:var(--accent-soft)}
+.family-desk .faq-fast{margin:8px 16px 0;justify-content:space-around;gap:4px}
+.family-desk .faq-fast button{padding:5px;color:var(--accent-primary);cursor:pointer;font-size:14px;font-weight:600}
+.family-desk .faqs-total{padding-top:6px}
+.family-desk .faq-reply{white-space:pre-line}
+.family-desk .faq-jump{font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;text-decoration:none;border-radius:11px;color:var(--accent-primary);background:var(--accent-soft);padding:9px 14px;margin:0 0 20px;min-height:44px}
+.family-desk .faq-record{color:var(--text-muted);font-size:14px;line-height:1.65;margin-bottom:10px}
+.family-desk .faq-note{background:var(--bg-input);border-left:3px solid var(--accent-primary);padding:14px 16px;margin-top:16px;border-radius:4px 12px 12px 4px}
+.family-desk .faq-note p{font-size:15px}
+.family-desk .faq-item small{font-size:12px;display:block;color:var(--text-muted);margin-bottom:5px}
+#categoryBanner{flex-direction:row}
+@media(max-width:768px){
+ #fieldTools{gap:0;border:1px solid var(--border-subtle);border-radius:14px;background:var(--bg-card)}
+ #fieldTools>*{flex:1;min-width:0;font-size:14px;padding:10px 2px;gap:4px;border:none;line-height:1.5;background:none}
+ #fieldTools>*+*{border-left:1px solid var(--border-subtle);border-radius:0}
+ #fieldTools i{display:none}
+ #homeView #fieldTools{order:0}
+ #categoryBanner{flex-direction:row!important}
+ .tl-role-tabs .tl-role-btn{justify-content:center}
+ .family-desk .faqs-total{padding-top:4px}
+}
+@media(max-width:375px){
+ .ketdesk th,.ketdesk td{padding:7px 2px;font-size:13px}
+ .family-desk .faq-fast button{font-size:13px;padding:4px}
+}

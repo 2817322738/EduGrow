@@ -79,6 +79,7 @@ function openPrepView() {
   const prepView = document.getElementById('prepView');
   const todoView = document.getElementById('todoView');
   if (homeView) homeView.style.display = 'none';
+  document.getElementById('primaryView').style.display='none';
   if (notesView) notesView.style.display = 'none';
   if (todoView) todoView.style.display = 'none';
   if (prepView) prepView.style.display = 'flex';
@@ -114,6 +115,7 @@ function showNotesView() {
   const prepView = document.getElementById('prepView');
   const todoView = document.getElementById('todoView');
   if (homeView) homeView.style.display = 'none';
+  document.getElementById('primaryView').style.display='none';
   if (prepView) prepView.style.display = 'none';
   if (todoView) todoView.style.display = 'none';
   if (notesView) notesView.style.display = 'block';

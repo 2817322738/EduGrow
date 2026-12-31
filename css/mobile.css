@@ -1,0 +1,105 @@
+#mobileTools{display:contents}
+.only-phone,.phone-fold{display:none!important}
+.home-hero-card .faq-entry{position:relative;z-index:2}
+@media(max-width:768px){
+  .only-phone{display:inline-flex!important}
+  body .topbar{padding:calc(7px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 7px max(10px,env(safe-area-inset-left));height:auto;min-height:60px;gap:8px;overflow:visible}
+  .topbar .topbar-left,.topbar .top-actions{gap:6px;min-width:0}
+  .topbar .topbar-left{flex:1}
+  .topbar .top-actions{flex:0 0 auto}
+  .topbar .search-wrapper{min-width:0;max-width:none;flex:1}
+  #searchInput{width:100%;font-size:16px;height:44px;border-radius:14px;padding-left:35px}
+  #searchInput::placeholder{font-size:14px}
+  .topbar :is(.btn-mobile-menu,#btnPresentationToggle,#moreTools){min-width:42px;min-height:44px;align-items:center;justify-content:center;border-radius:14px}
+  #mobileTools{display:none;position:absolute;top:calc(100% + 6px);right:12px;background:var(--bg-modal);box-shadow:var(--card-shadow);border:1px solid var(--border-accent);width:204px;max-width:94vw;border-radius:16px;padding:8px;z-index:999}
+  #mobileTools.is-open{display:flex;flex-direction:column}
+  #mobileTools :is(.btn-primary,.btn-outline,.btn-theme-toggle,.btn-cloud-toggle){display:flex;align-items:center;justify-content:flex-start;gap:14px;width:100%;height:47px;padding:8px 14px;border-radius:12px;background:none;box-shadow:none;border:none;color:var(--text-main);font:inherit;font-size:15px}
+  #mobileTools button i{width:20px;color:var(--accent-primary)}
+  #mobileTools button span:not(.skin-swatch){display:inline}
+  #mobileTools .skin-popover{position:fixed;top:calc(66px + env(safe-area-inset-top));bottom:auto;right:12px;left:auto;max-height:72dvh;overflow:auto}
+  #mobileTools button:hover{background:var(--accent-soft)}
+  #moreTools[aria-expanded=true]{color:var(--accent-primary);background:var(--accent-soft)}
+  .view-container{padding-bottom:max(36px,env(safe-area-inset-bottom))}
+  .home-view{gap:18px}
+  #homeView .home-hero-card{padding:4px 0 0;border:none;background:none;box-shadow:none;gap:16px}
+  #homeView .home-hero-card::before,#homeView .home-hero-card::after{display:none}
+  #homeView .hero-greeting{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 3px;flex-wrap:wrap}
+  #heroGreeting{font-size:21px;line-height:1.45;margin:0}
+  #heroDate{margin:0;font-size:13px;color:var(--text-muted)}
+  #homeView .faq-entry{padding:18px 16px;border-radius:18px;background:var(--hero-bg)}
+  #homeView .faq-entry b{font-size:18px}
+  #homeView .home-quick-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #homeView .home-action-chip{flex-direction:column;gap:8px;border:0;border-radius:14px;min-height:70px;font-size:14px;font-weight:500;line-height:1.3;padding:10px 3px}
+  #homeView .home-action-chip i{font-size:18px}
+  #homeView .home-action-chip:nth-child(n+4){display:none}
+  #homeView .home-focus-row{gap:12px}
+  #homeView .home-focus-card{padding:15px;border:1px solid var(--border-subtle);background:var(--bg-card);box-shadow:none;gap:10px}
+  #homeView .home-focus-card.empty-todo{display:none}
+  #homeView .home-focus-title{font-size:16px;line-height:1.5}
+  #homeView .home-focus-bottom{margin:0;padding:0;border:none;gap:6px}
+  #homeView .home-focus-kicker{font-weight:500}
+  #homeView .home-focus-meta{font-size:14px;line-height:1.6;white-space:normal}
+  #homeView .home-focus-cta{display:none}
+  #homeView .home-focus-badge{color:var(--text-main);background:var(--bg-input-focus);font-weight:500;box-shadow:none}
+  #homeView .home-section-label{font-size:15px;margin:4px 2px -6px;color:var(--text-main)}
+  #homeView .home-modules-grid{gap:0;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:18px;padding:0 14px;overflow:hidden}
+  #homeView .home-module-card{box-shadow:none;background:none;padding:15px 0;gap:12px;border-radius:0;border:0;border-bottom:1px solid var(--border-subtle)}
+  #homeView .home-module-card:last-child{border-bottom:0}
+  #homeView .home-module-card:before,#homeView .home-module-card:after,#homeView .home-module-body p,#homeView .home-module-pill{display:none}
+  #homeView .home-module-icon{width:34px;height:34px;border-radius:11px;font-size:16px}
+  #homeView .home-module-head,#homeView .home-module-head h4{font-size:16px;font-weight:500;margin:0}
+  #homeView .dashboard-row{gap:16px}
+  #categoryBanner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  #categoryBanner .header-title-box{flex:1;min-width:0}
+  #currentCategoryTitle{line-height:1.55;font-size:19px}
+  #currentCategoryDesc,#notesCategoryBar,#categoryBanner:not(.phone-open) .notes-cat-header-actions{display:none}
+  #categoryBanner .notes-cat-header-actions{width:100%;flex-basis:100%}
+  #phoneCategories{width:100%;height:44px;line-height:1.4;font:inherit;font-size:15px;background:var(--bg-modal);color:var(--text-main);padding:0 12px;border:1px solid var(--border-subtle);border-radius:12px;margin:0 0 12px}
+  #tagFilterBar{margin-bottom:14px;gap:8px}
+  #notesGrid .note-card{padding:15px;gap:9px;box-shadow:none}
+  #notesGrid .card-cover-wrap{max-height:120px}
+  #notesGrid .card-snippet{line-height:1.65;font-size:14px;-webkit-line-clamp:2}
+  #notesGrid .card-tags{display:none}
+  #notesGrid .card-footer{justify-content:flex-end;min-height:0;padding-top:6px}
+  #notesGrid .card-actions{width:auto;margin-left:auto;border:none;gap:8px}
+  #notesGrid .btn-action-icon{width:42px;height:42px}
+  #prepView .prep-subtabs{display:grid;grid-template-columns:repeat(3,1fr);padding:4px;gap:3px;min-width:0}
+  #prepView .prep-subtab-btn{padding:6px 1px;min-height:44px;white-space:normal;font-size:13px;line-height:1.35;box-shadow:none}
+  .prep-subtab-btn i,.prep-subtab-badge{display:none!important}
+  .phone-fold{display:flex!important;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 4px;font:inherit;font-weight:600;text-align:left;line-height:1.45;font-size:15px;background:transparent;border:0;color:var(--text-main);width:100%;overflow-wrap:anywhere}
+  .phone-fold i{color:var(--text-muted);font-size:12px}
+  .phone-open>.phone-fold i{transform:rotate(180deg)}
+  #prepView :is(.fl-hero-top,.tl-sessions-card,.fl-scripts-box):not(.phone-open)>:not(.phone-fold){display:none!important}
+  #prepView .fl-hero-top{flex-direction:column;gap:8px;align-items:stretch;margin:0;padding:0}
+  #prepView .fl-hero-top>div:first-of-type{display:none}
+  #prepView .fl-hero-card{padding:6px 14px 12px;box-shadow:none}
+  #prepView .fl-hero-actions{gap:8px}
+  #prepView .tl-role-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;margin:4px 0 8px}
+  #prepView .tl-role-btn{font-size:13px;padding:6px 2px;min-height:42px;box-shadow:none}
+  #prepView .tl-role-btn i,#prepView .tl-role-badge{display:none}
+  #prepView .tl-sessions-card{padding:2px 8px;margin:0 0 10px}
+  #prepView .tl-sessions-card.phone-open{padding:8px 12px 14px}
+  #prepView .tl-sessions-title{display:none}
+  #prepView .quick27{padding-top:10px;margin:0}
+  #prepView .quick27 .row27:first-child strong{font-size:13px;color:var(--text-muted)}
+  #prepView .quick27 .row27:last-of-type{flex-wrap:nowrap;overflow-x:auto;padding:0 0 4px;scrollbar-width:thin}
+  #prepView .quick27 .row27:last-of-type button{flex:none;min-height:42px;border-radius:11px}
+  #prepView .quick27 .next27{margin-top:6px;line-height:1.65}
+  #prepView .fl-progress-row{margin-top:10px;gap:6px}
+  #prepView .fl-stage-card{padding:14px}
+  #prepView .fl-stage-head h4{font-size:16px;line-height:1.55}
+  #prepView .fl-scripts-box{padding:4px 0;margin-top:10px}
+  #prepView .fl-script-head{flex-wrap:wrap;gap:8px}
+  #prepView .fl-script-body,#prepView .prep-check-label{font-size:15px;line-height:1.7}
+  #prepView .fl-script-btn{min-height:40px}
+  #prepView .prep-check-label{align-items:flex-start}
+  #prepView .prep-check-label input{flex:none;margin-top:4px;min-width:18px;min-height:18px}
+  #prepView .prep-check-item{padding:12px}
+  .modal-overlay :is(input,select,textarea){font-size:16px}
+  html[data-presentation="on"] #homeView .home-quick-actions{display:none}
+}
+@media(max-width:359px){
+  #homeView .home-action-chip{font-size:12px}
+  #prepView .prep-subtab-btn{font-size:12px}
+  #prepView .quick27 .row27:first-child a{font-size:12px}
+}

@@ -160,6 +160,7 @@ function init() {
     localStorage.setItem('edugrow_active_view', 'home');
   }
 
+  const requestedPage=(location.hash||'').slice(1).split('-')[0];
   // 先压入 #home 作为历史栈底层，即使从子页刷新后点返回也能回到首页工作台
   try {
     if (window.history && window.history.replaceState) {
@@ -167,9 +168,11 @@ function init() {
     }
   } catch (e) {}
 
-  const rawHash = (window.location.hash || '').replace('#', '').split('-')[0];
+  const rawHash = requestedPage;
   const savedView = localStorage.getItem('edugrow_active_view');
-  if (typeof openTodoView === 'function' && (rawHash === 'todo' || savedView === 'todo')) {
+  if (rawHash==='home') openHomeView();
+  else if (rawHash === 'primary' || (!rawHash && savedView==='primary')) PrimaryHub.open();
+  else if (typeof openTodoView === 'function' && (rawHash === 'todo' || savedView === 'todo')) {
     openTodoView();
   } else if (typeof openPrepView === 'function' && (rawHash === 'prep' || savedView === 'prep')) {
     openPrepView();
@@ -201,6 +204,7 @@ function init() {
 let isHandlingPopState = false;
 
 function getCurrentActiveViewName() {
+  if (PrimaryHub.active())return 'primary';
   if (typeof isTodoViewActive === 'function' && isTodoViewActive()) return 'todo';
   if (typeof isPrepViewActive === 'function' && isPrepViewActive()) return 'prep';
   if (typeof isHomeViewActive === 'function' && isHomeViewActive()) return 'home';
@@ -252,7 +256,9 @@ function setupMobileBackNavigation() {
       const rawHash = (window.location.hash || '').replace('#', '').split('-')[0];
       const targetView = (event.state && event.state.view) || rawHash || 'home';
 
-      if (targetView === 'todo' && typeof openTodoView === 'function') {
+      document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+      if (targetView==='primary')PrimaryHub.open();
+      else if (targetView === 'todo' && typeof openTodoView === 'function') {
         openTodoView();
       } else if (targetView === 'prep' && typeof openPrepView === 'function') {
         openPrepView();
